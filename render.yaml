@@ -2,6 +2,7 @@ services:
   - type: web
     name: haunted-audit-api
     runtime: docker
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /ping
     envVars:
@@ -23,3 +24,5 @@ services:
         value: "30"
       - key: MAX_CONCURRENT_RUNS
         value: "2"
+
+        
