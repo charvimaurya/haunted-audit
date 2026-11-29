@@ -37,12 +37,20 @@ FIXED_TARGET = "button.btn-primary"
 SUCCESS_SELECTOR = "[data-testid='payment-confirmation']"
 
 
+if not os.environ.get("PLAYWRIGHT_NODEJS_PATH") and os.path.exists("/usr/bin/node"):
+    os.environ["PLAYWRIGHT_NODEJS_PATH"] = "/usr/bin/node"
+
+def _executable_path() -> str | None:
+    custom = os.getenv("PLAYWRIGHT_CHROME_PATH")
+    if custom and os.path.exists(custom):
+        return custom
+    if os.path.exists("/usr/bin/chromium-browser"):
+        return "/usr/bin/chromium-browser"
+    return None
+
 def _launch_args() -> list[str]:
     """Chromium flags for a container. Locally the default sandbox stays on."""
-    if os.getenv("HAUNTED_AUDIT_CONTAINER") == "1":
-        # Fargate gives a small /dev/shm and no user namespaces for the sandbox.
-        return ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
-    return []
+    return ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
 
 
 # The Verifier's patched copies of the bank (exorcist design). Git-ignored; written only by agent/fixes/verifier.py.
@@ -125,7 +133,7 @@ def run_journey(
     browser = None
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True, args=_launch_args())
+            browser = playwright.chromium.launch(executable_path=_executable_path(), headless=True, args=_launch_args())
             context = browser.new_context(viewport={"width": 1280, "height": 800})
             context.route("**/*", _only_bundled_fixture)
             page = context.new_page()
@@ -174,6 +182,7 @@ def run_journey(
             goal=config.goal,
             stop_reason="error",
             error=str(exc),
+            scenario=config.scenario,
         )
 
 
@@ -205,6 +214,7 @@ def _result_from_session(session, config, verdict, *, run_id, tokens, latency_ms
         goal=config.goal,
         stop_reason=session.stop_reason or "completed",
         error=session.error,
+        scenario=config.scenario,
     )
 
 

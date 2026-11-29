@@ -132,12 +132,19 @@ export function ImmersionProvider({ children }: { children: ReactNode }) {
   return <ImmersionContext.Provider value={value}>{children}</ImmersionContext.Provider>;
 }
 
+const DEFAULT_IMMERSION: ImmersionValue = {
+  calm: false,
+  motionAllowed: false,
+  systemReduce: false,
+  soundOn: false,
+  quality: 'full',
+  toggleCalm: () => {},
+  toggleSound: () => {},
+};
+
 export function useImmersion(): ImmersionValue {
   const value = useContext(ImmersionContext);
-  if (!value) {
-    throw new Error('useImmersion must be used inside ImmersionProvider');
-  }
-  return value;
+  return value ?? DEFAULT_IMMERSION;
 }
 
 /** Metrics outside the provider stay still and show the measured value. */

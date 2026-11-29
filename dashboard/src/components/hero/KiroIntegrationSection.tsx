@@ -66,9 +66,9 @@ export function KiroIntegrationSection() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-0 divide-y xl:divide-y-0 xl:divide-x divide-base-line">
         {/* ── Left: the real hook file ─────────────────────────────── */}
         <div className="p-4 flex flex-col gap-3">
-          <div className="flex gap-3">
-            <nav aria-label="Kiro workspace folders" className="w-28 shrink-0">
-              <ul className="flex flex-col gap-0.5 list-none p-0 m-0" role="list">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <nav aria-label="Kiro workspace folders" className="w-full sm:w-28 shrink-0 overflow-x-auto pb-1 sm:pb-0">
+              <ul className="flex flex-row sm:flex-col gap-1 sm:gap-0.5 list-none p-0 m-0 min-w-max sm:min-w-0" role="list">
                 {FILE_TREE.map(({ name, depth, active }) => (
                   <li
                     key={name}

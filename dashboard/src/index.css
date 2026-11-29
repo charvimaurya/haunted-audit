@@ -738,4 +738,54 @@ html[data-text-size='150'] { font-size: 150%; }
   box-shadow: 0 0 14px rgba(239, 68, 68, 0.42);
 }
 
+/* ── Mobile and Tablet Responsiveness Enhancements ─────────────────────── */
+@media (max-width: 640px) {
+  .v9-fix-stepbtn {
+    padding: 0 10px;
+    font-size: 13px;
+    min-height: 42px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .v9-fix-stepnum {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+  .v9-fix-card-head {
+    padding: 12px 16px;
+    font-size: 16px;
+  }
+  .v9-fix-fbtns {
+    padding: 14px 16px 0;
+    gap: 8px;
+    flex-direction: column;
+  }
+  .v9-fix-btn {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .v9-agent-crit {
+    padding: 16px;
+    gap: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .v9-agent-thumb {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .v9-fix-diff {
+    max-height: 180px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .v9-fix-diff-row {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+}
+
+
 

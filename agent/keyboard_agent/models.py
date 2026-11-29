@@ -154,6 +154,7 @@ class JourneyConfig(BaseModel):
     amount: str = INTERNAL_DEFAULT_DETAILS["amount"]  # type: ignore[assignment]
     # reference-field REQ-RF-04: direct callers type the default reference; a tester's run types only what they typed.
     reference: str | None = INTERNAL_DEFAULT_DETAILS["reference"]
+    scenario: str = "haunted-bank"
     max_steps: int = Field(default=25, ge=1)
     timeout_seconds: float = Field(default=90.0, ge=0)
     agent_mode: AgentMode = "scripted"
@@ -211,3 +212,4 @@ class JourneyResult(BaseModel):
     # Which agent ran and where its input came from (voice-agent REQ-VA-06). Additive, keyboard by default.
     agent_kind: AgentKind = "keyboard"
     input_source: InputSource = "keyboard"
+    scenario: str = "haunted-bank"

@@ -16,7 +16,7 @@ from playwright.sync_api import Page, sync_playwright
 
 from agent.keyboard_agent.checker import check_voice_journey, observe_voice_page
 from agent.keyboard_agent.models import JourneyResult, StepEvent
-from agent.keyboard_agent.runner import _launch_args, _only_bundled_fixture, build_journey_config
+from agent.keyboard_agent.runner import _executable_path, _launch_args, _only_bundled_fixture, build_journey_config
 from agent.voice_agent.grammar import Command, describe, parse_natural as parse, plan_commands
 
 STEP_TIMEOUT_MS = 5_000
@@ -165,7 +165,7 @@ def run_voice_journey(
     session: VoiceSession | None = None
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True, args=_launch_args())
+            browser = playwright.chromium.launch(executable_path=_executable_path(), headless=True, args=_launch_args())
             context = browser.new_context(viewport={"width": 1280, "height": 800})
             context.route("**/*", _only_bundled_fixture)
             page = context.new_page()
@@ -191,6 +191,7 @@ def run_voice_journey(
                 agent_mode="scripted", latency_ms=(time.perf_counter() - started) * 1000,
                 variant=variant, goal=goal, stop_reason=stop_reason,
                 agent_kind="voice", input_source=input_source,
+                scenario=scenario,
             )
     except Exception as exc:
         if browser is not None:
@@ -203,4 +204,5 @@ def run_voice_journey(
             step_events=list(session.events) if session else [], agent_mode="scripted",
             latency_ms=(time.perf_counter() - started) * 1000, variant=variant, goal=goal,
             stop_reason="error", error=str(exc), agent_kind="voice", input_source=input_source,
+            scenario=scenario,
         )

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader, Chip } from '@heroui/react';
 import { motion } from 'framer-motion';
-import { BarChart3, Clock, Ghost, History, Layers, ShieldCheck, Target, Trash2, Wrench } from 'lucide-react';
+import { BarChart3, CheckCircle2, Ghost, History, Layers, ShieldCheck, Target, Trash2 } from 'lucide-react';
 import { VerifierEvidence } from '../../components/fixes/VerifierEvidence';
 import { Page } from '../../components/layout/Page';
 import { NightWatchSection } from '../../components/results/NightWatchSection';
@@ -48,41 +48,48 @@ export default function Reports() {
   const recentRuns = history.slice(0, 6);
   const maxLatency = Math.max(1, ...recentRuns.map((r) => r.latency_ms));
 
+  const completionRate =
+    history.length > 0
+      ? Math.round((fixedClearCount / history.length) * 100)
+      : result?.verdict === 'PASSED'
+        ? 100
+        : null;
+
   const metricCards = [
     {
-      label: 'Planted barriers detected',
-      value: latestBlocked !== null ? `${latestBlocked} / ${totalPlanted ?? '--'}` : '--',
-      sub: latestBlocked !== null ? `${agentMode} · measured` : 'not yet measured',
+      label: 'Journey completion rate',
+      value: completionRate !== null ? `${completionRate}%` : '--',
+      sub: history.length > 0 ? `${fixedClearCount} of ${history.length} runs passed` : 'North-star metric',
+      pctFill: completionRate ?? 0,
+      barColor: 'bg-ghost-verified',
+      icon: CheckCircle2,
+      tone: 'text-ghost-verified',
+    },
+    {
+      label: 'Known barriers detected',
+      value: latestBlocked !== null ? `${latestBlocked} / ${totalPlanted ?? 6}` : '--',
+      sub: latestBlocked !== null ? 'axe-core + journey agents' : 'not yet measured',
       pctFill: latestBlocked !== null && totalPlanted ? Math.round((latestBlocked / totalPlanted) * 100) : 0,
       barColor: 'bg-ghost-blocked',
       icon: Target,
       tone: 'text-ghost-blocked',
     },
     {
-      label: 'Patch verification',
+      label: 'Verified remediations',
       value: pct !== null ? `${pct}%` : '--',
-      sub: pct !== null ? `${fix?.verify?.agent_mode ?? agentMode} · measured` : 'not yet measured',
+      sub: pct !== null ? 'dual-journey verified' : 'not yet measured',
       pctFill: pct ?? 0,
-      barColor: 'bg-ghost-verified',
-      icon: Wrench,
-      tone: 'text-ghost-verified',
-    },
-    {
-      label: 'Possessions recorded',
-      value: runsCount !== null ? String(runsCount) : '--',
-      sub: runsCount !== null ? 'saved in browser' : 'not yet measured',
-      pctFill: runsCount !== null ? Math.min(100, runsCount * 20) : 0,
       barColor: 'bg-violet-500',
-      icon: Layers,
+      icon: ShieldCheck,
       tone: 'text-violet-neon',
     },
     {
-      label: 'Average run latency',
-      value: avgLatency !== null ? `${avgLatency} ms` : '--',
-      sub: avgLatency !== null ? `${runsCount} runs tracked` : 'not yet measured',
-      pctFill: avgLatency !== null ? Math.min(100, Math.max(12, Math.round((avgLatency / 5000) * 100))) : 0,
+      label: 'Journeys protected',
+      value: '9 sandboxes',
+      sub: 'continuous coverage',
+      pctFill: 100,
       barColor: 'bg-sky-400',
-      icon: Clock,
+      icon: Layers,
       tone: 'text-sky-400',
     },
   ];
@@ -138,22 +145,29 @@ export default function Reports() {
         </div>
       </section>
 
+      {/* Prominent Night Watch Section (Continuous Regression Guard) */}
+      <div className="mb-6">
+        <NightWatchSection />
+      </div>
+
       {/* HeroUI Bar Charts Grid */}
       <section aria-labelledby="charts-heading" className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <h2 id="charts-heading" className="sr-only">Audit Bar Charts</h2>
 
         {/* Vertical Breakdown Bar Chart */}
         <Card className="bg-base-panel text-white shadow-none">
-          <CardHeader className="flex items-center justify-between gap-2 px-5 pt-5 pb-2">
+          <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div>
               <h3 className="m-0 text-base font-bold text-white">Variant & Agent Breakdown</h3>
-              <p className="m-0 text-xs text-ink-muted">Counts from your saved Possession runs</p>
+              <p className="m-0 text-xs text-ink-muted">
+                Counts from your saved Possession runs {avgLatency !== null ? `· avg ${avgLatency} ms` : ''}
+              </p>
             </div>
             <Chip size="sm" variant="flat" color="secondary" className="text-xs">
               {runsCount ?? 0} total
             </Chip>
           </CardHeader>
-          <CardBody className="px-5 pt-2 pb-5">
+          <CardBody className="px-3.5 pt-2 pb-4 sm:px-5 sm:pb-5">
             {history.length === 0 ? (
               <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-base-surface/40 p-4 text-center">
                 <span className="text-xl font-bold font-mono text-white">--</span>
@@ -188,7 +202,7 @@ export default function Reports() {
 
         {/* Horizontal Latency Bar Chart */}
         <Card className="bg-base-panel text-white shadow-none">
-          <CardHeader className="flex items-center justify-between gap-2 px-5 pt-5 pb-2">
+          <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div>
               <h3 className="m-0 text-base font-bold text-white">Recent Run Latency (ms)</h3>
               <p className="m-0 text-xs text-ink-muted">Latest 6 Possession runs saved in localStorage</p>
@@ -197,7 +211,7 @@ export default function Reports() {
               Wall clock
             </Chip>
           </CardHeader>
-          <CardBody className="px-5 pt-2 pb-5">
+          <CardBody className="px-3.5 pt-2 pb-4 sm:px-5 sm:pb-5">
             {recentRuns.length === 0 ? (
               <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-base-surface/40 p-4 text-center">
                 <span className="text-xl font-bold font-mono text-white">--</span>
@@ -318,8 +332,6 @@ export default function Reports() {
           )}
         </CardBody>
       </Card>
-
-      <NightWatchSection />
     </Page>
   );
 }

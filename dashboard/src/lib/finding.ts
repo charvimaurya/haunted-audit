@@ -40,3 +40,20 @@ export function findingText(result: JourneyResult): FindingText | null {
       return null;
   }
 }
+
+export function humanizeReasonCode(code: string | null | undefined): string {
+  switch (code) {
+    case 'TARGET_NOT_FOCUSABLE':
+      return 'Accessibility barrier — Button cannot be reached using the keyboard';
+    case 'NO_ACTIVATION':
+      return 'Accessibility barrier — Control could not be activated';
+    case 'FOCUS_TRAP':
+      return 'Accessibility barrier — Keyboard focus is trapped';
+    case 'STEP_LIMIT':
+      return 'Navigation limit reached before finding control';
+    case 'TIMEOUT':
+      return 'Run timed out before completing journey';
+    default:
+      return code || 'Unknown barrier';
+  }
+}

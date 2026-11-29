@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader, Chip } from '@heroui/react';
-import { ArrowRight, Bot, Keyboard, Search, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowRight, Bot, Keyboard, Moon, Search, ShieldCheck, Wrench } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
 import { to, type PageId } from '../../routes';
 
@@ -52,13 +52,21 @@ const STAGES: {
     target: 'app-fixes',
     action: 'Open Regression Guard',
   },
+  {
+    step: 'Stage 6',
+    title: 'Night Watch (Autonomous Guard)',
+    icon: Moon,
+    summary: 'Autonomous background monitors probe live sandboxes, detect returning defects, and ensure accessibility never regresses across releases.',
+    target: 'app-reports',
+    action: 'Open Night Watch Reports',
+  },
 ];
 
 export default function HowItWorks() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Page id="how-it-works">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {STAGES.map(({ step, title, icon: Icon, summary, target, action }) => (
             <Card
               key={step}
@@ -85,7 +93,7 @@ export default function HowItWorks() {
                     variant="flat"
                     color="secondary"
                     endContent={<ArrowRight size={15} aria-hidden="true" />}
-                    className="font-semibold"
+                    className="w-full sm:w-auto font-semibold"
                   >
                     {action}
                   </Button>

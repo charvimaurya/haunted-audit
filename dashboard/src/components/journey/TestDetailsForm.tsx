@@ -74,7 +74,7 @@ interface TestDetailsFormProps {
   errors: DetailErrors;
   disabled?: boolean;
   /** One ref per field, so the caller can move focus to the first field with a problem. */
-  fieldRefs: Record<DetailField, RefObject<HTMLInputElement | null>>;
+  fieldRefs?: Record<DetailField, RefObject<HTMLInputElement | null>>;
 }
 
 export function TestDetailsForm({ details, onChange, errors, disabled = false, fieldRefs }: TestDetailsFormProps) {
@@ -98,7 +98,7 @@ export function TestDetailsForm({ details, onChange, errors, disabled = false, f
               </label>
               <input
                 id={id}
-                ref={fieldRefs[field]}
+                ref={fieldRefs ? fieldRefs[field] : undefined}
                 type="text"
                 inputMode={inputMode}
                 autoComplete="off"

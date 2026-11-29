@@ -9,8 +9,8 @@ import { Ban, Keyboard, Mic, Target } from 'lucide-react';
 import { AgentCard, type AgentCardStatus, type AgentOutcome } from './AgentCard';
 import { GhostFigure } from '../ghost/GhostFigure';
 import { ResultState } from '../results/ResultState';
-import { findingText } from '../../lib/finding';
-import { scenarioDisplayName, type SavedPossessionRun } from '../../runs/possessionHistory';
+import { findingText, humanizeReasonCode } from '../../lib/finding';
+import { type SavedPossessionRun } from '../../runs/possessionHistory';
 import { getScenarioDef } from '../../runs/scenarios';
 import type { ApiStatus } from '../../runs/runContext';
 import type { JourneyResult, StepEvent } from '../../types/index';
@@ -97,7 +97,7 @@ function keyboardData(
         label: 'Could not reach',
         highlight: targetLabel,
         passed: false,
-        detail: [kbResult.reason_code, kbResult.blocked_element?.selector].filter(Boolean).join(' · ') || undefined,
+        detail: [humanizeReasonCode(kbResult.reason_code), kbResult.blocked_element?.selector].filter(Boolean).join(' · ') || undefined,
       });
     }
 
@@ -120,7 +120,7 @@ function keyboardData(
         ? { label: `Activated ${scen.submitLabel} cleanly`, passed: true }
         : {
             label: `Blocked at ${scen.submitLabel}`,
-            highlight: savedKb.reason_code ?? undefined,
+            highlight: humanizeReasonCode(savedKb.reason_code) ?? undefined,
             passed: false,
             detail: savedKb.blocked_selector ?? undefined,
           },
@@ -168,7 +168,7 @@ function voiceData(
           ? { label: `Voice activated ${scen.submitLabel}`, passed: true }
           : {
               label: 'Could not activate control by name',
-              highlight: savedVoice.reason_code ?? undefined,
+              highlight: humanizeReasonCode(savedVoice.reason_code) ?? undefined,
               passed: false,
               detail: savedVoice.blocked_selector ?? undefined,
             },
@@ -309,7 +309,12 @@ function buildTimeline(
     flushTabs();
     if (ev.tool === 'declare_done') {
       const blocked = result?.verdict === 'BLOCKED' || a.outcome === 'blocked';
-      pills.push({ id: `kb-${ev.step}`, kind: 'keyboard', text: blocked ? 'stuck' : 'done', ok: !blocked });
+      pills.push({
+        id: `kb-${ev.step}`,
+        kind: 'keyboard',
+        text: blocked ? 'Blocked (unreachable)' : 'Journey completed (activated)',
+        ok: !blocked,
+      });
     } else if (ev.tool === 'type_text') {
       const hint = ev.focused_before?.selector_hint ?? '';
       const label = hint.includes('recipient')
@@ -451,7 +456,7 @@ export function GhostHuntSection({
             <p className="m-0 my-0.5 text-[15px] text-[#f1e6ee]">Impact: {finding.impact}</p>
             <p className="m-0 my-0.5 text-[15px] text-[#f1e6ee]">WCAG: {finding.wcag}</p>
             <p className="m-0 mt-1.5 text-xs text-[#cbb8c8]">
-              Measured on {scenarioDisplayName(blockedRun.scenario)} · {blockedRun.agent_mode} mode · {blockedRun.variant} page
+              From the checker, {blockedRun.agent_mode} mode, {blockedRun.variant} page.
             </p>
           </div>
 

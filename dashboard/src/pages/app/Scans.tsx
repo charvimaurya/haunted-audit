@@ -25,7 +25,7 @@ interface ScanResponse {
 }
 
 const AUDIT_LABELS: Record<AuditType, string> = {
-  all: 'Full WCAG 2.2 AA Audit',
+  all: 'Automated WCAG 2.2 AA Scan',
   labels: 'Screen Reader & Labels (Forms / Buttons / Images)',
   contrast: 'Color Contrast & Readability',
   keyboard: 'Keyboard & Focus Structure',
@@ -112,16 +112,16 @@ export default function Scans() {
   return (
     <Page id="app-scans">
       <Card className="bg-base-panel text-ink shadow-none">
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 pb-2">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6 sm:pt-6">
           <div className="flex items-center gap-2.5">
             <ScanSearch size={22} className="text-violet-neon" aria-hidden="true" />
             <h2 className="m-0 text-xl font-bold">Ghost Hunter Scanner (axe-core)</h2>
           </div>
           <Chip size="sm" variant="flat" color="secondary">Read-only · SSRF guarded</Chip>
         </CardHeader>
-        <CardBody className="flex flex-col gap-4 px-6 pb-6">
+        <CardBody className="flex flex-col gap-4 px-4 pb-4 sm:px-6 sm:pb-6">
           <p className="m-0 text-base text-ink-muted">
-            Choose an accessibility focus, scan a live public URL or Haunted Bank, and export a PDF/JSON QA report.
+            Hunt hidden accessibility barriers across live websites and interactive sandboxes with secure, WCAG-based scanning.
           </p>
 
           <form
@@ -269,7 +269,7 @@ export default function Scans() {
                     <li key={`${f.rule}-${i}`} className="rounded-lg bg-base/80 px-3 py-2 text-sm">
                       <span className="font-mono font-bold text-ghost-blocked">{f.rule}</span>
                       {f.impact && <span className="ml-2 text-xs text-ink-muted">({f.impact})</span>}
-                      {f.element && <code className="ml-2 font-mono text-xs text-violet-300">{f.element}</code>}
+                      {f.element && <code className="ml-1 sm:ml-2 break-all font-mono text-xs text-violet-300">{f.element}</code>}
                       <p className="m-0 mt-1 text-ink-muted">{f.help}</p>
                     </li>
                   ))}
@@ -278,23 +278,53 @@ export default function Scans() {
             </div>
           )}
 
+          {/* Controlled Accessibility Experiment Evidence Card (Devpost Inspiration Story) */}
+          <div className="rounded-xl border border-violet-neon/40 bg-violet-950/25 p-4 sm:p-5 shadow-lg">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-violet-300">
+                Controlled Experiment Evidence · Haunted Bank
+              </span>
+              <Chip size="sm" variant="flat" color="secondary" className="font-semibold text-xs">
+                axe-core vs Journey Agents
+              </Chip>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-3">
+              <div className="rounded-xl border border-base-line bg-base-panel/90 p-3 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-white">6</div>
+                <div className="text-xs font-semibold text-ink-muted mt-0.5">Known Barriers</div>
+              </div>
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-amber-300">3</div>
+                <div className="text-xs font-semibold text-amber-200 mt-0.5">Detected by axe-core</div>
+              </div>
+              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-rose-400">3</div>
+                <div className="text-xs font-semibold text-rose-200 mt-0.5">Hidden from Static Scanners</div>
+              </div>
+            </div>
+            <p className="m-0 text-sm leading-relaxed text-ink-muted">
+              Three barriers remain undetected by the automated scan. Enter Possession Mode to discover how hidden defects can block critical user journeys.
+            </p>
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-ink-faint">Connects directly to the Devpost Inspiration Story</span>
+              <Button
+                as={Link}
+                to={to('possession')}
+                size="sm"
+                color="secondary"
+                endContent={<ArrowRight size={15} aria-hidden="true" />}
+                className="bg-violet-600 font-semibold text-white shadow-glow-sm"
+              >
+                Experience in Possession Mode
+              </Button>
+            </div>
+          </div>
+
           <div className="flex items-start gap-2.5 rounded-xl bg-base-surface/40 p-4 text-sm text-ink-muted">
             <ShieldAlert size={18} className="mt-0.5 shrink-0 text-violet-neon" aria-hidden="true" />
             <span>
               Built-in network protection blocks loopback, private networks, and cloud metadata addresses before loading any external URL.
             </span>
-          </div>
-          <div>
-            <Button
-              as={Link}
-              to={to('possession')}
-              size="sm"
-              color="secondary"
-              endContent={<ArrowRight size={15} aria-hidden="true" />}
-              className="bg-violet-600 px-4 font-semibold text-white"
-            >
-              Run Haunted Bank Journey
-            </Button>
           </div>
         </CardBody>
       </Card>

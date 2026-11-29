@@ -19,7 +19,7 @@ export function MarketingLayout() {
       aria-label="Haunted Audit"
       className={[
         'relative z-[1] flex flex-1 flex-col focus-visible:outline-none',
-        isHome ? 'min-h-0' : 'pb-24 md:pb-12',
+        isHome ? 'min-h-0 pb-20 md:pb-0' : 'pb-24 md:pb-12',
       ].join(' ')}
     >
       {!isHome && (

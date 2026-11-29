@@ -72,7 +72,7 @@ export default function AppHome() {
     <Page id="app-home">
       {/* HeroUI Dashboard Command Banner */}
       <Card className="mb-6 bg-gradient-to-br from-[#1f1238] via-base-panel to-[#140a24] text-white shadow-glow-sm">
-        <CardBody className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <CardBody className="flex flex-col gap-4 p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3.5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-violet-600/25 text-violet-neon shadow-glow-sm">
               <Ghost size={24} aria-hidden="true" />
@@ -121,7 +121,7 @@ export default function AppHome() {
             Run Telemetry
           </h2>
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {metrics.map((m) => (
             <Card key={m.label} className="bg-base-panel/90 text-white shadow-none">
               <CardBody className="gap-1 p-4">

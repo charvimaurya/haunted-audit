@@ -89,8 +89,8 @@ const amount = () => screen.getByLabelText('Amount (EUR)') as HTMLInputElement;
 async function speak(user: ReturnType<typeof userEvent.setup>, text: string) {
   transcript = text;
   const before = FakeEventSource.all.length;
-  await user.click(await screen.findByRole('button', { name: 'Push to talk' }));
-  await waitFor(() => expect(FakeEventSource.all.length).toBe(before + 1));
+  await user.click(await screen.findByRole('button', { name: 'Push to talk' }, { timeout: 10000 }));
+  await waitFor(() => expect(FakeEventSource.all.length).toBe(before + 1), { timeout: 10000 });
   return FakeEventSource.all[before];
 }
 

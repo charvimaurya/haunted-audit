@@ -24,7 +24,7 @@ export default function Trust() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Page id="trust">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {GUARANTEES.map(({ icon: Icon, title, body }) => (
             <Card key={title} className="border border-base-line bg-base-panel text-ink shadow-none">
               <CardHeader className="flex items-center gap-2.5 px-5 pt-5 pb-2">

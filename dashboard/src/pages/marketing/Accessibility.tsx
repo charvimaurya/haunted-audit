@@ -35,7 +35,7 @@ export default function AccessibilityPage() {
                 variant="flat"
                 color="secondary"
                 endContent={<ArrowRight size={16} aria-hidden="true" />}
-                className="font-semibold"
+                className="w-full sm:w-auto font-semibold"
               >
                 Open Display & Accessibility Settings
               </Button>

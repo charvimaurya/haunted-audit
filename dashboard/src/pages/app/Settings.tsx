@@ -63,21 +63,21 @@ export default function Settings() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* 1. Default Agent Runner & Target Variant */}
         <Card className="bg-base-panel text-white shadow-none">
-          <CardHeader className="flex items-center justify-between gap-3 px-5 pt-5 pb-2">
+          <CardHeader className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div className="flex items-center gap-2.5">
               <Bot size={20} className="text-violet-neon" aria-hidden="true" />
               <h2 className="m-0 text-lg font-bold">Default Runner &amp; Variant</h2>
             </div>
             <Chip size="sm" variant="flat" color="secondary">{defaults.mode}</Chip>
           </CardHeader>
-          <CardBody className="flex flex-col gap-3 px-5 pb-5">
+          <CardBody className="flex flex-col gap-3 px-4 pb-4 sm:px-5 sm:pb-5">
             <p className="m-0 text-sm text-ink-muted">
               Choose the initial Haunted Bank page variant and runner engine loaded in Possession Mode.
             </p>
             <div className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Default Variant</span>
-                <div className="flex gap-1.5" role="group" aria-label="Default bank variant">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Default bank variant">
                   {(['broken', 'fixed'] as Variant[]).map((v) => (
                     <Button
                       key={v}
@@ -96,7 +96,7 @@ export default function Settings() {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Runner Mode</span>
-                <div className="flex gap-1.5" role="group" aria-label="Default agent runner">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Default agent runner">
                   {(['scripted', 'llm'] as AgentMode[]).map((m) => (
                     <Button
                       key={m}
@@ -122,53 +122,57 @@ export default function Settings() {
 
         {/* 2. Underground Halloween Audio */}
         <Card className="bg-base-panel text-white shadow-none">
-          <CardHeader className="flex items-center justify-between gap-3 px-5 pt-5 pb-2">
+          <CardHeader className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div className="flex items-center gap-2.5">
               {soundOn ? <Volume2 size={20} className="text-violet-neon" aria-hidden="true" /> : <VolumeX size={20} className="text-ink-muted" aria-hidden="true" />}
               <h2 className="m-0 text-lg font-bold">Underground Halloween Audio</h2>
             </div>
             <Chip size="sm" variant="flat" color={soundOn ? 'secondary' : 'default'}>{soundOn ? 'On' : 'Off'}</Chip>
           </CardHeader>
-          <CardBody className="flex flex-row items-center justify-between gap-4 px-5 pb-5">
+          <CardBody className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
             <p className="m-0 text-sm text-ink-muted">
               Plays the synthesized Web Audio cavern drone, eerie ambient chimes, and spooky click feedback.
             </p>
-            <Switch
-              isSelected={soundOn}
-              onValueChange={toggleSound}
-              aria-label="Toggle underground Halloween sound"
-              color="secondary"
-            />
+            <div className="self-end sm:self-auto shrink-0">
+              <Switch
+                isSelected={soundOn}
+                onValueChange={toggleSound}
+                aria-label="Toggle underground Halloween sound"
+                color="secondary"
+              />
+            </div>
           </CardBody>
         </Card>
 
         {/* 3. Calm Mode (Motion Guard) */}
         <Card className="bg-base-panel text-white shadow-none">
-          <CardHeader className="flex items-center justify-between gap-3 px-5 pt-5 pb-2">
+          <CardHeader className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div className="flex items-center gap-2.5">
               <Sparkles size={20} className="text-violet-neon" aria-hidden="true" />
               <h2 className="m-0 text-lg font-bold">Calm Mode</h2>
             </div>
             <Chip size="sm" variant="flat" color={calm ? 'secondary' : 'default'}>{calm ? 'On' : 'Off'}</Chip>
           </CardHeader>
-          <CardBody className="flex flex-row items-center justify-between gap-4 px-5 pb-5">
+          <CardBody className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
             <p className="m-0 text-sm text-ink-muted">
               Stops cursor ghosts, dimensional crimson/green ghost animations, and transitions cleanly.
               {systemReduce ? ' Currently active from your OS reduced-motion setting.' : ''}
             </p>
-            <Switch
-              isSelected={calm}
-              onValueChange={toggleCalm}
-              isDisabled={systemReduce}
-              aria-label="Toggle Calm mode"
-              color="secondary"
-            />
+            <div className="self-end sm:self-auto shrink-0">
+              <Switch
+                isSelected={calm}
+                onValueChange={toggleCalm}
+                isDisabled={systemReduce}
+                aria-label="Toggle Calm mode"
+                color="secondary"
+              />
+            </div>
           </CardBody>
         </Card>
 
         {/* 4. Local Run Storage & Fix Tracking */}
         <Card className="bg-base-panel text-white shadow-none">
-          <CardHeader className="flex items-center justify-between gap-3 px-5 pt-5 pb-2">
+          <CardHeader className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div className="flex items-center gap-2.5">
               <Database size={20} className="text-violet-neon" aria-hidden="true" />
               <h2 className="m-0 text-lg font-bold">Possession Storage &amp; Reset</h2>
@@ -177,7 +181,7 @@ export default function Settings() {
               {history.length} runs · {trackedFixCount} fixes
             </Chip>
           </CardHeader>
-          <CardBody className="flex flex-col gap-3 px-5 pb-5">
+          <CardBody className="flex flex-col gap-3 px-4 pb-4 sm:px-5 sm:pb-5">
             <div className="flex items-center justify-between gap-3">
               <p className="m-0 text-sm text-ink-muted">
                 Save completed Possession verdicts and fix rounds in browser storage across reloads (personal details are never saved).
@@ -209,7 +213,7 @@ export default function Settings() {
 
         {/* 5. API Diagnostics & Safety Guardrails */}
         <Card className="bg-base-panel text-white shadow-none md:col-span-2">
-          <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-2">
+          <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div className="flex items-center gap-2.5">
               <Activity size={20} className="text-violet-neon" aria-hidden="true" />
               <h2 className="m-0 text-lg font-bold">Backend Diagnostics &amp; Guardrails</h2>
@@ -218,7 +222,7 @@ export default function Settings() {
               API: {apiStatus}
             </Chip>
           </CardHeader>
-          <CardBody className="flex flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <CardBody className="flex flex-col gap-3 px-4 pb-4 sm:px-5 sm:pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-1 text-sm text-ink-muted">
               <span className="flex items-center gap-1.5 text-white">
                 <Shield size={15} className="text-violet-neon" aria-hidden="true" />

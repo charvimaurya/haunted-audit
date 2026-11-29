@@ -2,20 +2,13 @@ import { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   Button,
-  Drawer,
-  DrawerBody,
-  DrawerContent,
-  DrawerHeader,
   ScrollShadow,
   Tooltip,
 } from '@heroui/react';
 import {
   ChartColumn,
   Compass,
-  Ghost,
   LayoutGrid,
-  Menu,
-  PanelLeftOpen,
   ScanSearch,
   Send,
   Settings,
@@ -45,30 +38,13 @@ const SIDEBAR_GROUPS = [
 
 export function AppLayout() {
   const { pathname } = useLocation();
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const current = pageFor(pathname);
   const trail = current ? trailFor(current.id) : [];
 
   useEffect(() => {
-    setDrawerOpen(false);
     setTourOpen(false);
   }, [pathname]);
-
-  // Auto-close workspace drawer if viewport grows into desktop
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => {
-      if (mq.matches) setDrawerOpen(false);
-    };
-    sync();
-    mq.addEventListener('change', sync);
-    window.addEventListener('resize', sync);
-    return () => {
-      mq.removeEventListener('change', sync);
-      window.removeEventListener('resize', sync);
-    };
-  }, []);
 
   const linkClass = (isActive: boolean) =>
     [
@@ -79,7 +55,7 @@ export function AppLayout() {
         : 'text-white/80 hover:bg-white/10 hover:text-white',
     ].join(' ');
 
-  const renderGroups = (hideSettingsOnMobile = false) => (
+  const renderGroups = () => (
     <div className="flex flex-col gap-4">
       {SIDEBAR_GROUPS.map((group) => {
         const items = APP_NAV.filter((i) => group.labels.includes(i.label));
@@ -93,15 +69,11 @@ export function AppLayout() {
                 const Icon = ICONS[item.label];
                 const active = item.isCurrent(pathname);
                 return (
-                  <li
-                    key={item.label}
-                    className={hideSettingsOnMobile && item.label === 'Settings' ? 'hidden md:block' : undefined}
-                  >
+                  <li key={item.label}>
                     <Link
                       to={item.to}
                       className={linkClass(active)}
                       aria-current={active ? 'page' : undefined}
-                      onClick={() => setDrawerOpen(false)}
                     >
                       {Icon && (
                         <Icon
@@ -126,73 +98,50 @@ export function AppLayout() {
     <div className="flex flex-1 flex-col md:flex-row">
       {/* Desktop HeroUI Sidebar (lg+) */}
       <aside
-        className="hidden w-64 shrink-0 bg-[#12091f]/95 lg:block"
+        className="hidden w-64 shrink-0 bg-[#12091f]/95 lg:block border-r border-base-line/40"
         aria-label="App"
       >
         <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] flex-col p-3.5">
-          {/* <div className="mb-3 flex items-center justify-between rounded-xl bg-base-panel/90 px-3 py-2">
-            <div className="flex items-center gap-2">
-              <Ghost size={16} className="text-violet-neon" aria-hidden="true" />
-              <span className="text-xs font-bold uppercase tracking-wide text-white">Guardrail</span>
-            </div>
-            <Chip size="sm" variant="flat" color="secondary" className="h-5 text-[10px]">
-              WCAG 2.2
-            </Chip>
-          </div> */}
           <ScrollShadow className="flex-1 pr-0.5">
-            <nav aria-label="App">{renderGroups(false)}</nav>
+            <nav aria-label="App">{renderGroups()}</nav>
           </ScrollShadow>
         </div>
       </aside>
 
-      {/* Tablet Compact Icon-Rail (md to lg) */}
+      {/* Tablet Compact Icon-Rail (md to lg, 768px - 1023px) */}
       <aside
-        className="hidden w-[84px] shrink-0 bg-[#12091f]/95 md:flex lg:hidden flex-col items-center"
+        className="hidden w-16 shrink-0 bg-[#12091f]/95 md:flex lg:hidden flex-col items-center border-r border-base-line/40"
         aria-label="Tablet workspace rail"
       >
-        <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] w-full flex-col items-center py-3 px-1.5">
-          <Tooltip content="Expand workspace menu" placement="right">
-            <Button
-              type="button"
-              isIconOnly
-              size="sm"
-              variant="flat"
-              color="secondary"
-              aria-label="Open full workspace menu"
-              onPress={() => setDrawerOpen(true)}
-              className="mb-3 h-9 w-12 bg-violet-600/20 text-white"
-            >
-              <PanelLeftOpen size={17} aria-hidden="true" />
-            </Button>
-          </Tooltip>
+        <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] w-full flex-col items-center py-3 px-1">
           <ScrollShadow className="w-full flex-1">
             <nav aria-label="Workspace quick rail">
-              <ul className="m-0 flex list-none flex-col items-center gap-1 p-0" role="list">
+              <ul className="m-0 flex list-none flex-col items-center gap-1.5 p-0" role="list">
                 {APP_NAV.map((item) => {
                   const Icon = ICONS[item.label];
                   const active = item.isCurrent(pathname);
                   return (
-                    <li key={item.label} className="w-full">
-                      <Tooltip content={item.label} placement="right">
+                    <li key={item.label} className="w-full flex justify-center">
+                      <Tooltip content={item.label} placement="right" delay={150}>
                         <Link
                           to={item.to}
+                          aria-label={item.label}
                           aria-current={active ? 'page' : undefined}
                           className={[
-                            'flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-[10px] font-ui transition-colors',
+                            'flex h-11 w-11 items-center justify-center rounded-xl transition-all',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
                             active
-                              ? 'bg-violet-600/30 text-white font-semibold shadow-glow-sm'
-                              : 'text-white/75 hover:bg-white/10 hover:text-white',
+                              ? 'bg-violet-600/35 text-white shadow-glow-sm border border-violet-500/40'
+                              : 'text-white/70 hover:bg-white/10 hover:text-white',
                           ].join(' ')}
                         >
                           {Icon && (
                             <Icon
-                              size={17}
+                              size={18}
                               className={active ? 'text-violet-neon' : 'text-white/80'}
                               aria-hidden="true"
                             />
                           )}
-                          <span className="max-w-full truncate leading-none">{item.label}</span>
                         </Link>
                       </Tooltip>
                     </li>
@@ -204,73 +153,32 @@ export function AppLayout() {
         </div>
       </aside>
 
-      {/* Mobile workspace drawer trigger */}
-      <div className="flex h-12 items-center justify-between bg-base-panel/70 px-4 md:hidden">
-        <Button
-          type="button"
-          size="sm"
-          variant="flat"
-          color="secondary"
-          startContent={<Menu size={16} aria-hidden="true" />}
-          aria-expanded={drawerOpen}
-          onPress={() => setDrawerOpen(true)}
-          className="bg-violet-600/25 font-semibold text-white"
-        >
-          Workspace ({current?.h1 ?? 'Menu'})
-        </Button>
-        <RunStateBadge />
-      </div>
-
-      {/* Shared HeroUI Drawer for Mobile & Tablet (hidden automatically on lg+ desktop) */}
-      <Drawer
-        isOpen={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        placement="left"
-        size="xs"
-        classNames={{
-          wrapper: 'lg:hidden',
-          backdrop: 'lg:hidden',
-          base: 'bg-[#12091f] text-white',
-          header: 'text-white',
-        }}
-      >
-        <DrawerContent>
-          <DrawerHeader className="flex items-center gap-2 text-base font-bold text-white">
-            <Ghost size={18} className="text-violet-neon" aria-hidden="true" />
-            <span>Haunted Audit Workspace</span>
-          </DrawerHeader>
-          <DrawerBody className="py-4">
-            <nav aria-label="Workspace menu drawer">{renderGroups(true)}</nav>
-          </DrawerBody>
-        </DrawerContent>
-      </Drawer>
-
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Dashboard Sub-Header Breadcrumb Bar */}
-        <div className="sticky top-14 z-30 bg-base-panel/75 px-4 py-2 sm:px-6 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-            <nav aria-label="Breadcrumb" className="text-sm font-ui text-white/80">
-              <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+        <div className="sticky top-14 z-30 bg-base-panel/80 px-4 py-2 sm:px-6 backdrop-blur-md border-b border-base-line/40">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5">
+            <nav aria-label="Breadcrumb" className="text-xs sm:text-sm font-ui text-white/80 min-w-0">
+              <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 sm:gap-2 p-0">
                 <li>
                   <Link
                     to={to('app-home')}
-                    className="inline-flex min-h-8 items-center rounded text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
+                    className="inline-flex min-h-7 items-center rounded text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
                   >
                     App
                   </Link>
                 </li>
                 {(current ? trail.filter((p) => p.id !== 'app-home') : [null]).map((p, i, all) => (
-                  <li key={p?.id ?? 'not-found'} className="flex items-center gap-2">
-                    <span aria-hidden="true" className="text-white/50">/</span>
+                  <li key={p?.id ?? 'not-found'} className="flex items-center gap-1.5 sm:gap-2">
+                    <span aria-hidden="true" className="text-white/40">/</span>
                     {p && i < all.length - 1 ? (
                       <Link
                         to={to(p.id)}
-                        className="inline-flex min-h-8 items-center rounded text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
+                        className="inline-flex min-h-7 items-center rounded text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon truncate max-w-[120px] sm:max-w-none"
                       >
                         {p.h1}
                       </Link>
                     ) : (
-                      <span aria-current="page" className="font-semibold text-white">
+                      <span aria-current="page" className="font-semibold text-white truncate max-w-[160px] sm:max-w-none">
                         {p ? p.h1 : NOT_FOUND_TITLE}
                       </span>
                     )}
@@ -278,22 +186,21 @@ export function AppLayout() {
                 ))}
               </ol>
             </nav>
-            <div className="flex items-center gap-2">
+
+            <div className="flex items-center gap-2 shrink-0">
               {current && (
                 <Button
                   type="button"
                   size="sm"
                   variant="flat"
-                  startContent={<Compass size={14} className="text-violet-neon" aria-hidden="true" />}
+                  startContent={<Compass size={13} className="text-violet-neon" aria-hidden="true" />}
                   onPress={() => setTourOpen(true)}
                   className="h-7 bg-violet-600/20 px-2.5 text-xs font-semibold text-white hover:bg-violet-600/35"
                 >
                   Tour
                 </Button>
               )}
-              <div className="hidden md:block">
-                <RunStateBadge />
-              </div>
+              <RunStateBadge />
             </div>
           </div>
         </div>

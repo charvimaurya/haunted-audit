@@ -84,7 +84,7 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
       id="home"
       aria-labelledby="hero-heading"
       className="relative flex flex-1 min-h-0 w-full flex-col items-center justify-start lg:justify-center text-center
-                 px-4 pt-14 pb-52 sm:pt-12 sm:pb-60 lg:py-8 lg:pl-[34%] lg:pr-[18%] overflow-hidden
+                 px-3.5 pt-8 pb-36 sm:px-6 sm:pt-12 sm:pb-48 lg:py-8 lg:pl-[34%] lg:pr-[18%] overflow-hidden
                  rounded-2xl border-2 border-violet-neon/70 shadow-glow"
       style={{
         background:
@@ -161,7 +161,7 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={motionAllowed ? { opacity: 0, y: -8, scale: 0.96 } : undefined}
             transition={{ duration: 0.22 }}
-            className="fixed inset-x-3 top-16 z-[40] sm:absolute sm:inset-x-auto sm:right-3 sm:top-14 sm:w-80 rounded-2xl border border-violet-neon/70 bg-[#120b24] p-4 text-left text-ink shadow-glow"
+            className="fixed inset-x-3 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto z-[40] sm:absolute sm:inset-x-auto sm:right-3 sm:top-14 sm:w-80 rounded-2xl border border-violet-neon/70 bg-[#120b24] p-4 text-left text-ink shadow-glow"
           >
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1" role="tablist" aria-label="Ghost tip topics">
@@ -230,27 +230,27 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
           id="hero-heading"
           data-page-title
           tabIndex={-1}
-          className="mb-3 whitespace-nowrap leading-tight text-ink wordmark-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon rounded"
-          style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2.25rem, 5.5vw, 4.5rem)', letterSpacing: '0.02em' }}
+          className="mb-2 sm:mb-3 whitespace-normal sm:whitespace-nowrap text-center leading-tight text-ink wordmark-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon rounded px-1"
+          style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.85rem, 6vw, 4.5rem)', letterSpacing: '0.02em' }}
         >
           <span className="wordmark-haunted">Haunted</span>{' '}<span className="wordmark-audit">Audit</span>
         </h1>
 
         {/* Tagline */}
-        <p className="text-lg sm:text-xl font-semibold text-ink max-w-xl mb-1.5 font-ui">
+        <p className="text-base sm:text-xl font-semibold text-ink max-w-xl mb-1 sm:mb-1.5 px-2 font-ui">
           The accessibility guardrail for AI-built applications.
         </p>
-        <p className="text-base text-ink mb-6 font-ui">
+        <p className="text-sm sm:text-base text-ink mb-5 sm:mb-6 px-2 font-ui">
           Feel the barrier. Fix the cause. Prove the journey.
         </p>
 
         {/* Primary CTA + Live Tour button */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
           <Link
             id="tour-cta-possess"
             to={to}
             className={[
-              'inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-ui font-bold text-base text-white',
+              'inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-6 rounded-full font-ui font-bold text-sm sm:text-base text-white',
               'bg-[linear-gradient(var(--hero-cta-top),var(--hero-cta-bottom))] border border-violet-neon',
               'hover:brightness-110 active:scale-95 transition-all duration-150 shadow-glow-sm',
               reducedMotion ? '' : 'animate-glow-pulse',
@@ -267,7 +267,7 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
           <button
             type="button"
             onClick={() => setTourOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hero-pill-edge)] bg-[var(--hero-pill)]/90 px-4 py-2.5 font-ui text-sm font-semibold text-ink hover:border-violet-neon transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-neon"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--hero-pill-edge)] bg-[var(--hero-pill)]/90 px-4 py-2.5 font-ui text-sm font-semibold text-ink hover:border-violet-neon transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-neon"
           >
             <Compass size={16} className="text-violet-neon" aria-hidden="true" />
             Live Tour
@@ -277,7 +277,7 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
         {/* Audit pipeline pills */}
         <ul
           id="tour-pipeline"
-          className="flex flex-wrap items-center justify-center gap-2 mt-5 list-none p-0 m-0"
+          className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-4 sm:mt-5 list-none p-0 m-0"
           aria-label="Audit pipeline steps"
         >
           {PILL_STEPS.map(({ icon: Icon, label, tone }) => (

@@ -53,10 +53,10 @@ export function FixProvider({ children }: { children: ReactNode }) {
 
   // Keep trackedFixes synced if storage was cleared in Settings/Reports
   useEffect(() => {
-    if (history.length === 0) {
+    if ((history ?? []).length === 0) {
       setTrackedFixes(readTrackedFixRounds());
     }
-  }, [history.length]);
+  }, [history?.length]);
 
   const effectiveRunId = selectedRunId ?? result?.run_id ?? null;
 

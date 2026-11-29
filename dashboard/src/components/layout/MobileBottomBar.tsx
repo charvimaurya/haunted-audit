@@ -10,7 +10,7 @@ interface TabItem {
   featured?: boolean;
 }
 
-const IOS_TABS: TabItem[] = [
+const BOTTOM_TABS: TabItem[] = [
   {
     label: 'Home',
     to: to('home'),
@@ -26,7 +26,7 @@ const IOS_TABS: TabItem[] = [
       (p.startsWith('/app/') &&
         !p.startsWith('/app/journeys/send-payment/possession') &&
         !p.startsWith('/app/fixes') &&
-        p !== '/app/reports'),
+        !p.startsWith('/app/reports')),
   },
   {
     label: 'Possess',
@@ -45,21 +45,20 @@ const IOS_TABS: TabItem[] = [
     label: 'Reports',
     to: to('app-reports'),
     icon: ChartColumn,
-    isCurrent: (p) => p === '/app/reports',
+    isCurrent: (p) => p.startsWith('/app/reports'),
   },
 ];
 
 export function MobileBottomBar() {
   const { pathname } = useLocation();
-  if (pathname === '/') return null;
 
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 bg-[#12091f]/90 backdrop-blur-2xl shadow-[0_-8px_30px_rgba(0,0,0,0.65)] md:hidden pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 bg-[#0d0714]/95 backdrop-blur-2xl border-t border-base-line/50 md:hidden pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="m-0 mx-auto grid max-w-md list-none grid-cols-5 items-center px-1.5 py-1.5" role="list">
-        {IOS_TABS.map((tab) => {
+      <ul className="m-0 mx-auto grid max-w-md list-none grid-cols-5 items-center px-1 py-1.5" role="list">
+        {BOTTOM_TABS.map((tab) => {
           const active = tab.isCurrent(pathname);
           const Icon = tab.icon;
           return (
@@ -68,7 +67,7 @@ export function MobileBottomBar() {
                 to={tab.to}
                 aria-current={active ? 'page' : undefined}
                 className={[
-                  'flex min-h-[48px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[11px] font-ui transition-all',
+                  'flex min-h-[48px] w-full flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-ui transition-all',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
                   active
                     ? 'text-white font-semibold'

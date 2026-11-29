@@ -19,15 +19,15 @@ const OPTIONS: { id: AgentKind; label: string; Icon: typeof Mic }[] = [
 
 export function AgentToggle({ value, onChange, disabled }: AgentToggleProps) {
   return (
-    <fieldset className="m-0 flex flex-col gap-0.5 border-0 p-0" disabled={disabled}>
-      <legend className="mb-0.5 p-0 text-base font-ui uppercase tracking-wider text-ink-faint">
+    <fieldset className="m-0 flex w-full sm:w-auto flex-col gap-0.5 border-0 p-0" disabled={disabled}>
+      <legend className="mb-0.5 p-0 text-sm sm:text-base font-ui uppercase tracking-wider text-ink-faint">
         Agent
       </legend>
-      <div className="inline-flex rounded-lg border border-violet-neon/60 p-0.5">
+      <div className="flex w-full sm:inline-flex sm:w-auto rounded-lg border border-violet-neon/60 p-0.5">
         {OPTIONS.map(({ id, label, Icon }) => (
           <label
             key={id}
-            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-4 text-base font-ui
+            className={`inline-flex flex-1 sm:flex-initial justify-center min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 sm:px-4 text-sm sm:text-base font-ui
                         has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-violet-neon
                         ${value === id ? 'bg-violet-600 text-white' : 'text-ink-muted hover:text-ink'}`}
           >

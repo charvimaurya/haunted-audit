@@ -18,7 +18,7 @@ export default function Journeys() {
         </Chip>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {SCENARIOS.map((scenario) => (
           <Card
             key={scenario.id}
@@ -29,10 +29,11 @@ export default function Journeys() {
                 <Chip size="sm" variant="flat" color="secondary" className="text-xs font-semibold">
                   {scenario.category}
                 </Chip>
-                <div className="flex items-center gap-1.5 text-ink-faint">
-                  <Keyboard size={14} aria-label="Keyboard-only supported" />
-                  <Mic size={14} aria-label="Voice simulation supported" />
-                </div>
+                <Chip size="sm" variant="bordered" className="h-6 gap-1 border-base-line px-2 text-[11px] text-ink-muted">
+                  <Keyboard size={12} aria-hidden="true" />
+                  <Mic size={12} aria-hidden="true" />
+                  <span className="font-medium">Key + Voice</span>
+                </Chip>
               </div>
               <h2 id={`journey-${scenario.id}`} className="m-0 text-lg font-bold font-ui text-ink">
                 {scenario.name}
@@ -52,8 +53,8 @@ export default function Journeys() {
                   to={`${to('possession')}?scenario=${scenario.id}`}
                   color="secondary"
                   size="sm"
-                  endContent={<ArrowRight size={15} aria-hidden="true" />}
-                  className="bg-violet-600 px-3.5 font-semibold text-white shadow-glow-sm"
+                  endContent={<ArrowRight size={14} aria-hidden="true" />}
+                  className="h-8 bg-violet-600 px-3 text-xs font-semibold text-white shadow-glow-sm"
                 >
                   Open Possession Mode
                 </Button>
