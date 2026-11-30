@@ -1,14 +1,10 @@
 /**
  * PossessionMode
  *
- * Dual-panel accessibility sandbox container matching the Haunted Bank / Possession Mode layout:
- * - Compact toolbar: scenario picker, fixture (broken/fixed), agent runner mode (scripted/llm),
- *   open-live-site-tab toggle, Live Site link, and Reset button.
- * - Left panel: Haunted Bank test site (sidebar + Recipient/Amount/Reference form + broken/fixed
- *   target control + floating Angry Red Ghost & overlapping Journey Blocked diagnostic callout).
- * - Right panel: Possession Mode controller with single Keyboard | Voice pill toggle, live checklist
- *   steps, Run keyboard/voice journey button, Push to talk + Edit controls in Voice mode, and
- *   Barrier Detected! alert linking to Fixes.
+ * Dual-panel accessibility sandbox supporting:
+ * 1. Automated Agent Mode (real Playwright keyboard /runs and voice /voice-runs checks).
+ * 2. Manual E2E Mode (human keyboard Tab/Enter and voice command / simulation checks with
+ *    authentic DOM barriers and Red Ghost blocker overlay).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -28,12 +24,15 @@ import {
   Play,
   RotateCcw,
   Send,
+  UserCheck,
+  Bot,
   X,
 } from 'lucide-react';
 import { PossessionGhost } from '../ghost/PossessionGhost';
 import { FocusTrailReplay } from './FocusTrailReplay';
-import { detailsProblems, type DetailErrors, type DetailField } from './TestDetailsForm';
+import { detailsProblems, formatAmount, type DetailErrors, type DetailField } from './TestDetailsForm';
 import { API_BASE } from '../../runs/api';
+import type { ApiStatus } from '../../runs/runContext';
 import { to } from '../../routes';
 import { getScenarioDef, SCENARIOS, type ScenarioId } from '../../runs/scenarios';
 import type { VoiceInputSource } from '../../voice/interpretVoiceCommand';
@@ -48,6 +47,7 @@ import type {
 } from '../../types/index';
 
 export type Modality = 'keyboard' | 'voice';
+export type ExecutionMode = 'agent' | 'e2e';
 
 export interface TabStep {
   label: string;
@@ -72,6 +72,9 @@ export interface PossessionModeProps {
   onVariantChange?: (variant: Variant) => void;
   agentMode?: AgentMode;
   onAgentModeChange?: (mode: AgentMode) => void;
+  executionMode?: ExecutionMode;
+  onExecutionModeChange?: (mode: ExecutionMode) => void;
+  apiStatus?: ApiStatus;
   result: JourneyResult | null;
   isRunning?: boolean;
   liveEvents?: StepEvent[];
@@ -87,12 +90,28 @@ export interface PossessionModeProps {
   onAutoOpenSandboxChange?: (open: boolean) => void;
   voiceCommandText?: string;
   onVoiceCommandTextChange?: (text: string, source: VoiceInputSource) => void;
+  voiceInputSource?: VoiceInputSource;
+  lastSpeechCommand?: { text: string; seq: number } | null;
   voiceRun?: VoiceRunState;
   voiceSpeech?: SpeechControl;
   voiceNotice?: string | null;
 }
 
+interface E2EBlocker {
+  code: 'TARGET_NOT_FOCUSABLE' | 'MISSING_LABEL' | 'NO_ACTIVATION';
+  target: 'amount' | 'submit';
+  title: string;
+  reason: string;
+  wcag: string;
+  selector: string;
+}
+
 const NAV_ICONS = [House, Send, FileText, List] as const;
+
+const VOICE_SOURCE_LABEL: Record<VoiceInputSource, string> = {
+  typed: 'voice-command simulation',
+  speech: 'browser speech recognition (Chrome)',
+};
 
 function typedIntoEvents(events: StepEvent[], hint: string): string | undefined {
   const step = [...events]
@@ -162,48 +181,48 @@ function voiceStepsFromState(
   voiceCommandText: string,
   voiceRun: VoiceRunState | undefined,
   submitLabel: string,
-  isFixed: boolean,
 ): TabStep[] {
   const commands = commandsFrom(voiceCommandText);
-  const effectiveCommands =
-    commands.length > 0
-      ? commands
-      : ['type "Test recipient" in Recipient', 'type 50.00 in Amount', `click ${submitLabel}`];
   const runSteps = voiceRun?.steps ?? [];
   const running = voiceRun?.phase === 'running';
 
-  return effectiveCommands.map((cmd, idx) => {
+  // If speech recognition ran steps without filling commandText directly, show real runner steps.
+  if (commands.length === 0 && runSteps.length > 0) {
+    return runSteps.map((match) => ({
+      label: match.message,
+      sublabel:
+        match.outcome === 'done'
+          ? undefined
+          : match.element?.tag
+            ? `Element: <${match.element.tag}>`
+            : undefined,
+      status: match.outcome === 'done' ? 'pass' : 'fail',
+    }));
+  }
+
+  if (commands.length === 0) {
+    return [
+      { label: 'Enter Recipient & Amount, or speak with Push to talk', status: 'pending' },
+      { label: 'Voice runner resolves each control by accessible label/role', status: 'pending' },
+      { label: `Activate ${submitLabel} by button name`, status: 'pending' },
+    ];
+  }
+
+  return commands.map((cmd, idx) => {
     const match = runSteps[idx];
     if (match) {
       if (match.outcome === 'done') {
         return { label: `Say "${cmd}"`, status: 'pass' };
       }
-      if (match.outcome === 'failed') {
-        return {
-          label: `Say "${cmd}"`,
-          sublabel: match.message ? `(${match.message})` : '(no button with that name)',
-          status: 'fail',
-        };
-      }
+      const tagHint = match.element?.tag ? ` (<${match.element.tag}>)` : '';
       return {
         label: `Say "${cmd}"`,
-        sublabel: match.message ? `(${match.message})` : undefined,
+        sublabel: `${match.message || 'Control not reachable by accessible name'}${tagHint}`,
         status: 'fail',
       };
     }
     if (running && idx === runSteps.length) {
       return { label: `Say "${cmd}"`, status: 'active' };
-    }
-    if (!voiceRun || voiceRun.phase === 'idle') {
-      return { label: `Say "${cmd}"`, status: 'pending' };
-    }
-    // If finished blocked on the last click step without an explicit failure line:
-    if (voiceRun.phase === 'finished' && voiceRun.result?.verdict === 'BLOCKED' && !isFixed && idx === effectiveCommands.length - 1) {
-      return {
-        label: `Say "${cmd}"`,
-        sublabel: '(no button with that name)',
-        status: 'fail',
-      };
     }
     return { label: `Say "${cmd}"`, status: 'pending' };
   });
@@ -272,6 +291,9 @@ export function PossessionMode({
   onVariantChange,
   agentMode = 'scripted',
   onAgentModeChange,
+  executionMode: externalExecMode,
+  onExecutionModeChange,
+  apiStatus = 'online',
   result,
   isRunning = false,
   liveEvents = [],
@@ -287,6 +309,8 @@ export function PossessionMode({
   onAutoOpenSandboxChange,
   voiceCommandText = '',
   onVoiceCommandTextChange,
+  voiceInputSource = 'typed',
+  lastSpeechCommand = null,
   voiceRun,
   voiceSpeech,
   voiceNotice,
@@ -302,6 +326,10 @@ export function PossessionMode({
   const [internalModality, setInternalModality] = useState<Modality>('keyboard');
   const modality = externalModality ?? internalModality;
 
+  const [internalExecMode, setInternalExecMode] = useState<ExecutionMode>('agent');
+  const executionMode = externalExecMode ?? internalExecMode;
+  const isManual = executionMode === 'e2e';
+
   const [localValues, setLocalValues] = useState<TestDetails>({ recipient: '', amount: '', reference: '' });
   const formValues = details ?? localValues;
   const setFormValues = (next: TestDetails) => {
@@ -315,13 +343,36 @@ export function PossessionMode({
   const [localBlocked, setLocalBlocked] = useState(false);
   const [focusedField, setFocusedField] = useState<DetailField | null>(null);
 
+  // Manual User E2E state
+  const [e2eStep, setE2eStep] = useState<number>(0); // 0=Recipient, 1=Amount, 2=Submit, 3=Confirmed
+  const [e2eBlocker, setE2eBlocker] = useState<E2EBlocker | null>(null);
+  const [e2eStatusNote, setE2eStatusNote] = useState<string | null>(null);
+  const [e2eConfirmation, setE2eConfirmation] = useState<string | null>(null);
+
   const recipientRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
   const referenceRef = useRef<HTMLInputElement>(null);
+  const sendBtnRef = useRef<HTMLButtonElement>(null);
+
+  const resetE2E = () => {
+    setE2eStep(0);
+    setE2eBlocker(null);
+    setE2eStatusNote(null);
+    setE2eConfirmation(null);
+    setLocalBlocked(false);
+  };
 
   const handleModalityChange = (nextModality: Modality) => {
     setInternalModality(nextModality);
     onModalityChange?.(nextModality);
+    resetE2E();
+  };
+
+  const handleExecModeChange = (nextExec: ExecutionMode) => {
+    setInternalExecMode(nextExec);
+    onExecutionModeChange?.(nextExec);
+    setErrors({});
+    resetE2E();
   };
 
   useEffect(() => {
@@ -330,18 +381,137 @@ export function PossessionMode({
     setLocalBlocked(false);
   }, [result]);
 
+  useEffect(() => {
+    resetE2E();
+  }, [effectiveVariant, scenario]);
+
   const handleFieldChange = (field: DetailField, val: string) => {
     setErrors((prev) => ({ ...prev, [field]: undefined }));
     setFormValues({ ...formValues, [field]: val });
+    if (isManual && !e2eBlocker) {
+      if (field === 'recipient' && val.trim() && e2eStep < 1) setE2eStep(1);
+      if (field === 'amount' && val.trim() && e2eStep < 2) setE2eStep(2);
+    }
   };
 
   const handleReset = () => {
     setFormValues({ recipient: '', amount: '', reference: '' });
     setErrors({});
-    setLocalBlocked(false);
     setSpeechUnavailableMsg(null);
+    resetE2E();
     onReset?.();
   };
+
+  const triggerBrokenSubmitBlocker = (via: 'keyboard' | 'voice') => {
+    setLocalBlocked(true);
+    setE2eBlocker({
+      code: via === 'voice' ? 'NO_ACTIVATION' : 'TARGET_NOT_FOCUSABLE',
+      target: 'submit',
+      title: `Broken Control: ${activeScenario.submitLabel}`,
+      reason:
+        via === 'voice'
+          ? `Voice control looks for a button role and accessible name "${activeScenario.submitLabel}". This is an unsemantic <div>, so it cannot be activated by voice.`
+          : `Unfocusable <div> used instead of <button>: missing role="button" and tabindex="0", so pressing Tab skipped straight past "${activeScenario.submitLabel}".`,
+      wcag: 'WCAG 2.1.1 Keyboard · 4.1.2 Name, Role, Value',
+      selector: `<div id="pm-send-payment">`,
+    });
+  };
+
+  const triggerBrokenAmountBlocker = () => {
+    setLocalBlocked(true);
+    setE2eBlocker({
+      code: 'MISSING_LABEL',
+      target: 'amount',
+      title: 'Missing Accessible Name: Amount',
+      reason:
+        'Could not type in Amount: no accessible label. The visible "Amount" text is a plain <span> with no <label for>, aria-label, or title, so voice control cannot target this input.',
+      wcag: 'WCAG 1.3.1 Info & Relationships · 3.3.2 Labels · 4.1.2 Name, Role, Value',
+      selector: '<input id="pm-amount"> (unlabelled)',
+    });
+  };
+
+  const completeManualSubmit = () => {
+    const problems = detailsProblems(formValues);
+    const first = (['recipient', 'amount', 'reference'] as DetailField[]).find((f) => problems[f]);
+    setErrors(problems);
+    if (first) {
+      const refMap = { recipient: recipientRef, amount: amountRef, reference: referenceRef };
+      refMap[first].current?.focus();
+      return;
+    }
+    const formatted = formatAmount(formValues.amount) ?? formValues.amount.trim();
+    setE2eBlocker(null);
+    setLocalBlocked(false);
+    setE2eStep(3);
+    setE2eStatusNote(null);
+    setE2eConfirmation(`Sent EUR ${formatted} to ${formValues.recipient.trim()}.`);
+  };
+
+  const runE2EVoiceStep = (stepIdx: number, overrideText?: string) => {
+    if (e2eBlocker && stepIdx !== 2) return;
+    if (stepIdx === 0) {
+      const typedRec = overrideText?.trim() || formValues.recipient.trim() || 'Test recipient';
+      setFormValues({ ...formValues, recipient: typedRec });
+      setErrors((p) => ({ ...p, recipient: undefined }));
+      setE2eStep(1);
+      setE2eStatusNote(`Voice resolved <label for="pm-recipient">Recipient</label> and typed "${typedRec}".`);
+      recipientRef.current?.focus();
+      return;
+    }
+    if (stepIdx === 1) {
+      if (!isFixed) {
+        triggerBrokenAmountBlocker();
+        setE2eStatusNote('Could not type in Amount: no accessible label.');
+        return;
+      }
+      const typedAmt = formatAmount(overrideText ?? formValues.amount) ?? '50.00';
+      setFormValues({ ...formValues, amount: typedAmt });
+      setErrors((p) => ({ ...p, amount: undefined }));
+      setE2eStep(2);
+      setE2eStatusNote(`Voice resolved <label for="pm-amount">Amount</label> and entered ${typedAmt}.`);
+      amountRef.current?.focus();
+      return;
+    }
+    if (stepIdx >= 2) {
+      if (!isFixed) {
+        triggerBrokenSubmitBlocker('voice');
+        setE2eStatusNote(`Could not activate "${activeScenario.submitLabel}": no accessible role or name.`);
+        return;
+      }
+      const nextRec = formValues.recipient.trim() || 'Test recipient';
+      const nextAmt = formatAmount(formValues.amount) ?? '50.00';
+      setFormValues({ ...formValues, recipient: nextRec, amount: nextAmt });
+      setE2eBlocker(null);
+      setLocalBlocked(false);
+      setE2eStep(3);
+      setE2eConfirmation(`Sent EUR ${nextAmt} to ${nextRec}.`);
+      setE2eStatusNote(`Voice activated native <button>${activeScenario.submitLabel}</button>.`);
+    }
+  };
+
+  // Handle real microphone speech in Manual E2E Voice mode
+  useEffect(() => {
+    if (!isManual || modality !== 'voice' || !lastSpeechCommand) return;
+    const lower = lastSpeechCommand.text.trim().toLowerCase();
+    if (!lower) return;
+    if (lower.includes('recipient') || e2eStep === 0) {
+      const m = lastSpeechCommand.text.match(/(?:type|enter|to)\s+["']?([^"']+?)["']?(?:\s+in\s+recipient|$)/i);
+      runE2EVoiceStep(0, m?.[1]);
+    } else if (lower.includes('amount') || /^\d/.test(lower) || e2eStep === 1) {
+      const m = lastSpeechCommand.text.match(/(\d+(?:\.\d{1,2})?)/);
+      runE2EVoiceStep(1, m?.[1]);
+    } else if (
+      lower.includes('send') ||
+      lower.includes('click') ||
+      lower.includes('pay') ||
+      lower.includes('confirm') ||
+      lower.includes('submit') ||
+      e2eStep >= 2
+    ) {
+      runE2EVoiceStep(2);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastSpeechCommand?.seq]);
 
   const handleRunClick = () => {
     if (isRunning) return;
@@ -366,7 +536,7 @@ export function PossessionMode({
   const handlePushToTalk = () => {
     if (!voiceSpeech) return;
     if (!voiceSpeech.supported) {
-      setSpeechUnavailableMsg('Microphone speech recognition is unavailable in this browser. Use Edit to adjust commands.');
+      setSpeechUnavailableMsg('Microphone speech recognition is unavailable in this browser. Use Edit or Simulate Voice Step.');
       return;
     }
     setSpeechUnavailableMsg(null);
@@ -375,21 +545,82 @@ export function PossessionMode({
   };
 
   const derivedSteps: TabStep[] = useMemo(() => {
+    if (isManual) {
+      if (modality === 'voice') {
+        return [
+          {
+            label: `Say: 'type "<name>" in Recipient'`,
+            status: e2eStep >= 1 ? 'pass' : 'active',
+          },
+          {
+            label: `Say: 'type 50.00 in Amount'`,
+            sublabel: e2eBlocker?.target === 'amount' ? 'Missing <label> — voice cannot find Amount' : undefined,
+            status:
+              e2eBlocker?.target === 'amount'
+                ? 'fail'
+                : e2eStep >= 2
+                  ? 'pass'
+                  : e2eStep === 1
+                    ? 'active'
+                    : 'pending',
+          },
+          {
+            label: `Say: 'click ${activeScenario.submitLabel}'`,
+            sublabel: e2eBlocker?.target === 'submit' ? 'No button role or accessible name' : undefined,
+            status:
+              e2eBlocker?.target === 'submit'
+                ? 'fail'
+                : e2eStep >= 3
+                  ? 'pass'
+                  : e2eStep === 2
+                    ? 'active'
+                    : 'pending',
+          },
+        ];
+      }
+      return [
+        {
+          label: 'Tab to Recipient and type a name',
+          status: e2eStep >= 1 || formValues.recipient.trim() ? 'pass' : focusedField === 'recipient' ? 'active' : 'pending',
+        },
+        {
+          label: 'Tab to Amount and enter euros',
+          status: e2eStep >= 2 || formValues.amount.trim() ? 'pass' : focusedField === 'amount' ? 'active' : 'pending',
+        },
+        {
+          label: `Tab to ${activeScenario.submitLabel} and press Enter`,
+          sublabel: e2eBlocker?.target === 'submit' ? 'Tab skipped <div> — not focusable' : undefined,
+          status:
+            e2eBlocker?.target === 'submit'
+              ? 'fail'
+              : e2eStep >= 3
+                ? 'pass'
+                : focusedField === 'reference'
+                  ? 'active'
+                  : 'pending',
+        },
+      ];
+    }
     if (liveSteps) return liveSteps;
     if (modality === 'voice') {
-      return voiceStepsFromState(voiceCommandText, voiceRun, activeScenario.submitLabel, isFixed);
+      return voiceStepsFromState(voiceCommandText, voiceRun, activeScenario.submitLabel);
     }
     if (isRunning && liveEvents.length > 0) {
       return liveKeyboardSteps(liveEvents, activeScenario.submitLabel);
     }
     return stepsFromKeyboardResult(result, runDetails, activeScenario.submitLabel);
   }, [
-    liveSteps,
+    isManual,
     modality,
+    e2eStep,
+    e2eBlocker,
+    formValues.recipient,
+    formValues.amount,
+    focusedField,
+    liveSteps,
     voiceCommandText,
     voiceRun,
     activeScenario.submitLabel,
-    isFixed,
     isRunning,
     liveEvents,
     result,
@@ -397,23 +628,28 @@ export function PossessionMode({
   ]);
 
   const voiceBlocked =
+    !isManual &&
     modality === 'voice' &&
     voiceRun?.phase === 'finished' &&
     voiceRun.result?.verdict === 'BLOCKED';
   const kbdBlocked =
-    modality === 'keyboard' && !isRunning && result?.verdict === 'BLOCKED';
-  const ghostActive = !isFixed && (localBlocked || voiceBlocked || kbdBlocked);
+    !isManual &&
+    modality === 'keyboard' &&
+    !isRunning &&
+    result?.verdict === 'BLOCKED';
+  const ghostActive = !isFixed && (e2eBlocker !== null || localBlocked || voiceBlocked || kbdBlocked);
 
   const blockerText = useMemo(() => {
+    if (e2eBlocker) return e2eBlocker.reason;
     if (modality === 'voice') {
       const failedStep = voiceRun?.steps.find((s) => s.outcome === 'failed');
-      if (failedStep?.message && failedStep.message !== 'no button with that name') {
+      if (failedStep?.message) {
         return failedStep.message;
       }
       return `"${activeScenario.submitLabel}" is not a button, so a voice user cannot say its name to press it.`;
     }
     return `"${activeScenario.submitLabel}" cannot be reached using keyboard navigation.`;
-  }, [modality, voiceRun, activeScenario.submitLabel]);
+  }, [e2eBlocker, modality, voiceRun, activeScenario.submitLabel]);
 
   const fixHref = activeResult?.run_id
     ? `${to('app-fixes')}/${encodeURIComponent(activeResult.run_id)}`
@@ -431,93 +667,127 @@ export function PossessionMode({
         ? 'reference'
         : focusedField;
 
-  const isAnyRunning = isRunning || voiceRun?.phase === 'running';
+  const isAnyRunning = !isManual && (isRunning || voiceRun?.phase === 'running');
 
   return (
     <div className="w-full">
-      {/* Compact single-strip sandbox configuration toolbar (no duplicate toggles) */}
-      {(onScenarioChange || onVariantChange || onAgentModeChange || onAutoOpenSandboxChange) && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#615478] bg-[#191b32]/95 px-3.5 py-2 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            {onScenarioChange && (
-              <label className="flex items-center gap-1.5 text-[#d0c8e0]">
-                <span className="font-semibold text-[#c8b9e0]">Scenario</span>
-                <select
-                  aria-label="Sandbox scenario"
-                  value={scenario}
-                  disabled={isAnyRunning}
-                  onChange={(e) => onScenarioChange(e.target.value as ScenarioId)}
-                  className="rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#f6f0ff] focus:outline-none focus:ring-2 focus:ring-[#ffd28c]"
-                >
-                  {SCENARIOS.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.category})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            {onVariantChange && (
-              <button
-                type="button"
-                disabled={isAnyRunning}
-                onClick={() => onVariantChange(effectiveVariant === 'broken' ? 'fixed' : 'broken')}
-                className="rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 font-mono text-xs text-[#f6f0ff] hover:border-[#bda6d6]"
-              >
-                Fixture: <span className={isFixed ? 'font-bold text-[#9ce0ba]' : 'font-bold text-[#ff9c9c]'}>{effectiveVariant}</span>
-              </button>
-            )}
-
-            {onAgentModeChange && modality === 'keyboard' && (
-              <label className="flex items-center gap-1.5 text-[#d0c8e0]">
-                <span className="font-semibold text-[#c8b9e0]">Agent</span>
-                <select
-                  aria-label="Agent mode"
-                  value={agentMode}
-                  disabled={isAnyRunning}
-                  onChange={(e) => onAgentModeChange(e.target.value as AgentMode)}
-                  className="rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#f6f0ff] focus:outline-none focus:ring-2 focus:ring-[#ffd28c]"
-                >
-                  <option value="scripted">scripted (no AI)</option>
-                  <option value="llm">llm (AI Groq)</option>
-                </select>
-              </label>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {onAutoOpenSandboxChange && modality === 'keyboard' && (
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs text-[#e3d6fc] hover:text-white">
-                <input
-                  type="checkbox"
-                  checked={autoOpenSandbox}
-                  onChange={(e) => onAutoOpenSandboxChange(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[#a58ae5]"
-                />
-                <span>Open live tab</span>
-              </label>
-            )}
-            <a
-              href={`${API_BASE}/sandbox/${encodeURIComponent(activeScenario.id)}?variant=${encodeURIComponent(effectiveVariant)}${activeResult?.run_id ? `&run_id=${encodeURIComponent(activeResult.run_id)}${typeof window !== 'undefined' ? `&return_to=${encodeURIComponent(`${window.location.origin}/app/fixes/${activeResult.run_id}`)}` : ''}` : ''}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#d9c3ff] hover:border-[#bda6d6] hover:text-white"
-            >
-              <span>Live Site</span>
-              <ExternalLink size={11} aria-hidden="true" />
-            </a>
+      {/* Compact single-strip sandbox configuration toolbar */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#615478] bg-[#191b32]/95 px-3.5 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Automated Agent vs Manual User E2E mode switcher */}
+          <div
+            className="inline-flex rounded-lg border border-[#76618f] bg-[#141123] p-0.5"
+            role="group"
+            aria-label="Execution mode"
+          >
             <button
               type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#e3d6fc] hover:border-[#bda6d6] hover:text-white"
+              disabled={isAnyRunning}
+              aria-pressed={!isManual}
+              onClick={() => handleExecModeChange('agent')}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                !isManual
+                  ? 'bg-[#563e8f] text-white shadow-sm'
+                  : 'text-[#d0c8e0] hover:text-white'
+              }`}
             >
-              <RotateCcw size={11} aria-hidden="true" />
-              <span>Reset</span>
+              <Bot size={12} aria-hidden="true" />
+              <span>Automated Agent</span>
+            </button>
+            <button
+              type="button"
+              disabled={isAnyRunning}
+              aria-pressed={isManual}
+              onClick={() => handleExecModeChange('e2e')}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                isManual
+                  ? 'bg-[#563e8f] text-white shadow-sm'
+                  : 'text-[#d0c8e0] hover:text-white'
+              }`}
+            >
+              <UserCheck size={12} aria-hidden="true" />
+              <span>Manual E2E</span>
             </button>
           </div>
+
+          {onScenarioChange && (
+            <label className="flex items-center gap-1.5 text-[#d0c8e0]">
+              <span className="font-semibold text-[#c8b9e0]">Scenario</span>
+              <select
+                aria-label="Sandbox scenario"
+                value={scenario}
+                disabled={isAnyRunning}
+                onChange={(e) => onScenarioChange(e.target.value as ScenarioId)}
+                className="rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#f6f0ff] focus:outline-none focus:ring-2 focus:ring-[#ffd28c]"
+              >
+                {SCENARIOS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.category})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {onVariantChange && (
+            <button
+              type="button"
+              disabled={isAnyRunning}
+              onClick={() => onVariantChange(effectiveVariant === 'broken' ? 'fixed' : 'broken')}
+              className="rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 font-mono text-xs text-[#f6f0ff] hover:border-[#bda6d6]"
+            >
+              Fixture: <span className={isFixed ? 'font-bold text-[#9ce0ba]' : 'font-bold text-[#ff9c9c]'}>{effectiveVariant}</span>
+            </button>
+          )}
+
+          {onAgentModeChange && !isManual && modality === 'keyboard' && (
+            <label className="flex items-center gap-1.5 text-[#d0c8e0]">
+              <span className="font-semibold text-[#c8b9e0]">Agent</span>
+              <select
+                aria-label="Agent mode"
+                value={agentMode}
+                disabled={isAnyRunning}
+                onChange={(e) => onAgentModeChange(e.target.value as AgentMode)}
+                className="rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#f6f0ff] focus:outline-none focus:ring-2 focus:ring-[#ffd28c]"
+              >
+                <option value="scripted">scripted (no AI)</option>
+                <option value="llm">llm (AI Groq)</option>
+              </select>
+            </label>
+          )}
         </div>
-      )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          {onAutoOpenSandboxChange && !isManual && modality === 'keyboard' && (
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs text-[#e3d6fc] hover:text-white">
+              <input
+                type="checkbox"
+                checked={autoOpenSandbox}
+                onChange={(e) => onAutoOpenSandboxChange(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#a58ae5]"
+              />
+              <span>Open live tab</span>
+            </label>
+          )}
+          <a
+            href={`${API_BASE}/sandbox/${encodeURIComponent(activeScenario.id)}?variant=${encodeURIComponent(effectiveVariant)}${activeResult?.run_id ? `&run_id=${encodeURIComponent(activeResult.run_id)}${typeof window !== 'undefined' ? `&return_to=${encodeURIComponent(`${window.location.origin}/app/fixes/${activeResult.run_id}`)}` : ''}` : ''}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#d9c3ff] hover:border-[#bda6d6] hover:text-white"
+          >
+            <span>Live Site</span>
+            <ExternalLink size={11} aria-hidden="true" />
+          </a>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#e3d6fc] hover:border-[#bda6d6] hover:text-white"
+          >
+            <RotateCcw size={11} aria-hidden="true" />
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
 
       {/* Main Dual-Panel Possession Sandbox */}
       <section
@@ -584,9 +854,59 @@ export function PossessionMode({
 
               {/* Inner Bank Main Area: Send Payment Form */}
               <div className="flex flex-col gap-4 p-5 sm:p-7 min-w-0">
-                <h3 className="m-0 text-xl sm:text-2xl font-bold text-white font-ui">
-                  {activeScenario.submitLabel}
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="m-0 text-xl sm:text-2xl font-bold text-white font-ui">
+                    {activeScenario.submitLabel}
+                  </h3>
+                  {isManual && (
+                    <span className="rounded-full border border-[#76618f] bg-[#211a34] px-2.5 py-0.5 text-[11px] font-semibold text-[#d9c3ff]">
+                      Manual E2E · {modality === 'voice' ? 'Voice' : 'Keyboard'}
+                    </span>
+                  )}
+                </div>
+
+                {/* Manual E2E Step Guidance / Confirmation Banner */}
+                {isManual && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className={`rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                      e2eBlocker
+                        ? 'border-[#bf687c] bg-[#3b202e]/85 text-[#ffd2d7]'
+                        : e2eConfirmation
+                          ? 'border-[#5aa382] bg-[#1e3d33]/90 text-[#c9f5df]'
+                          : 'border-[#54466e] bg-[#131326]/90 text-[#e4dcf6]'
+                    }`}
+                  >
+                    {e2eBlocker ? (
+                      <span>
+                        <strong className="text-[#ff9c9c]">Execution frozen:</strong> {e2eBlocker.title}. Review the WCAG card below or reset to try again.
+                      </span>
+                    ) : e2eConfirmation ? (
+                      <span>
+                        <strong className="text-[#9ce0ba]">Journey clear:</strong> {e2eConfirmation}
+                      </span>
+                    ) : modality === 'voice' ? (
+                      <span>
+                        <strong className="text-[#d8b8ff]">Next voice step:</strong>{' '}
+                        {e2eStep === 0 && `Say or simulate: type "<name>" in Recipient`}
+                        {e2eStep === 1 && `Say or simulate: type 50.00 in Amount`}
+                        {e2eStep >= 2 && `Say or simulate: click ${activeScenario.submitLabel}`}
+                      </span>
+                    ) : (
+                      <span>
+                        <strong className="text-[#d8b8ff]">Next keyboard step:</strong>{' '}
+                        {e2eStep === 0 && 'Press Tab to focus Recipient and type a made-up name.'}
+                        {e2eStep === 1 && 'Press Tab to focus Amount and type an amount (e.g. 50.00).'}
+                        {e2eStep >= 2 &&
+                          `Press Tab through Reference toward "${activeScenario.submitLabel}" and press Enter.`}
+                      </span>
+                    )}
+                    {e2eStatusNote && !e2eBlocker && !e2eConfirmation && (
+                      <p className="m-0 mt-1 text-[11px] text-[#cbbce8]">{e2eStatusNote}</p>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex flex-col gap-3.5 max-w-md">
                   {/* Recipient Input */}
@@ -601,7 +921,7 @@ export function PossessionMode({
                       ref={recipientRef}
                       id="pm-recipient"
                       type="text"
-                      disabled={isAnyRunning}
+                      disabled={isAnyRunning || (isManual && e2eBlocker !== null)}
                       value={formValues.recipient}
                       onFocus={() => setFocusedField('recipient')}
                       onBlur={() => setFocusedField((f) => (f === 'recipient' ? null : f))}
@@ -621,36 +941,88 @@ export function PossessionMode({
                     )}
                   </div>
 
-                  {/* Amount Input */}
-                  <div>
-                    <label
-                      htmlFor="pm-amount"
-                      className="block text-xs sm:text-sm font-semibold text-[#e2e8ff] mb-1.5 font-ui"
-                    >
-                      Amount
-                    </label>
+                  {/* Amount Input (faithful missing-label barrier in Manual E2E broken fixture) */}
+                  <div className="relative">
+                    {!isManual || isFixed ? (
+                      <label
+                        htmlFor="pm-amount"
+                        className="block text-xs sm:text-sm font-semibold text-[#e2e8ff] mb-1.5 font-ui"
+                      >
+                        Amount
+                      </label>
+                    ) : (
+                      <div className="mb-1.5 flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-semibold text-[#e2e8ff] font-ui">
+                          Amount
+                        </span>
+                        <span className="rounded bg-[#3b202e] px-1.5 py-0.5 font-mono text-[10px] text-[#ffbac2]">
+                          no &lt;label&gt;
+                        </span>
+                      </div>
+                    )}
                     <input
                       ref={amountRef}
                       id="pm-amount"
                       type="text"
                       inputMode="decimal"
-                      disabled={isAnyRunning}
+                      disabled={isAnyRunning || (isManual && e2eBlocker !== null)}
                       value={formValues.amount}
                       onFocus={() => setFocusedField('amount')}
                       onBlur={() => setFocusedField((f) => (f === 'amount' ? null : f))}
                       onChange={(e) => handleFieldChange('amount', e.target.value)}
-                      placeholder="e.g. €50.00"
+                      placeholder={!isManual || isFixed ? 'e.g. €50.00' : undefined}
                       aria-invalid={errors.amount ? true : undefined}
-                      className={`w-full h-11 rounded-lg border bg-[#13172d] px-3.5 text-sm font-ui text-white placeholder-[#8c95b5] focus:outline-none transition-all disabled:opacity-60 ${
-                        activeField === 'amount'
-                          ? 'border-[#66c6a7] shadow-[0_0_0_2px_rgba(102,198,167,0.28)]'
-                          : 'border-[#465071]'
+                      className={`w-full h-11 rounded-lg border px-3.5 text-sm font-ui text-white placeholder-[#8c95b5] focus:outline-none transition-all disabled:opacity-60 ${
+                        e2eBlocker?.target === 'amount'
+                          ? 'border-2 border-[#ef4444] bg-[#ef4444]/20 shadow-[0_0_0_4px_rgba(239,68,68,0.25)] motion-safe:animate-pulse'
+                          : activeField === 'amount'
+                            ? 'border-[#66c6a7] bg-[#13172d] shadow-[0_0_0_2px_rgba(102,198,167,0.28)]'
+                            : 'border-[#465071] bg-[#13172d]'
                       }`}
                     />
                     {errors.amount && (
                       <p role="alert" className="m-0 mt-1 text-xs text-[#ff9c9c]">
                         {errors.amount}
                       </p>
+                    )}
+
+                    {/* Red Ghost + Diagnostic Callout when blocked on Amount (Barrier 2) */}
+                    {e2eBlocker?.target === 'amount' && (
+                      <div
+                        className="mt-3 rounded-xl border border-[#bf687c] bg-[#3b202e]/95 p-3.5 text-xs text-[#faf7ff] shadow-2xl"
+                        role="alert"
+                        aria-live="assertive"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <PossessionGhost size={52} state="blocked" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 font-bold text-[#ffbac2] text-sm">
+                              <Ban size={15} className="shrink-0 text-[#ff727e]" aria-hidden="true" />
+                              <span>{e2eBlocker.title}</span>
+                            </div>
+                            <p className="m-0 mt-1 text-[#f0e6f0] leading-relaxed">{e2eBlocker.reason}</p>
+                            <p className="m-0 mt-1 font-mono text-[11px] text-[#ffd2d7]">
+                              {e2eBlocker.selector} · {e2eBlocker.wcag}
+                            </p>
+                            <div className="mt-2.5 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => triggerBrokenSubmitBlocker('voice')}
+                                className="rounded-lg border border-[#927bb0] bg-[#2a1f3d] px-2.5 py-1 text-xs font-semibold text-[#e9d8ff] hover:bg-[#3a2b54]"
+                              >
+                                Test &ldquo;{activeScenario.submitLabel}&rdquo; barrier
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleReset}
+                                className="rounded-lg border border-[#bf687c] bg-[#4c2437] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#5e2d45]"
+                              >
+                                Reset Flow
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     )}
                   </div>
 
@@ -666,11 +1038,20 @@ export function PossessionMode({
                       ref={referenceRef}
                       id="pm-reference"
                       type="text"
-                      disabled={isAnyRunning}
+                      disabled={isAnyRunning || (isManual && e2eBlocker !== null)}
                       value={formValues.reference}
                       onFocus={() => setFocusedField('reference')}
                       onBlur={() => setFocusedField((f) => (f === 'reference' ? null : f))}
                       onChange={(e) => handleFieldChange('reference', e.target.value)}
+                      onKeyDown={(e) => {
+                        if (isManual && modality === 'keyboard' && !isFixed && e.key === 'Tab' && !e.shiftKey) {
+                          setTimeout(() => {
+                            if (document.activeElement?.id !== 'pm-send-payment') {
+                              triggerBrokenSubmitBlocker('keyboard');
+                            }
+                          }, 0);
+                        }
+                      }}
                       placeholder="Optional note"
                       aria-invalid={errors.reference ? true : undefined}
                       className={`w-full h-10 rounded-lg border bg-[#13172d] px-3.5 text-sm font-ui text-white placeholder-[#8c95b5] focus:outline-none transition-all disabled:opacity-60 ${
@@ -692,58 +1073,78 @@ export function PossessionMode({
                   <div className="flex items-center gap-3">
                     {isFixed ? (
                       <button
+                        ref={sendBtnRef}
                         id="pm-send-payment"
                         type="button"
-                        className="h-11 min-w-[13.5rem] px-7 rounded-lg border border-[#81c9a9] bg-[#305346] hover:bg-[#386152] text-white font-semibold text-sm sm:text-base font-ui shadow-[0_0_0_3px_rgba(116,198,162,0.18)] transition-all"
+                        disabled={isAnyRunning}
+                        onClick={completeManualSubmit}
+                        className="h-11 min-w-[13.5rem] px-7 rounded-lg border border-[#81c9a9] bg-[#305346] hover:bg-[#386152] text-white font-semibold text-sm sm:text-base font-ui shadow-[0_0_0_3px_rgba(116,198,162,0.18)] transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffd28c]"
                       >
                         {activeScenario.submitLabel}
                       </button>
                     ) : (
+                      /* REQ-PAY-02: plain <div> with NO tabIndex and NO role so keyboard Tab genuinely skips it */
                       <div
                         id="pm-send-payment"
-                        role="button"
-                        tabIndex={0}
-                        aria-disabled="true"
-                        aria-label={`${activeScenario.submitLabel} — blocked: this element is not keyboard accessible in the test fixture`}
-                        onClick={() => setLocalBlocked(true)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
+                        onClick={() => {
+                          if (isManual) {
+                            setE2eStatusNote(
+                              `Mouse click reached <div id="pm-send-payment"> — keyboard Tab & voice still fail here.`,
+                            );
+                          } else {
                             setLocalBlocked(true);
                           }
                         }}
-                        className="h-11 min-w-[13.5rem] px-7 rounded-lg border-2 border-dashed border-[#ff727e] bg-[#351c2e] text-white font-semibold text-sm sm:text-base font-ui shadow-[0_0_0_3px_rgba(242,104,117,0.18)] flex items-center justify-center cursor-not-allowed select-none"
+                        className={`h-11 min-w-[13.5rem] px-7 rounded-lg text-white font-semibold text-sm sm:text-base font-ui flex items-center justify-center select-none ${
+                          e2eBlocker?.target === 'submit'
+                            ? 'border-2 border-[#ef4444] bg-[#ef4444]/25 shadow-[0_0_0_4px_rgba(239,68,68,0.28)] motion-safe:animate-pulse cursor-not-allowed'
+                            : 'border-2 border-dashed border-[#ff727e] bg-[#351c2e] shadow-[0_0_0_3px_rgba(242,104,117,0.18)] cursor-pointer'
+                        }`}
                       >
                         {activeScenario.submitLabel}
                       </div>
                     )}
 
-                    {isFixed && !isRunning && result?.verdict === 'PASSED' && (
+                    {isFixed && ((isManual && e2eConfirmation) || (!isManual && !isRunning && activeResult?.verdict === 'PASSED')) && (
                       <div className="shrink-0 pointer-events-none drop-shadow-[0_0_12px_rgba(71,214,156,0.55)]">
                         <PossessionGhost size={76} state="verified" />
                       </div>
                     )}
                   </div>
 
-                  {/* Overlapping Red Ghost + Journey Blocked Diagnostic Card matching reference image */}
-                  {ghostActive && (
+                  {/* Overlapping Red Ghost + Journey Blocked Diagnostic Card */}
+                  {ghostActive && e2eBlocker?.target !== 'amount' && (
                     <div className="mt-3 sm:mt-0 sm:relative">
                       <div className="flex flex-col sm:block">
                         <div className="pointer-events-none drop-shadow-[0_0_12px_rgba(255,82,107,0.6)] sm:absolute sm:-top-16 sm:left-[12.75rem] z-10">
                           <PossessionGhost size={82} state="blocked" />
                         </div>
                         <div
-                          className="sm:ml-[7.5rem] sm:w-[16.5rem] sm:mt-2 rounded-xl border border-[#bf687c] bg-[#3b202e]/95 p-3.5 text-xs sm:text-sm text-[#faf7ff] shadow-2xl backdrop-blur-sm relative z-20"
+                          className="sm:ml-[6rem] sm:w-[19rem] sm:mt-2 rounded-xl border border-[#bf687c] bg-[#3b202e]/95 p-3.5 text-xs sm:text-sm text-[#faf7ff] shadow-2xl backdrop-blur-sm relative z-20"
                           role="alert"
                           aria-live="assertive"
                         >
                           <div className="flex items-center gap-2 font-bold text-[#ffbac2] font-ui text-sm sm:text-base whitespace-nowrap">
                             <Ban size={16} className="shrink-0 text-[#ff727e]" aria-hidden="true" />
-                            <span>Journey Blocked</span>
+                            <span>{e2eBlocker ? e2eBlocker.title : 'Journey Blocked'}</span>
                           </div>
                           <p className="m-0 mt-1.5 text-[#f0e6f0] font-ui text-xs leading-relaxed">
                             {blockerText}
                           </p>
+                          {e2eBlocker && (
+                            <>
+                              <p className="m-0 mt-1.5 font-mono text-[11px] text-[#ffd2d7]">
+                                {e2eBlocker.selector} · {e2eBlocker.wcag}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={handleReset}
+                                className="mt-2.5 rounded-lg border border-[#bf687c] bg-[#4c2437] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#5e2d45]"
+                              >
+                                Reset Flow
+                              </button>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -774,13 +1175,19 @@ export function PossessionMode({
                     Possession Mode
                   </h3>
                   <p className="m-0 mt-0.5 text-xs text-[#cfc2e9] font-ui">
-                    {modality === 'keyboard' ? 'Keyboard-only demonstration' : 'Voice-command demonstration'}
+                    {isManual
+                      ? modality === 'keyboard'
+                        ? 'Manual keyboard check'
+                        : 'Manual voice check'
+                      : modality === 'keyboard'
+                        ? 'Keyboard-only demonstration'
+                        : 'Voice-command demonstration'}
                   </p>
                 </div>
               </div>
 
               {/* Single Keyboard | Voice Pill Toggle */}
-              <div className="mb-4 rounded-xl border border-[#54466e] bg-[#131326] p-1 flex items-center gap-1">
+              <div className="mb-3 rounded-xl border border-[#54466e] bg-[#131326] p-1 flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => handleModalityChange('keyboard')}
@@ -809,8 +1216,28 @@ export function PossessionMode({
                 </button>
               </div>
 
+              {/* Voice source & privacy notes (REQ-VA-08) */}
+              {modality === 'voice' && !isManual && (
+                <div className="mb-3 flex flex-col gap-1.5 rounded-xl border border-[#54466e] bg-[#141123]/80 px-3 py-2 text-[11px] text-[#d6cae9]">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="font-semibold text-white">Source:</span>
+                    <span className="rounded-full border border-[#6a568e] bg-[#241b3d] px-2 py-0.5 font-mono text-[10px] text-[#e5d8ff]">
+                      {VOICE_SOURCE_LABEL[voiceInputSource]}
+                    </span>
+                  </div>
+                  <p className="m-0 text-[#c3b5dc]">
+                    Chrome sends audio to its speech service. Audio is never stored.
+                  </p>
+                  {apiStatus === 'offline' && (
+                    <p className="m-0 font-semibold text-[#f2cf91]">
+                      Example only, not a real run (API offline).
+                    </p>
+                  )}
+                </div>
+              )}
+
               {/* Inline Voice Command Editor when Edit is active */}
-              {modality === 'voice' && editingVoice && onVoiceCommandTextChange ? (
+              {!isManual && modality === 'voice' && editingVoice && onVoiceCommandTextChange ? (
                 <div className="mb-4 flex flex-col gap-1.5">
                   <label htmlFor="pm-voice-commands-edit" className="text-xs font-semibold text-[#e0d7ef]">
                     Commands (one per line)
@@ -820,7 +1247,7 @@ export function PossessionMode({
                     rows={4}
                     value={voiceCommandText}
                     onChange={(e) => onVoiceCommandTextChange(e.target.value, 'typed')}
-                    placeholder={`type "Test recipient" in Recipient\ntype 50.00 in Amount\nclick ${activeScenario.submitLabel}`}
+                    placeholder={`type "<name>" in Recipient\ntype 50.00 in Amount\nclick ${activeScenario.submitLabel}`}
                     className="w-full resize-y rounded-lg border border-[#586482] bg-[#111628] px-3 py-2 font-mono text-xs text-[#eee7ff] focus:outline-none focus:border-[#ffd28c]"
                   />
                 </div>
@@ -848,14 +1275,15 @@ export function PossessionMode({
                   {voiceNotice || speechUnavailableMsg || voiceSpeech?.error}
                 </p>
               )}
-              {modality === 'voice' &&
+              {!isManual &&
+                modality === 'voice' &&
                 (voiceRun?.phase === 'failed' || voiceRun?.phase === 'refused' || voiceRun?.phase === 'offline') &&
                 voiceRun.message && (
                   <p className="m-0 mt-2 text-xs text-[#ff9ba5]" role="alert">
                     {voiceRun.message}
                   </p>
                 )}
-              {modality === 'voice' && voiceRun?.phase === 'finished' && voiceRun.result && (
+              {!isManual && modality === 'voice' && voiceRun?.phase === 'finished' && voiceRun.result && (
                 <>
                   <p className="m-0 mt-2 text-xs text-[#d0c8e0]" role="status">
                     Checker: {voiceRun.result.verdict}
@@ -880,71 +1308,129 @@ export function PossessionMode({
 
             {/* Bottom Actions */}
             <div className="flex flex-col gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={handleRunClick}
-                disabled={isAnyRunning}
-                className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#a98ee1] bg-[linear-gradient(110deg,#6042a0,#39276e)] hover:brightness-110 active:scale-[0.99] text-white font-bold py-2.5 px-4 text-sm font-ui transition-all disabled:opacity-55 cursor-pointer"
-              >
-                {isAnyRunning ? (
-                  <>
-                    <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" />
-                    <span>Running {modality} journey…</span>
-                  </>
-                ) : (
-                  <>
-                    <Play size={14} fill="currentColor" aria-hidden="true" />
-                    <span>Run {modality} journey</span>
-                  </>
-                )}
-              </button>
+              {isManual ? (
+                <>
+                  {modality === 'keyboard' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (e2eBlocker) resetE2E();
+                        recipientRef.current?.focus();
+                      }}
+                      className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#a98ee1] bg-[linear-gradient(110deg,#6042a0,#39276e)] hover:brightness-110 text-white font-bold py-2.5 px-4 text-sm font-ui transition-all cursor-pointer"
+                    >
+                      <Keyboard size={15} aria-hidden="true" />
+                      <span>{e2eBlocker ? 'Retry from Recipient' : 'Focus Sandbox Form'}</span>
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        disabled={Boolean(e2eBlocker && e2eStep >= 2) || e2eConfirmation !== null}
+                        onClick={() => runE2EVoiceStep(Math.min(e2eStep, 2))}
+                        className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#a98ee1] bg-[linear-gradient(110deg,#6042a0,#39276e)] hover:brightness-110 text-white font-bold py-2.5 px-4 text-sm font-ui transition-all disabled:opacity-55 cursor-pointer"
+                      >
+                        <Play size={14} fill="currentColor" aria-hidden="true" />
+                        <span>Simulate Voice Step</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={voiceSpeech?.listening ?? false}
+                        onClick={handlePushToTalk}
+                        className={`w-full flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold font-ui transition-colors ${
+                          voiceSpeech?.listening
+                            ? 'border-[#8ee5c6] bg-[#245e54] text-white'
+                            : 'border-[#65769a] bg-[#28354f] hover:bg-[#374664] text-[#f3efff]'
+                        }`}
+                      >
+                        {voiceSpeech?.listening ? (
+                          <MicOff size={15} aria-hidden="true" />
+                        ) : (
+                          <Mic size={15} aria-hidden="true" />
+                        )}
+                        <span>{voiceSpeech?.listening ? 'Stop listening' : 'Push to talk'}</span>
+                      </button>
+                    </>
+                  )}
 
-              {modality === 'voice' && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#65769a] bg-[#211a34] hover:bg-[#31284c] px-4 py-2 text-sm font-semibold font-ui text-[#e3d6fc] transition-colors"
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                    <span>Reset Flow</span>
+                  </button>
+                </>
+              ) : (
                 <>
                   <button
                     type="button"
-                    aria-pressed={voiceSpeech?.listening ?? false}
-                    onClick={handlePushToTalk}
-                    className={`w-full flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold font-ui transition-colors ${
-                      voiceSpeech?.listening
-                        ? 'border-[#8ee5c6] bg-[#245e54] text-white'
-                        : 'border-[#65769a] bg-[#28354f] hover:bg-[#374664] text-[#f3efff]'
-                    }`}
+                    onClick={handleRunClick}
+                    disabled={isAnyRunning}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#a98ee1] bg-[linear-gradient(110deg,#6042a0,#39276e)] hover:brightness-110 active:scale-[0.99] text-white font-bold py-2.5 px-4 text-sm font-ui transition-all disabled:opacity-55 cursor-pointer"
                   >
-                    {voiceSpeech?.listening ? (
-                      <MicOff size={15} aria-hidden="true" />
+                    {isAnyRunning ? (
+                      <>
+                        <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" />
+                        <span>Running {modality} journey…</span>
+                      </>
                     ) : (
-                      <Mic size={15} aria-hidden="true" />
+                      <>
+                        <Play size={14} fill="currentColor" aria-hidden="true" />
+                        <span>Run {modality} journey</span>
+                      </>
                     )}
-                    <span>{voiceSpeech?.listening ? 'Stop listening' : 'Push to talk'}</span>
                   </button>
 
-                  {onVoiceCommandTextChange && (
-                    <button
-                      type="button"
-                      aria-label={editingVoice ? 'Done editing' : 'Edit commands'}
-                      aria-pressed={editingVoice}
-                      onClick={() => setEditingVoice((v) => !v)}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#65769a] bg-[#28354f] hover:bg-[#374664] px-4 py-2 text-sm font-semibold font-ui text-[#f3efff] transition-colors"
-                    >
-                      <Pencil size={14} aria-hidden="true" />
-                      <span>{editingVoice ? 'Done editing' : 'Edit'}</span>
-                    </button>
+                  {modality === 'voice' && (
+                    <>
+                      <button
+                        type="button"
+                        aria-pressed={voiceSpeech?.listening ?? false}
+                        onClick={handlePushToTalk}
+                        className={`w-full flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold font-ui transition-colors ${
+                          voiceSpeech?.listening
+                            ? 'border-[#8ee5c6] bg-[#245e54] text-white'
+                            : 'border-[#65769a] bg-[#28354f] hover:bg-[#374664] text-[#f3efff]'
+                        }`}
+                      >
+                        {voiceSpeech?.listening ? (
+                          <MicOff size={15} aria-hidden="true" />
+                        ) : (
+                          <Mic size={15} aria-hidden="true" />
+                        )}
+                        <span>{voiceSpeech?.listening ? 'Stop listening' : 'Push to talk'}</span>
+                      </button>
+
+                      {onVoiceCommandTextChange && (
+                        <button
+                          type="button"
+                          aria-label={editingVoice ? 'Done editing' : 'Edit commands'}
+                          aria-pressed={editingVoice}
+                          onClick={() => setEditingVoice((v) => !v)}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#65769a] bg-[#28354f] hover:bg-[#374664] px-4 py-2 text-sm font-semibold font-ui text-[#f3efff] transition-colors"
+                        >
+                          <Pencil size={14} aria-hidden="true" />
+                          <span>{editingVoice ? 'Done editing' : 'Edit'}</span>
+                        </button>
+                      )}
+                    </>
                   )}
+
+                  {ghostActive && (
+                    <a
+                      href={fixHref}
+                      className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#bf687c] bg-[#3b202e] hover:bg-[#492739] text-[#ffbac2] font-semibold py-2.5 px-4 text-sm font-ui transition-all"
+                    >
+                      <AlertTriangle size={15} className="shrink-0 text-[#ff727e]" aria-hidden="true" />
+                      <span>Barrier Detected!</span>
+                    </a>
+                  )}
+
+                  {modality === 'keyboard' && <FocusTrailReplay result={result} isRunning={isRunning} />}
                 </>
               )}
-
-              {ghostActive && (
-                <a
-                  href={fixHref}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#bf687c] bg-[#3b202e] hover:bg-[#492739] text-[#ffbac2] font-semibold py-2.5 px-4 text-sm font-ui transition-all"
-                >
-                  <AlertTriangle size={15} className="shrink-0 text-[#ff727e]" aria-hidden="true" />
-                  <span>Barrier Detected!</span>
-                </a>
-              )}
-
-              {modality === 'keyboard' && <FocusTrailReplay result={result} isRunning={isRunning} />}
             </div>
           </aside>
         </div>

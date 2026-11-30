@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PossessionMode } from './PossessionMode';
+import { Page } from '../layout/Page';
+import { PossessionMode, type ExecutionMode } from './PossessionMode';
 import { RunNotice } from './RunNotice';
 import type { AgentKind } from './AgentToggle';
 import { useRun } from '../../runs/runContext';
@@ -14,7 +15,7 @@ import { useVoiceDetailsFill } from '../../voice/useVoiceDetailsFill';
 /**
  * PossessionJourney: connects the unified dual-panel PossessionMode sandbox
  * to live keyboard (/runs) and voice (/voice-runs) runners, speech input,
- * and split-origin sandbox tab previews without extra duplicated cards.
+ * manual user E2E testing, and split-origin sandbox tab previews.
  */
 export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possession' }) {
   const {
@@ -31,6 +32,7 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
     result,
     liveEvents,
     isRunning,
+    apiStatus,
     notice,
     run,
   } = useRun();
@@ -46,12 +48,16 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
   const activeScenario = getScenarioDef(scenario);
 
   const [agent, setAgent] = useState<AgentKind>(params.get('agent') === 'voice' ? 'voice' : 'keyboard');
+  const [executionMode, setExecutionMode] = useState<ExecutionMode>(
+    params.get('mode') === 'e2e' ? 'e2e' : 'agent',
+  );
   const [autoOpenSandbox, setAutoOpenSandbox] = useState(true);
   const [editedText, setEditedText] = useState<string | null>(null);
   const commandText = editedText ?? commandsFromDetails(details, activeScenario.submitLabel).join('\n');
   const setCommandText = (text: string) => setEditedText(text);
   const [source, setSource] = useState<VoiceInputSource>('typed');
   const [emptyNotice, setEmptyNotice] = useState<string | null>(null);
+  const [lastSpeechCommand, setLastSpeechCommand] = useState<{ text: string; seq: number } | null>(null);
   const voice = useVoiceRun();
 
   const onDetailsChange = useVoiceDetailsFill(voice.state, details, setDetails);
@@ -59,7 +65,10 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
     setCommandText(text);
     setSource('speech');
     setEmptyNotice(null);
-    void voice.start(variant, commandsFrom(text), 'speech', scenario);
+    setLastSpeechCommand((prev) => ({ text, seq: (prev?.seq ?? 0) + 1 }));
+    if (executionMode === 'agent') {
+      void voice.start(variant, commandsFrom(text), 'speech', scenario);
+    }
   });
 
   useEffect(() => {
@@ -79,6 +88,7 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
 
   function handleModalityChange(modality: 'keyboard' | 'voice') {
     setAgent(modality);
+    setEmptyNotice(null);
     const nextParams = new URLSearchParams(params);
     if (modality === 'voice') {
       nextParams.set('agent', 'voice');
@@ -86,6 +96,11 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
       nextParams.delete('agent');
     }
     setParams(nextParams, { replace: true });
+  }
+
+  function handleExecutionModeChange(nextExec: ExecutionMode) {
+    setExecutionMode(nextExec);
+    setEmptyNotice(null);
   }
 
   function runKeyboard() {
@@ -114,61 +129,68 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
   }
 
   function runVoice() {
-    const fallbackCommands = commandsFromDetails(
-      details.recipient.trim() && details.amount.trim()
-        ? details
-        : { recipient: 'Test recipient', amount: '50.00', reference: '' },
-      activeScenario.submitLabel,
-    );
     const commands = commandsFrom(commandText);
-    const effective = commands.length > 0 ? commands : fallbackCommands;
-    if (effective.length === 0) {
-      setEmptyNotice('There are no commands yet. Use Push to talk or Edit to add one.');
+    if (commands.length === 0) {
+      setEmptyNotice('No commands yet. Type details in the form, use Push to talk, or Edit commands to add one.');
       return;
     }
     setEmptyNotice(null);
-    void voice.start(variant, effective, source, scenario);
+    void voice.start(variant, commands, source, scenario);
   }
 
+  const pageLead =
+    executionMode === 'e2e'
+      ? `Manual user check of ${activeScenario.name} (${activeScenario.submitLabel}). Navigate with keyboard or voice yourself to feel the barrier firsthand.`
+      : agent === 'voice'
+        ? `Voice-command run of ${activeScenario.name} (${activeScenario.submitLabel}) targeting controls strictly by accessible label and role.`
+        : undefined;
+
   return (
-    <div className="w-full" data-page={pageId}>
-      {notice && (
-        <div className="mb-3">
-          <RunNotice {...notice} />
-        </div>
-      )}
-      <PossessionMode
-        scenario={scenario}
-        onScenarioChange={handleScenarioChange}
-        variant={variant}
-        onVariantChange={setVariant}
-        agentMode={mode}
-        onAgentModeChange={setMode}
-        result={result}
-        isRunning={isRunning}
-        liveEvents={liveEvents}
-        runDetails={runDetails}
-        details={details}
-        onDetailsChange={onDetailsChange}
-        onRun={(mod) => (mod === 'voice' ? runVoice() : runKeyboard())}
-        onReset={() => {
-          setEditedText(null);
-          setEmptyNotice(null);
-          setVoiceResult(null);
-        }}
-        modality={agent}
-        onModalityChange={handleModalityChange}
-        autoOpenSandbox={autoOpenSandbox}
-        onAutoOpenSandboxChange={setAutoOpenSandbox}
-        voiceCommandText={commandText}
-        onVoiceCommandTextChange={(text, src) => {
-          setCommandText(text);
-          setSource(src);
-        }}
-        voiceRun={voice.state}
-        voiceSpeech={speech}
-        voiceNotice={emptyNotice}
-      />
-    </div>
+    <Page id={pageId} lead={pageLead}>
+      <div className="w-full" data-page={pageId}>
+        {notice && executionMode === 'agent' && (
+          <div className="mb-3">
+            <RunNotice {...notice} />
+          </div>
+        )}
+        <PossessionMode
+          scenario={scenario}
+          onScenarioChange={handleScenarioChange}
+          variant={variant}
+          onVariantChange={setVariant}
+          agentMode={mode}
+          onAgentModeChange={setMode}
+          executionMode={executionMode}
+          onExecutionModeChange={handleExecutionModeChange}
+          apiStatus={apiStatus}
+          result={result}
+          isRunning={isRunning}
+          liveEvents={liveEvents}
+          runDetails={runDetails}
+          details={details}
+          onDetailsChange={onDetailsChange}
+          onRun={(mod) => (mod === 'voice' ? runVoice() : runKeyboard())}
+          onReset={() => {
+            setEditedText(null);
+            setEmptyNotice(null);
+            setVoiceResult(null);
+          }}
+          modality={agent}
+          onModalityChange={handleModalityChange}
+          autoOpenSandbox={autoOpenSandbox}
+          onAutoOpenSandboxChange={setAutoOpenSandbox}
+          voiceCommandText={commandText}
+          onVoiceCommandTextChange={(text, src) => {
+            setCommandText(text);
+            setSource(src);
+          }}
+          voiceInputSource={source}
+          lastSpeechCommand={lastSpeechCommand}
+          voiceRun={voice.state}
+          voiceSpeech={speech}
+          voiceNotice={emptyNotice}
+        />
+      </div>
+    </Page>
   );
 }
