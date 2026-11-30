@@ -63,7 +63,8 @@ export default function Reports() {
       pctFill: completionRate ?? 0,
       barColor: 'bg-ghost-verified',
       icon: CheckCircle2,
-      tone: 'text-ghost-verified',
+      tone: 'ha-tone-green',
+      iconTone: 'text-[#9ce0ba]',
     },
     {
       label: 'Known barriers detected',
@@ -72,25 +73,28 @@ export default function Reports() {
       pctFill: latestBlocked !== null && totalPlanted ? Math.round((latestBlocked / totalPlanted) * 100) : 0,
       barColor: 'bg-ghost-blocked',
       icon: Target,
-      tone: 'text-ghost-blocked',
+      tone: 'ha-tone-blue',
+      iconTone: 'text-[#a0c2e9]',
     },
     {
       label: 'Verified remediations',
       value: pct !== null ? `${pct}%` : '--',
       sub: pct !== null ? 'dual-journey verified' : 'not yet measured',
       pctFill: pct ?? 0,
-      barColor: 'bg-violet-500',
+      barColor: 'bg-violet-400',
       icon: ShieldCheck,
-      tone: 'text-violet-neon',
+      tone: 'ha-tone-violet',
+      iconTone: 'text-[#d2b5f2]',
     },
     {
       label: 'Journeys protected',
       value: '9 sandboxes',
       sub: 'continuous coverage',
       pctFill: 100,
-      barColor: 'bg-sky-400',
+      barColor: 'bg-[#9ed7db]',
       icon: Layers,
-      tone: 'text-sky-400',
+      tone: 'ha-tone-teal',
+      iconTone: 'text-[#9ed7db]',
     },
   ];
 
@@ -116,21 +120,21 @@ export default function Reports() {
           {metricCards.map((card) => {
             const Icon = card.icon;
             return (
-              <Card key={card.label} className="bg-base-panel text-white shadow-none">
+              <Card key={card.label} className={`${card.tone} text-white shadow-none`}>
                 <CardBody className="flex flex-col justify-between gap-3 p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wide">
                       {card.label}
                     </span>
-                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-base-surface/70">
-                      <Icon size={16} className={card.tone} aria-hidden="true" />
+                    <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
+                      <Icon size={16} className={card.iconTone} aria-hidden="true" />
                     </span>
                   </div>
                   <div>
-                    <div className="text-2xl font-bold font-mono text-white">{card.value}</div>
-                    <div className="mt-0.5 text-xs text-ink-faint">{card.sub}</div>
+                    <div className="text-2xl font-bold font-mono text-[#eee5ff]">{card.value}</div>
+                    <div className="mt-0.5 text-xs text-[#d0c8e0]">{card.sub}</div>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-base-surface/80" aria-hidden="true">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#131020]/70" aria-hidden="true">
                     <motion.div
                       initial={false}
                       animate={{ width: `${card.pctFill}%` }}
@@ -155,7 +159,7 @@ export default function Reports() {
         <h2 id="charts-heading" className="sr-only">Audit Bar Charts</h2>
 
         {/* Vertical Breakdown Bar Chart */}
-        <Card className="bg-base-panel text-white shadow-none">
+        <Card className="ha-tone-neutral text-white shadow-none">
           <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div>
               <h3 className="m-0 text-base font-bold text-white">Variant & Agent Breakdown</h3>
@@ -169,18 +173,18 @@ export default function Reports() {
           </CardHeader>
           <CardBody className="px-3.5 pt-2 pb-4 sm:px-5 sm:pb-5">
             {history.length === 0 ? (
-              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-base-surface/40 p-4 text-center">
+              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-[#131020]/50 p-4 text-center">
                 <span className="text-xl font-bold font-mono text-white">--</span>
                 <span className="mt-1 text-xs text-ink-muted">No recorded runs yet. Run Possession Mode to populate chart bars.</span>
               </div>
             ) : (
-              <div className="flex h-48 items-end justify-around gap-3 rounded-xl bg-base-surface/40 px-4 pt-6 pb-3">
+              <div className="flex h-48 items-end justify-around gap-3 rounded-xl bg-[#131020]/50 px-4 pt-6 pb-3">
                 {breakdownBars.map((bar) => {
                   const pctH = bar.count > 0 ? Math.max(12, Math.round((bar.count / maxBreakdown) * 100)) : 4;
                   return (
                     <div key={bar.key} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
                       <span className="text-xs font-mono font-bold text-white">{bar.count}</span>
-                      <div className="flex h-28 w-full max-w-[44px] items-end justify-center rounded-lg bg-base/70 p-1">
+                      <div className="flex h-28 w-full max-w-[44px] items-end justify-center rounded-lg bg-[#131020]/70 p-1">
                         <motion.div
                           initial={motionAllowed ? { height: '0%' } : false}
                           animate={{ height: `${pctH}%` }}
@@ -201,7 +205,7 @@ export default function Reports() {
         </Card>
 
         {/* Horizontal Latency Bar Chart */}
-        <Card className="bg-base-panel text-white shadow-none">
+        <Card className="ha-tone-neutral text-white shadow-none">
           <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div>
               <h3 className="m-0 text-base font-bold text-white">Recent Run Latency (ms)</h3>
@@ -213,9 +217,9 @@ export default function Reports() {
           </CardHeader>
           <CardBody className="px-3.5 pt-2 pb-4 sm:px-5 sm:pb-5">
             {recentRuns.length === 0 ? (
-              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-base-surface/40 p-4 text-center">
+              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-[#131020]/50 p-4 text-center">
                 <span className="text-xl font-bold font-mono text-white">--</span>
-                <span className="mt-1 text-xs text-ink-muted">Wall-clock latency bars appear after each completed run.</span>
+                <span className="mt-1 text-xs text-ink-muted">Wall-clock latency bars appear after each recorded run.</span>
               </div>
             ) : (
               <ul className="m-0 flex list-none flex-col gap-2.5 p-0" role="list">
@@ -251,9 +255,9 @@ export default function Reports() {
       {/* Outcome + Verifier Evidence */}
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <OutcomeCard result={result} apiStatus={apiStatus} />
-        <Card className="bg-base-panel text-white shadow-none" aria-labelledby="verifier-evidence-heading">
+        <Card className="ha-tone-violet text-white shadow-none" aria-labelledby="verifier-evidence-heading">
           <CardHeader className="flex items-center gap-2 px-5 pt-5 pb-2">
-            <ShieldCheck size={18} className="text-violet-neon" aria-hidden="true" />
+            <ShieldCheck size={18} className="ha-tone-eyebrow" aria-hidden="true" />
             <h2 id="verifier-evidence-heading" className="m-0 text-base font-bold text-white">
               Verifier evidence (patched copy)
             </h2>
@@ -265,7 +269,7 @@ export default function Reports() {
       </div>
 
       {/* Saved Possession Runs Log (localStorage) */}
-      <Card className="bg-base-panel text-white shadow-none" aria-labelledby="saved-history-heading">
+      <Card className="ha-tone-neutral text-white shadow-none" aria-labelledby="saved-history-heading">
         <CardHeader className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 pb-2">
           <div className="flex items-center gap-2">
             <History size={18} className="text-violet-neon" aria-hidden="true" />

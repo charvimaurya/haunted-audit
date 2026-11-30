@@ -51,6 +51,9 @@ export function AppRoutes() {
         </Route>
         <Route element={<AppLayout />}>
           {routesFor('app')}
+          <Route path={`${to('app-home')}/possession`} element={<Navigate to={to('possession')} replace />} />
+          <Route path={`${to('app-home')}/journeys/send-payment`} element={<Navigate to={to('possession')} replace />} />
+          <Route path={`${to('app-home')}/regression`} element={<Navigate to={to('app-fixes')} replace />} />
           <Route path={`${to('app-fixes')}/find`} element={<Navigate to={to('app-fixes')} replace />} />
           <Route path={`${to('app-fixes')}/fix`} element={<Navigate to={to('app-fixes')} replace />} />
           <Route path={`${to('app-fixes')}/verify`} element={<Navigate to={to('app-fixes')} replace />} />

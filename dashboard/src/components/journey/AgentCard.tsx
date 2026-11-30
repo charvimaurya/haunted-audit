@@ -32,6 +32,8 @@ interface AgentCardProps {
   meta?: string | null;
   /** Overrides the card's accessible name (default: "<name> results"). */
   ariaLabel?: string;
+  /** Optional harmonised tone class (e.g. "ha-tone-blue"). */
+  toneClass?: string;
 }
 
 const STATUS_BADGE: Record<AgentCardStatus, { label: string; color: 'default' | 'warning' | 'success' | 'danger' }> = {
@@ -51,19 +53,20 @@ export function AgentCard({
   emptyText = 'Not run yet',
   meta = null,
   ariaLabel,
+  toneClass = '',
 }: AgentCardProps) {
   const effectiveStatus: AgentCardStatus = isRunning ? 'running' : status;
   const badge = STATUS_BADGE[effectiveStatus];
 
   return (
     <article
-      className="v9-agent-card h-full"
+      className={`v9-agent-card h-full ${toneClass}`.trim()}
       aria-label={ariaLabel ?? `${name} results`}
     >
       <div>
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="v9-agent-neon" aria-hidden="true">
+            <span className={toneClass ? 'ha-tone-icon flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px]' : 'v9-agent-neon'} aria-hidden="true">
               {icon}
             </span>
             <div className="min-w-0">
@@ -83,7 +86,7 @@ export function AgentCard({
         </div>
 
         {outcomes.length === 0 ? (
-          <div className="flex items-center gap-3 rounded-xl border border-[#23284a] bg-[#0e1227] px-3.5 py-3 text-sm text-[#9aa3c7]">
+          <div className="flex items-center gap-3 rounded-xl border border-[#51466d] bg-[#171b31] px-3.5 py-3 text-sm text-[#d0c8e0]">
             <span className="v9-fix-dot v9-fix-dot-wait" aria-hidden="true" />
             <span>{isRunning ? 'Listening for agent steps…' : emptyText}</span>
           </div>

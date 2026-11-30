@@ -89,12 +89,12 @@ export default function FixesHub() {
   return (
     <Page id="app-fixes">
       <Card
-        className="border border-[#2c2a52] bg-gradient-to-b from-[#131733] to-[#0d1024] text-white shadow-none rounded-[18px]"
+        className="ha-tone-neutral text-white shadow-none rounded-[16px]"
         aria-labelledby="possession-picker-heading"
       >
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b border-[#252a4a] px-4 py-4 sm:px-5 sm:pt-5 sm:pb-4">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b border-[#51466d] px-4 py-4 sm:px-5 sm:pt-5 sm:pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-600/20 text-violet-neon">
+            <span className="ha-tone-icon grid h-9 w-9 place-items-center rounded-xl">
               <History size={18} aria-hidden="true" />
             </span>
             <div>
@@ -107,7 +107,7 @@ export default function FixesHub() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Chip size="sm" variant="flat" color="secondary" className="text-xs font-mono">
+            <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] text-xs font-mono text-[#dcd0f0]">
               {runRows.length} runs · {completedCount} fixed
             </Chip>
             {latestRun && (
@@ -116,7 +116,7 @@ export default function FixesHub() {
                 to={`${to('app-fixes')}/${latestRun.run_id}`}
                 size="sm"
                 endContent={<ArrowRight size={14} aria-hidden="true" />}
-                className="border border-[#a78bfa] bg-gradient-to-b from-[#5a2fc2] to-[#3b1d8f] font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.45)]"
+                className="border border-[#bda6d6] bg-[linear-gradient(120deg,#6344ac,#443078)] font-semibold text-white"
               >
                 Open Latest Pipeline
               </Button>

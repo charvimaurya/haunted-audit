@@ -84,7 +84,7 @@ function renderPossession() {
   );
 }
 const recipient = () => screen.getByLabelText('Recipient') as HTMLInputElement;
-const amount = () => screen.getByLabelText('Amount (EUR)') as HTMLInputElement;
+const amount = () => screen.getByLabelText('Amount') as HTMLInputElement;
 
 async function speak(user: ReturnType<typeof userEvent.setup>, text: string) {
   transcript = text;

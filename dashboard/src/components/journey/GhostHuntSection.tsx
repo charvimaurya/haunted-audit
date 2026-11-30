@@ -387,12 +387,13 @@ export function GhostHuntSection({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <AgentCard
           name="Keyboard Agent"
-          roleLabel="Tab & Enter traversal"
+          roleLabel="Focus & activation"
           icon={<Keyboard size={20} />}
           status={kb.status}
           isRunning={isRunning}
           outcomes={kb.outcomes}
           meta={kb.meta}
+          toneClass="ha-tone-blue"
         />
         <AgentCard
           name="Voice Agent"
@@ -403,22 +404,24 @@ export function GhostHuntSection({
           outcomes={vo.outcomes}
           meta={vo.meta}
           emptyText="Run Voice mode in Possession Mode"
+          toneClass="ha-tone-violet"
         />
         <AgentCard
           name="Ghost Hunter"
-          roleLabel="DOM & WCAG root cause"
+          roleLabel="DOM & root cause"
           icon={<Target size={20} />}
           status={hu.status}
           outcomes={hu.outcomes}
           meta={hu.meta}
           emptyText="Waiting for a run"
+          toneClass="ha-tone-gold"
         />
       </div>
 
       {/* Horizontal Real Step Timeline */}
       {pills.length > 0 && (
         <div
-          className="mt-5 flex flex-wrap items-center gap-2 text-sm text-[#9aa3c7]"
+          className="mt-5 flex flex-wrap items-center gap-2 text-sm text-[#d0c8e0]"
           aria-label="Live timeline"
           aria-live="polite"
         >
@@ -426,8 +429,8 @@ export function GhostHuntSection({
           {pills.map((pill) => (
             <span
               key={pill.id}
-              className={`inline-flex items-center gap-1.5 rounded-full border border-[#2c2a52] bg-[#12162d] px-3 py-1 font-mono text-[12.5px] ${
-                pill.ok ? 'text-[#6ee7a0]' : 'text-[#ff7a7a]'
+              className={`inline-flex items-center gap-1.5 rounded-full border border-[#51466d] bg-[#191b32] px-3 py-1 font-mono text-[12.5px] ${
+                pill.ok ? 'text-[#9ce0ba]' : 'text-[#ff9c9c]'
               }`}
             >
               {pill.kind === 'keyboard' ? (

@@ -2,50 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── CSS custom properties (Dark Halloween mode) ───────────────────────── */
+/* ── CSS custom properties (Haunted Audit Polished Plum & Slate Theme) ───── */
 :root {
-  --color-base:          #0d0714;
-  --color-panel:         #1a0f2e;
-  --color-surface:       #231540;
-  --color-line:          #3b2060;
+  color-scheme: dark;
+  --color-base:          #131020;
+  --color-base-deep:     #100b1d;
+  --color-frame:         #151225;
+  --color-panel:         #191b32;
+  --color-surface:       #24243b;
+  --color-line:          #615478;
+  --color-line-soft:     #51466d;
 
-  --color-violet-500:    #8b46ff;
-  --color-violet-600:    #7c3aed;
-  --color-violet-neon:   #a855f7;
+  --color-violet-500:    #7136ce;
+  --color-violet-600:    #55406f;
+  --color-violet-neon:   #b99af8;
 
-  --color-ghost-ready:   #c9b6ff;
-  --color-ghost-blocked: #ef4444;
-  --color-ghost-verified:#22c55e;
+  --color-ghost-ready:   #d8b8ff;
+  --color-ghost-blocked: #ff727e;
+  --color-ghost-verified:#84e0b2;
   --color-ghost-caught:  #ffffff;
+
+  --color-focus-gold:    #ffd28c;
 
   --color-parchment:     #f5e6c8;
   --color-parchment-ink: #3b2a0e;
   --color-parchment-yes: #166534;
   --color-parchment-no:  #b91c1c;
 
-  --color-ink:           #f0e8ff;
-  --color-ink-muted:     #b2a0cf;
-  --color-ink-faint:     #9480b2;
+  --color-ink:           #faf7ff;
+  --color-ink-muted:     #d0c8e0;
+  --color-ink-faint:     #c9bddc;
 
-  --bank-bar:            #090c1a;
-  --bank-rail:           #0a0c1a;
-  --bank-card:           #111626;
-  --bank-line:           #1e2437;
-  --bank-sidebar:        #050d17;
-  --bank-input:          #151a2b;
-  --bank-nav:            #10223c;
-  --bank-nav-line:       #144775;
-  --bank-dash-fill:      #30243d;
-  --bank-tip:            #0f0f1f;
-  --bank-barrier:        #2f0e21;
+  --bank-bar:            #14182b;
+  --bank-rail:           #14182b;
+  --bank-card:           #171b31;
+  --bank-line:           #414d6e;
+  --bank-sidebar:        #14182b;
+  --bank-input:          #13172d;
+  --bank-nav:            #273b58;
+  --bank-nav-line:       #465071;
+  --bank-dash-fill:      #351c2e;
+  --bank-tip:            #1b142b;
+  --bank-barrier:        #3b202e;
 
   --font-display: "Rubik Wet Paint", fantasy;
   --font-ui:      "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-mono:    "JetBrains Mono", "Fira Code", ui-monospace, monospace;
 
-  --shadow-glow:        0 0 12px 2px rgba(168, 85, 247, 0.45);
-  --shadow-glow-red:    0 0 10px 2px rgba(239, 68, 68, 0.40);
-  --shadow-glow-green:  0 0 10px 2px rgba(34, 197, 94, 0.35);
+  --shadow-glow:        0 5px 30px rgba(0, 0, 0, 0.35), 0 0 14px rgba(169, 144, 208, 0.16);
+  --shadow-glow-red:    0 0 12px 2px rgba(255, 114, 126, 0.35);
+  --shadow-glow-green:  0 0 12px 2px rgba(132, 224, 178, 0.30);
 }
 
 @layer utilities {
@@ -68,7 +74,8 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-base);
+  background: radial-gradient(ellipse at 80% 0%, #2b2241, transparent 55%), var(--color-base);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-ui);
   line-height: 1.5;
@@ -225,13 +232,12 @@ html[data-calm='true'] *::after {
 .font-mono    { font-family: var(--font-mono); }
 
 /* ── Panel / card base ─────────────────────────────────────────────────── */
-/* Violet glowing border on every panel, as in v7 (docs/ui-fidelity.md D9). Static, so Calm mode needs no change. */
+/* Harmonised matte surface with plum border (Haunted-Audit-Final-Polished_1). */
 .panel {
-  background: var(--color-panel);
-  border: 1px solid color-mix(in srgb, var(--color-violet-neon) 45%, var(--color-line));
-  border-radius: 12px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-violet-neon) 12%, transparent),
-              0 0 18px color-mix(in srgb, var(--color-violet-neon) 22%, transparent);
+  background: linear-gradient(145deg, var(--color-surface), var(--color-panel) 85%);
+  border: 1px solid var(--color-line-soft);
+  border-radius: 14px;
+  box-shadow: 0 3px 14px rgba(8, 6, 17, 0.25);
 }
 /* Slim castle and fog band behind the breadcrumb row on every page (docs/ui-fidelity.md D7). */
 .site-band {
@@ -245,15 +251,118 @@ html[data-calm='true'] *::after {
 .site-band * { pointer-events: none !important; }
 
 .panel-glow {
-  background: var(--color-panel);
-  border: 1px solid var(--color-violet-600);
-  border-radius: 12px;
+  background: linear-gradient(145deg, var(--color-surface), var(--color-panel) 85%);
+  border: 1px solid #75618d;
+  border-radius: 14px;
   box-shadow: var(--shadow-glow);
 }
 
-/* ── Focus visible ring (WCAG 2.1 §2.4.7) ──────────────────────────────── */
+/* ── Harmonised Tonal Card System (Haunted-Audit-Final-Polished_1) ──────── */
+.ha-tone-neutral,
+.ha-tone-blue,
+.ha-tone-teal,
+.ha-tone-gold,
+.ha-tone-green,
+.ha-tone-rose,
+.ha-tone-violet {
+  --accent: #b6aed0;
+  --fill: #26263b;
+  --button: #48425c;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--fill), #201c30 85%) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, #30243c) !important;
+  border-radius: 14px;
+}
+.ha-tone-neutral::before,
+.ha-tone-blue::before,
+.ha-tone-teal::before,
+.ha-tone-gold::before,
+.ha-tone-green::before,
+.ha-tone-rose::before,
+.ha-tone-violet::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -30px;
+  top: -85px;
+  width: 65%;
+  height: 135px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.045;
+  pointer-events: none;
+}
+.ha-tone-neutral {
+  --accent: #b6aed0;
+  --fill: #26263b;
+  --button: #48425c;
+  background: linear-gradient(135deg, #26263b, #1b1a2d) !important;
+}
+.ha-tone-blue   { --accent: #a0c2e9; --fill: #293953; --button: #3d5675; }
+.ha-tone-teal   { --accent: #9ed7db; --fill: #253e48; --button: #325663; }
+.ha-tone-gold   { --accent: #e8c486; --fill: #493b3b; --button: #705537; }
+.ha-tone-green  { --accent: #a0e0c4; --fill: #29443f; --button: #356052; }
+.ha-tone-rose   { --accent: #e4a5bf; --fill: #493348; --button: #70475c; }
+.ha-tone-violet { --accent: #d2b5f2; --fill: #3e3058; --button: #594576; }
+
+.ha-tone-eyebrow { color: var(--accent); }
+.ha-tone-icon {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, #201c30);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ha-tone-btn {
+  background: var(--button) !important;
+  border: 1px solid var(--accent) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+.ha-tone-btn:hover {
+  background: color-mix(in srgb, var(--button), white 10%) !important;
+}
+
+/* Accessible pill switch matching Haunted-Audit-Final-Polished_1 */
+input.ha-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 43px;
+  height: 25px;
+  flex-shrink: 0;
+  border-radius: 30px;
+  background: #343047;
+  border: 1px solid #887b9c;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+input.ha-switch::before {
+  content: '';
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  top: 3px;
+  left: 3px;
+  border-radius: 50%;
+  background: #e8dff3;
+  transition: left 0.15s ease;
+}
+input.ha-switch:checked {
+  background: #7252ae;
+  border-color: #bba1e6;
+}
+input.ha-switch:checked::before {
+  left: 21px;
+}
+input.ha-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Focus visible ring (WCAG 2.1 §2.4.7 — high-contrast warm gold) ───── */
 :focus-visible {
-  outline: 3px solid var(--color-violet-neon);
+  outline: 3px solid var(--color-focus-gold);
   outline-offset: 3px;
 }
 
@@ -280,9 +389,9 @@ html, body {
   /* 16px minimum applies to code too (accessibility.md). rem so zoom and text size work. */
   font-size: 1rem;
   line-height: 1.6;
-  background: #0d0714;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
+  background: #121326;
+  border: 1px solid var(--color-line-soft);
+  border-radius: 10px;
   padding: 12px 14px;
   overflow-x: auto;
 }
@@ -370,18 +479,48 @@ html, body {
   animation: mist-pan 16s ease-in-out infinite;
 }
 
-/* Hero night scene: flat patches from v7 hero crop (design/Haunted_Audit_Final_UI_v7.png, x0-660,y0-320). */
+/* Hero night scene: polished plum & deep twilight palette. */
 :root {
   --scene-tree: #0b0620;
-  --hero-sky-top: #3a2a7c;
-  --hero-sky-mid: #231651;
-  --hero-sky-low: #150c33;
-  --hero-cta-top: #7c3aed;
-  --hero-cta-bottom: #5b21b6;
-  --hero-pill: #1a1233;
-  --hero-pill-edge: #3b2d66;
+  --hero-sky-top: #2b2241;
+  --hero-sky-mid: #17152d;
+  --hero-sky-low: #100b1d;
+  --hero-cta-top: #7136ce;
+  --hero-cta-bottom: #482095;
+  --hero-pill: #18142b;
+  --hero-pill-edge: #514567;
   --scene-path: #2a1f4d;
   --scene-star: #e9e1ff;
+}
+
+.brand-swoosh {
+  position: relative;
+}
+.brand-swoosh::after {
+  content: '';
+  position: absolute;
+  left: 34px;
+  right: -6px;
+  bottom: -2px;
+  height: 9px;
+  border-bottom: 2px solid #d8c2f0;
+  border-radius: 0 0 70% 50%;
+  filter: drop-shadow(0 0 3px #a46cdb);
+  pointer-events: none;
+}
+
+.hero-wordmark-swoosh {
+  position: relative;
+}
+.hero-wordmark-swoosh::after {
+  content: '';
+  display: block;
+  width: 75%;
+  height: 12px;
+  margin: 0 auto;
+  border-bottom: 3px solid #d8b8ff;
+  border-radius: 0 0 65% 50%;
+  filter: drop-shadow(0 0 5px #a16ce2);
 }
 
 /* ── High contrast (docs/ui-fidelity.md D19) ───────────────────────────────
@@ -445,7 +584,7 @@ html[data-text-size='150'] { font-size: 150%; }
   min-width: 18px;
   height: 2px;
   margin: 0 10px;
-  background: linear-gradient(90deg, #3b3466, #5b4f99);
+  background: linear-gradient(90deg, #51466d, #8972b0);
   position: relative;
 }
 .v9-fix-arrow::after {
@@ -454,7 +593,7 @@ html[data-text-size='150'] { font-size: 150%; }
   right: -1px;
   top: -4px;
   border: 5px solid transparent;
-  border-left: 7px solid #5b4f99;
+  border-left: 7px solid #8972b0;
 }
 .v9-fix-stepbtn {
   display: inline-flex;
@@ -463,15 +602,15 @@ html[data-text-size='150'] { font-size: 150%; }
   min-height: 50px;
   padding: 0 26px;
   border-radius: 16px;
-  border: 1px solid #2c2a52;
-  background: #141230;
-  color: #d9dcf5;
+  border: 1px solid #51466d;
+  background: #24243b;
+  color: #e3dbee;
   font-size: 17px;
   font-weight: 600;
   transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
 }
 .v9-fix-stepbtn:hover {
-  border-color: #6d55b8;
+  border-color: #9a79d1;
   color: #ffffff;
 }
 .v9-fix-stepnum {
@@ -481,18 +620,18 @@ html[data-text-size='150'] { font-size: 150%; }
   border-radius: 9999px;
   align-items: center;
   justify-content: center;
-  border: 2px solid #b794ff;
-  color: #d9c8ff;
+  border: 2px solid #b99af8;
+  color: #e2d5ff;
   font-size: 14px;
   font-weight: 800;
   flex-shrink: 0;
 }
 .v9-fix-stepbtn[aria-current="step"],
 .v9-fix-stepbtn[aria-selected="true"] {
-  background: linear-gradient(180deg, #5a2fc2, #3b1d8f);
-  border: 1.5px solid #c4a8ff;
+  background: linear-gradient(125deg, #6344ac, #443078);
+  border: 1.5px solid #bda6d6;
   color: #ffffff;
-  box-shadow: 0 0 22px rgba(139, 92, 246, 0.67);
+  box-shadow: 0 0 18px rgba(169, 144, 208, 0.35);
 }
 .v9-fix-stepbtn[aria-current="step"] .v9-fix-stepnum,
 .v9-fix-stepbtn[aria-selected="true"] .v9-fix-stepnum {
@@ -501,9 +640,9 @@ html[data-text-size='150'] { font-size: 150%; }
 }
 
 .v9-fix-card {
-  background: linear-gradient(180deg, #131733, #0d1024);
-  border: 1px solid #2c2a52;
-  border-radius: 18px;
+  background: linear-gradient(145deg, #24243b, #191b32 85%);
+  border: 1px solid #51466d;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   padding: 0 0 20px;
@@ -511,33 +650,33 @@ html[data-text-size='150'] { font-size: 150%; }
   transition: box-shadow 0.3s ease, border-color 0.3s ease;
 }
 .v9-fix-card-focus {
-  border-color: #a78bfa;
-  box-shadow: 0 0 22px rgba(139, 92, 246, 0.53);
+  border-color: #b99af8;
+  box-shadow: 0 0 18px rgba(169, 144, 208, 0.28);
 }
 .v9-fix-card-head {
   margin: 0;
   padding: 16px 22px;
   font-size: 18px;
   font-weight: 800;
-  color: #ffffff;
-  border-bottom: 1px solid #252a4a;
+  color: #faf7ff;
+  border-bottom: 1px solid #403653;
 }
 .v9-fix-card-head span {
   font-weight: 500;
-  color: #cfd3ee;
+  color: #d0c8e0;
 }
 
 .v9-fix-card-reg {
-  background: linear-gradient(180deg, #2a0f1c, #1a0b16);
-  border: 1.5px solid #ff5a5a;
-  box-shadow: 0 0 26px rgba(239, 68, 68, 0.33), inset 0 0 30px rgba(239, 68, 68, 0.1);
+  background: linear-gradient(145deg, #493348, #201c30 85%);
+  border: 1.5px solid #bf687c;
+  box-shadow: 0 4px 20px rgba(173, 89, 109, 0.22);
 }
 .v9-fix-card-reg .v9-fix-card-head {
-  color: #ff8a8a;
-  border-bottom-color: #4a1a2a;
+  color: #ff9ba5;
+  border-bottom-color: #653c4c;
 }
 .v9-fix-card-reg .v9-fix-card-head span {
-  color: #ffd5d5;
+  color: #f8d9e3;
 }
 
 .v9-fix-diff {
@@ -553,15 +692,15 @@ html[data-text-size='150'] { font-size: 150%; }
   white-space: pre;
 }
 .v9-fix-diff-del {
-  background: linear-gradient(90deg, #7f1d2d, #5a1522);
-  color: #ffc9c9;
+  background: linear-gradient(90deg, #5a2232, #3b1925);
+  color: #ffabb2;
 }
 .v9-fix-diff-add {
-  background: linear-gradient(90deg, #14532d, #0f3d22);
-  color: #c7f9d5;
+  background: linear-gradient(90deg, #1b4b38, #14372a);
+  color: #a6e7c4;
 }
 .v9-fix-diff-ctx {
-  color: #cfd3ee;
+  color: #d0c8e0;
 }
 
 .v9-fix-fbtns {
@@ -570,7 +709,7 @@ html[data-text-size='150'] { font-size: 150%; }
   gap: 12px;
   padding: 18px 22px 0;
   margin-top: auto;
-  border-top: 1px solid #252a4a;
+  border-top: 1px solid #403653;
 }
 
 .v9-fix-btn {
@@ -595,27 +734,27 @@ html[data-text-size='150'] { font-size: 150%; }
   cursor: not-allowed;
 }
 .v9-fix-btn-green {
-  background: linear-gradient(180deg, #14532d, #0f3d22);
-  border-color: #22c55e;
-  color: #dcfce7;
-  box-shadow: 0 0 16px rgba(34, 197, 94, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #356052, #25483d);
+  border-color: #8ac7ad;
+  color: #dff8eb;
+  box-shadow: none;
 }
 .v9-fix-btn-grey {
-  background: #1e2340;
-  border-color: #353c60;
-  color: #dfe3ff;
+  background: #26263b;
+  border-color: #615478;
+  color: #e6dfef;
 }
 .v9-fix-btn-violet {
-  background: linear-gradient(180deg, #3b1f86, #2a1466);
-  border-color: #a78bfa;
+  background: linear-gradient(120deg, #594576, #3c2b5e);
+  border-color: #b39acc;
   color: #ffffff;
-  box-shadow: 0 0 18px rgba(139, 92, 246, 0.53), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: none;
 }
 .v9-fix-btn-danger {
-  background: linear-gradient(180deg, #4a1220, #3a0f1a);
-  border-color: #ff6b6b;
+  background: linear-gradient(180deg, #70475c, #493348);
+  border-color: #e4a5bf;
   color: #ffd5d5;
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+  box-shadow: none;
 }
 
 .v9-fix-dot {
@@ -673,11 +812,11 @@ html[data-text-size='150'] { font-size: 150%; }
   line-height: 1.3;
 }
 
-/* ── v9 Agents Investigation UI (design/v9/index.html#agents) ─────────── */
+/* ── v9 Agents Investigation UI (Haunted-Audit-Final-Polished_1) ──────── */
 .v9-agent-card {
-  background: linear-gradient(180deg, #131733, #0d1024);
-  border: 1px solid #2c2a52;
-  border-radius: 18px;
+  background: linear-gradient(145deg, #24243b, #191b32 85%);
+  border: 1px solid #51466d;
+  border-radius: 16px;
   padding: 20px 22px;
   display: flex;
   flex-direction: column;
@@ -692,10 +831,10 @@ html[data-text-size='150'] { font-size: 150%; }
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px solid rgba(167, 139, 250, 0.55);
-  background: rgba(124, 58, 237, 0.18);
-  color: #c4b5fd;
-  box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+  border: 1px solid rgba(189, 166, 214, 0.45);
+  background: rgba(85, 64, 111, 0.35);
+  color: #d8b8ff;
+  box-shadow: none;
   flex-shrink: 0;
 }
 .v9-agent-crit {
@@ -706,16 +845,16 @@ html[data-text-size='150'] { font-size: 150%; }
   padding: 20px 24px;
   border-radius: 16px;
   flex-wrap: wrap;
-  background: linear-gradient(90deg, #3a1022 0%, #2a0d1c 55%, #1a0c1c 100%);
-  border: 1.5px solid rgba(255, 90, 90, 0.55);
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.28), inset 0 0 30px rgba(239, 68, 68, 0.1);
+  background: linear-gradient(135deg, #3b202e 0%, #2b1826 60%, #201624 100%);
+  border: 1.5px solid #bf687c;
+  box-shadow: 0 4px 20px rgba(173, 89, 109, 0.22);
 }
 .v9-agent-thumb {
   flex: 0 0 240px;
   padding: 12px;
   border-radius: 12px;
-  background: #121631;
-  border: 1px solid #2e3558;
+  background: #171b31;
+  border: 1px solid #414d6e;
 }
 .v9-agent-thumb-lines {
   height: 28px;

@@ -111,17 +111,17 @@ export default function Scans() {
 
   return (
     <Page id="app-scans">
-      <Card className="bg-base-panel text-ink shadow-none">
+      <Card className="ha-tone-blue text-ink shadow-none">
         <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6 sm:pt-6">
           <div className="flex items-center gap-2.5">
-            <ScanSearch size={22} className="text-violet-neon" aria-hidden="true" />
-            <h2 className="m-0 text-xl font-bold">Ghost Hunter Scanner (axe-core)</h2>
+            <ScanSearch size={22} className="ha-tone-eyebrow" aria-hidden="true" />
+            <h2 className="m-0 text-xl font-bold">Ghost Hunter Scanner · axe-core</h2>
           </div>
-          <Chip size="sm" variant="flat" color="secondary">Read-only · SSRF guarded</Chip>
+          <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] text-xs text-[#dcd0f0]">Read-only</Chip>
         </CardHeader>
         <CardBody className="flex flex-col gap-4 px-4 pb-4 sm:px-6 sm:pb-6">
-          <p className="m-0 text-base text-ink-muted">
-            Hunt hidden accessibility barriers across live websites and interactive sandboxes with secure, WCAG-based scanning.
+          <p className="m-0 text-base text-[#e6dfef]">
+            Scan public websites or explore the controlled Haunted Bank experiment.
           </p>
 
           <form
@@ -133,8 +133,8 @@ export default function Scans() {
           >
             <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
               <div>
-                <label htmlFor="scan-url-input" className="mb-1 block text-sm font-semibold text-ink">
-                  Public URL (optional, limit 1/min)
+                <label htmlFor="scan-url-input" className="mb-1 block text-sm font-semibold text-[#e0d7ef]">
+                  Public URL
                 </label>
                 <input
                   id="scan-url-input"
@@ -142,18 +142,18 @@ export default function Scans() {
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   placeholder="https://www.w3.org/WAI/demos/bad/before/home.html"
-                  className="min-h-11 w-full rounded-lg border border-base-line bg-base px-3 text-base text-ink placeholder:text-ink-muted"
+                  className="min-h-11 w-full rounded-lg border border-[#74638e] bg-[#141123] px-3 text-base text-white placeholder:text-[#c9bddc]"
                 />
               </div>
               <div>
-                <label htmlFor="scan-audit-type" className="mb-1 block text-sm font-semibold text-ink">
-                  Accessibility Check Type
+                <label htmlFor="scan-audit-type" className="mb-1 block text-sm font-semibold text-[#e0d7ef]">
+                  Accessibility check
                 </label>
                 <select
                   id="scan-audit-type"
                   value={auditType}
                   onChange={(e) => setAuditType(e.target.value as AuditType)}
-                  className="min-h-11 w-full rounded-lg border border-base-line bg-base px-3 text-base text-ink"
+                  className="min-h-11 w-full rounded-lg border border-[#74638e] bg-[#141123] px-3 text-base text-white"
                 >
                   <option value="all">{AUDIT_LABELS.all}</option>
                   <option value="labels">{AUDIT_LABELS.labels}</option>
@@ -167,10 +167,9 @@ export default function Scans() {
               <Button
                 type="submit"
                 size="sm"
-                color="secondary"
                 isDisabled={loading}
                 startContent={<Globe size={15} aria-hidden="true" />}
-                className="min-h-11 bg-violet-600 px-4 font-semibold text-white"
+                className="ha-tone-btn min-h-11 px-4 font-semibold text-white"
               >
                 {loading ? 'Scanning…' : 'Scan Public URL'}
               </Button>
@@ -180,7 +179,7 @@ export default function Scans() {
                 variant="flat"
                 isDisabled={loading}
                 onPress={() => void runScan({ variant: 'broken' })}
-                className="min-h-11 bg-base-surface px-4 font-semibold text-white"
+                className="min-h-11 border border-[#8e7ca7] bg-[#211c32] px-4 font-semibold text-white hover:bg-[#31294a]"
               >
                 Scan Haunted Bank
               </Button>
@@ -202,7 +201,7 @@ export default function Scans() {
                   setUrlInput(sample.url);
                   void runScan({ url: sample.url });
                 }}
-                className="rounded-full border border-base-line bg-base-surface/60 px-3 py-1 text-xs font-medium text-violet-300 hover:border-violet-neon hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon disabled:opacity-50"
+                className="rounded-full border border-[#78658e] bg-[#251d38] px-3 py-1 text-xs font-semibold text-[#e3d6fc] hover:bg-[#403052] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c] disabled:opacity-50"
               >
                 {sample.label}
               </button>
@@ -278,50 +277,49 @@ export default function Scans() {
             </div>
           )}
 
-          {/* Controlled Accessibility Experiment Evidence Card (Devpost Inspiration Story) */}
-          <div className="rounded-xl border border-violet-neon/40 bg-violet-950/25 p-4 sm:p-5 shadow-lg">
+          {/* Controlled Accessibility Experiment Evidence Card */}
+          <div className="ha-tone-gold p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-violet-300">
-                Controlled Experiment Evidence · Haunted Bank
+              <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wider">
+                Controlled experiment · recorded
               </span>
-              <Chip size="sm" variant="flat" color="secondary" className="font-semibold text-xs">
-                axe-core vs Journey Agents
+              <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] font-semibold text-xs text-[#dcd0f0]">
+                Three ghosts still hiding
               </Chip>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-3">
-              <div className="rounded-xl border border-base-line bg-base-panel/90 p-3 text-center">
+              <div className="rounded-xl border border-[#51466d] bg-[#191b32]/90 p-3 text-center">
                 <div className="text-2xl sm:text-3xl font-black text-white">6</div>
-                <div className="text-xs font-semibold text-ink-muted mt-0.5">Known Barriers</div>
+                <div className="text-xs font-semibold text-ink-muted mt-0.5">Known barriers</div>
               </div>
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-amber-300">3</div>
-                <div className="text-xs font-semibold text-amber-200 mt-0.5">Detected by axe-core</div>
+              <div className="rounded-xl border border-[#8f735d] bg-[#392e36]/85 p-3 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-[#f2cf91]">3</div>
+                <div className="text-xs font-semibold text-[#ffe2ac] mt-0.5">Detected by axe-core</div>
               </div>
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-rose-400">3</div>
-                <div className="text-xs font-semibold text-rose-200 mt-0.5">Hidden from Static Scanners</div>
+              <div className="rounded-xl border border-[#bf687c]/70 bg-[#3b202e]/85 p-3 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-[#ff9c9c]">3</div>
+                <div className="text-xs font-semibold text-[#ffd2d7] mt-0.5">Hidden from scanner</div>
               </div>
             </div>
-            <p className="m-0 text-sm leading-relaxed text-ink-muted">
-              Three barriers remain undetected by the automated scan. Enter Possession Mode to discover how hidden defects can block critical user journeys.
+            <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">
+              The critical payment control was not among the reported findings. This is not a general scanner accuracy measure.
             </p>
             <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-ink-faint">Connects directly to the Devpost Inspiration Story</span>
+              <span className="text-xs text-[#d0c8e0]">Haunted Bank broken variant · axe-core vs journey verification</span>
               <Button
                 as={Link}
                 to={to('possession')}
                 size="sm"
-                color="secondary"
                 endContent={<ArrowRight size={15} aria-hidden="true" />}
-                className="bg-violet-600 font-semibold text-white shadow-glow-sm"
+                className="ha-tone-btn font-semibold text-white"
               >
-                Experience in Possession Mode
+                Experience the hidden barrier
               </Button>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-xl bg-base-surface/40 p-4 text-sm text-ink-muted">
-            <ShieldAlert size={18} className="mt-0.5 shrink-0 text-violet-neon" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#584176] bg-[#211a34] p-4 text-sm text-[#d8c9f0]">
+            <ShieldAlert size={18} className="mt-0.5 shrink-0 text-[#d8b8ff]" aria-hidden="true" />
             <span>
               Built-in network protection blocks loopback, private networks, and cloud metadata addresses before loading any external URL.
             </span>

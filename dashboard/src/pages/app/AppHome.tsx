@@ -71,20 +71,20 @@ export default function AppHome() {
   return (
     <Page id="app-home">
       {/* HeroUI Dashboard Command Banner */}
-      <Card className="mb-6 bg-gradient-to-br from-[#1f1238] via-base-panel to-[#140a24] text-white shadow-glow-sm">
+      <Card className="ha-tone-violet mb-6 text-white shadow-none">
         <CardBody className="flex flex-col gap-4 p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3.5">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-violet-600/25 text-violet-neon shadow-glow-sm">
+            <span className="ha-tone-icon grid h-12 w-12 shrink-0 place-items-center rounded-2xl">
               <Ghost size={24} aria-hidden="true" />
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="m-0 text-lg sm:text-xl font-bold text-white">Start with Possession Mode</h2>
-                <Chip size="sm" variant="flat" color="secondary" className="text-xs font-semibold">
+                <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] text-xs font-semibold text-[#dcd0f0]">
                   Haunted Bank Fixture
                 </Chip>
               </div>
-              <p className="m-0 mt-1 text-sm text-ink-muted">
+              <p className="m-0 mt-1 text-sm text-[#e6dfef]">
                 Run a keyboard-only or voice-command journey and inspect real barriers. Unmeasured metrics always remain --.
               </p>
             </div>
@@ -94,9 +94,8 @@ export default function AppHome() {
               as={Link}
               to={to('possession')}
               size="sm"
-              color="secondary"
               endContent={<ArrowRight size={15} aria-hidden="true" />}
-              className="bg-violet-600 px-4 font-semibold text-white shadow-glow-sm"
+              className="ha-tone-btn px-4 font-semibold text-white"
             >
               Launch Possession Mode
             </Button>
@@ -105,7 +104,7 @@ export default function AppHome() {
               to={to('app-reports')}
               size="sm"
               variant="flat"
-              className="bg-base-surface/60 px-3 font-semibold text-white hover:bg-base-surface"
+              className="border border-[#8e7ca7] bg-[#211c32] px-3 font-semibold text-white hover:bg-[#31294a]"
             >
               Reports
             </Button>
@@ -122,15 +121,18 @@ export default function AppHome() {
           </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {metrics.map((m) => (
-            <Card key={m.label} className="bg-base-panel/90 text-white shadow-none">
+          {metrics.map((m, i) => {
+            const metricTones = ['ha-tone-green', 'ha-tone-blue', 'ha-tone-gold', 'ha-tone-violet'];
+            return (
+            <Card key={m.label} className={`${metricTones[i % metricTones.length]} text-white shadow-none`}>
               <CardBody className="gap-1 p-4">
-                <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{m.label}</span>
-                <span className="text-xl sm:text-2xl font-bold font-mono text-white">{m.value}</span>
-                <span className="text-xs text-ink-faint">{m.sub}</span>
+                <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wide">{m.label}</span>
+                <span className="text-xl sm:text-2xl font-bold font-mono text-[#eee5ff]">{m.value}</span>
+                <span className="text-xs text-[#d0c8e0]">{m.sub}</span>
               </CardBody>
             </Card>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -143,33 +145,34 @@ export default function AppHome() {
           <span className="text-xs text-ink-muted">{tools.length} modules</span>
         </div>
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3" role="list">
-          {tools.map((item) => {
+          {tools.map((item, idx) => {
             const def = PAGES.find((p) => p.path === item.to);
             const meta = TOOL_META[item.label] ?? { icon: LayoutGrid, tag: 'Module' };
             const Icon = meta.icon;
+            const modTones = ['ha-tone-blue', 'ha-tone-teal', 'ha-tone-gold', 'ha-tone-rose', 'ha-tone-green', 'ha-tone-violet'];
             return (
               <li key={item.to}>
                 <Card
                   as={Link}
                   to={item.to}
                   isPressable
-                  className="h-full w-full bg-base-panel text-left text-white shadow-none transition-colors hover:bg-[#22143a]"
+                  className={`${modTones[idx % modTones.length]} h-full w-full text-left text-white shadow-none transition-transform hover:-translate-y-0.5`}
                 >
                   <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-600/20 text-violet-neon">
+                      <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
                         <Icon size={16} aria-hidden="true" />
                       </span>
                       <span className="text-base font-bold text-white">{item.label}</span>
                     </div>
-                    <Chip size="sm" variant="flat" color="secondary" className="h-5 text-[11px] font-medium">
+                    <Chip size="sm" variant="flat" className="ha-tone-eyebrow h-5 bg-[#201c30]/75 text-[11px] font-semibold">
                       {meta.tag}
                     </Chip>
                   </CardHeader>
                   <CardBody className="px-4 py-1.5">
-                    {def && <span className="text-sm leading-relaxed text-ink-muted">{def.shows}</span>}
+                    {def && <span className="text-sm leading-relaxed text-[#e6dfef]">{def.shows}</span>}
                   </CardBody>
-                  <CardFooter className="flex items-center justify-between px-4 py-3 text-xs font-semibold text-violet-300">
+                  <CardFooter className="ha-tone-eyebrow flex items-center justify-between px-4 py-3 text-xs font-semibold">
                     <span>Open {item.label}</span>
                     <ArrowRight size={14} aria-hidden="true" />
                   </CardFooter>

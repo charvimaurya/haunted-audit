@@ -1,13 +1,10 @@
-import { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
-  Button,
   ScrollShadow,
   Tooltip,
 } from '@heroui/react';
 import {
   ChartColumn,
-  Compass,
   LayoutGrid,
   ScanSearch,
   Send,
@@ -16,9 +13,7 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import { InteractiveTour } from '../components/hero/InteractiveTour';
-import { RunStateBadge } from '../components/journey/RunStateBadge';
-import { APP_NAV, NOT_FOUND_TITLE, pageFor, to, trailFor } from '../routes';
+import { APP_NAV } from '../routes';
 
 const ICONS: Record<string, LucideIcon> = {
   Overview: LayoutGrid,
@@ -38,21 +33,14 @@ const SIDEBAR_GROUPS = [
 
 export function AppLayout() {
   const { pathname } = useLocation();
-  const [tourOpen, setTourOpen] = useState(false);
-  const current = pageFor(pathname);
-  const trail = current ? trailFor(current.id) : [];
-
-  useEffect(() => {
-    setTourOpen(false);
-  }, [pathname]);
 
   const linkClass = (isActive: boolean) =>
     [
       'flex min-h-10 w-full items-center rounded-xl px-3 text-sm font-ui transition-colors',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
       isActive
-        ? 'bg-violet-600/25 font-semibold text-white shadow-glow-sm'
-        : 'text-white/80 hover:bg-white/10 hover:text-white',
+        ? 'bg-[#4b385f] font-semibold text-white shadow-[inset_0_0_0_1px_#9275ae]'
+        : 'text-[#e5def2] hover:bg-[#4b385f]/55 hover:text-white',
     ].join(' ');
 
   const renderGroups = () => (
@@ -98,7 +86,7 @@ export function AppLayout() {
     <div className="flex flex-1 flex-col md:flex-row">
       {/* Desktop HeroUI Sidebar (lg+) */}
       <aside
-        className="hidden w-64 shrink-0 bg-[#12091f]/95 lg:block border-r border-base-line/40"
+        className="hidden w-64 shrink-0 bg-[linear-gradient(180deg,#211b32_0%,#211b32_55%,#2d2144_100%)] lg:block border-r border-[#655478]"
         aria-label="App"
       >
         <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] flex-col p-3.5">
@@ -110,7 +98,7 @@ export function AppLayout() {
 
       {/* Tablet Compact Icon-Rail (md to lg, 768px - 1023px) */}
       <aside
-        className="hidden w-16 shrink-0 bg-[#12091f]/95 md:flex lg:hidden flex-col items-center border-r border-base-line/40"
+        className="hidden w-16 shrink-0 bg-[linear-gradient(180deg,#211b32_0%,#211b32_55%,#2d2144_100%)] md:flex lg:hidden flex-col items-center border-r border-[#655478]"
         aria-label="Tablet workspace rail"
       >
         <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] w-full flex-col items-center py-3 px-1">
@@ -129,16 +117,16 @@ export function AppLayout() {
                           aria-current={active ? 'page' : undefined}
                           className={[
                             'flex h-11 w-11 items-center justify-center rounded-xl transition-all',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
                             active
-                              ? 'bg-violet-600/35 text-white shadow-glow-sm border border-violet-500/40'
-                              : 'text-white/70 hover:bg-white/10 hover:text-white',
+                              ? 'bg-[#4b385f] text-white shadow-[inset_0_0_0_1px_#9275ae]'
+                              : 'text-[#d0c8e0] hover:bg-[#4b385f]/55 hover:text-white',
                           ].join(' ')}
                         >
                           {Icon && (
                             <Icon
                               size={18}
-                              className={active ? 'text-violet-neon' : 'text-white/80'}
+                              className={active ? 'text-[#d8b8ff]' : 'text-[#d0c8e0]'}
                               aria-hidden="true"
                             />
                           )}
@@ -153,58 +141,7 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Sticky Dashboard Sub-Header Breadcrumb Bar */}
-        <div className="sticky top-14 z-30 bg-base-panel/80 px-4 py-2 sm:px-6 backdrop-blur-md border-b border-base-line/40">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5">
-            <nav aria-label="Breadcrumb" className="text-xs sm:text-sm font-ui text-white/80 min-w-0">
-              <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 sm:gap-2 p-0">
-                <li>
-                  <Link
-                    to={to('app-home')}
-                    className="inline-flex min-h-7 items-center rounded text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
-                  >
-                    App
-                  </Link>
-                </li>
-                {(current ? trail.filter((p) => p.id !== 'app-home') : [null]).map((p, i, all) => (
-                  <li key={p?.id ?? 'not-found'} className="flex items-center gap-1.5 sm:gap-2">
-                    <span aria-hidden="true" className="text-white/40">/</span>
-                    {p && i < all.length - 1 ? (
-                      <Link
-                        to={to(p.id)}
-                        className="inline-flex min-h-7 items-center rounded text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon truncate max-w-[120px] sm:max-w-none"
-                      >
-                        {p.h1}
-                      </Link>
-                    ) : (
-                      <span aria-current="page" className="font-semibold text-white truncate max-w-[160px] sm:max-w-none">
-                        {p ? p.h1 : NOT_FOUND_TITLE}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </nav>
-
-            <div className="flex items-center gap-2 shrink-0">
-              {current && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="flat"
-                  startContent={<Compass size={13} className="text-violet-neon" aria-hidden="true" />}
-                  onPress={() => setTourOpen(true)}
-                  className="h-7 bg-violet-600/20 px-2.5 text-xs font-semibold text-white hover:bg-violet-600/35"
-                >
-                  Tour
-                </Button>
-              )}
-              <RunStateBadge />
-            </div>
-          </div>
-        </div>
-
+      <div className="flex min-w-0 flex-1 flex-col bg-[#151225]/60">
         <main
           id="main-content"
           tabIndex={-1}
@@ -215,9 +152,6 @@ export function AppLayout() {
             <Outlet />
           </div>
         </main>
-        {current && (
-          <InteractiveTour isOpen={tourOpen} onClose={() => setTourOpen(false)} pageId={current.id} />
-        )}
       </div>
     </div>
   );

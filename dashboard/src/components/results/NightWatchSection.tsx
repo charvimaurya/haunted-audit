@@ -87,10 +87,10 @@ export function NightWatchSection() {
           <Clock size={18} className="text-violet-neon" aria-hidden="true" />
           <div>
             <h2 id="night-watch-heading" className="m-0 text-base font-bold text-white">
-              Night Watch
+              Night Watch — monitoring &amp; verification
             </h2>
             <p className="m-0 text-xs text-[#c7cbe8]">
-              Automated nightly regression history from GET /night-watch/history
+              Automated nightly regression log from GET /night-watch/history
             </p>
           </div>
         </div>
@@ -116,7 +116,7 @@ export function NightWatchSection() {
       <CardBody className="px-5 pt-2 pb-5">
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label="Loading Night Watch run history" className="overflow-x-auto">
-            <div className="min-w-[760px] space-y-2 rounded-xl border border-base-line bg-[#0d1024] p-4">
+            <div className="min-w-[760px] space-y-2 rounded-xl border border-[#51466d] bg-[#191b32] p-4">
               <div className="grid grid-cols-9 gap-3">
                 {Array.from({ length: 9 }).map((_, idx) => (
                   <div key={idx} className="h-4 animate-pulse rounded bg-[#1d2242]" />
@@ -149,12 +149,12 @@ export function NightWatchSection() {
             </Button>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-base-line bg-[#0d1024]">
+          <div className="overflow-x-auto rounded-xl border border-[#51466d] bg-[#191b32]">
             <table className="w-full min-w-[780px] border-collapse text-left text-sm">
-              <caption className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#cbd5e1]">
+              <caption className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#d0c8e0]">
                 Night Watch run history
               </caption>
-              <thead className="border-y border-base-line bg-[#141836] text-xs uppercase tracking-wider text-[#e2e8f0]">
+              <thead className="border-y border-[#51466d] bg-[#24243b] text-xs uppercase tracking-wider text-[#e2d5ff]">
                 <tr>
                   <th scope="col" className="px-3.5 py-2.5 font-semibold">Date</th>
                   <th scope="col" className="px-3.5 py-2.5 font-semibold">Journey</th>

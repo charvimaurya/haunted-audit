@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, Code2, CheckCircle2, ShieldCheck, Ghost, Compass, ArrowRight, Sparkles, X } from 'lucide-react';
+import { Search, Eye, Code2, CheckCircle2, ShieldCheck, Moon, Ghost, Compass, ArrowRight, Sparkles, X } from 'lucide-react';
 import heroBg from '../../assets/hero-bg.jpg';
 import { AmbientLayer } from '../../immersion/AmbientLayer';
 import { useImmersion } from '../../immersion/ImmersionContext';
@@ -15,10 +15,12 @@ interface HeroSectionProps {
 }
 
 const PILL_STEPS = [
-  { icon: Search,       label: 'Detect',  tone: 'text-[color:var(--scene-gold)]' },
-  { icon: Code2,        label: 'Fix',     tone: 'text-ghost-ready' },
-  { icon: CheckCircle2, label: 'Verify',  tone: 'text-ghost-verified' },
-  { icon: ShieldCheck,  label: 'Prevent', tone: 'text-violet-neon' },
+  { icon: Search,       label: 'Detect',      tone: 'text-[color:var(--scene-gold)]' },
+  { icon: Eye,          label: 'Experience',  tone: 'text-[#6ad0f5]' },
+  { icon: Code2,        label: 'Fix',         tone: 'text-ghost-ready' },
+  { icon: CheckCircle2, label: 'Verify',      tone: 'text-ghost-verified' },
+  { icon: ShieldCheck,  label: 'Prevent',     tone: 'text-violet-neon' },
+  { icon: Moon,         label: 'Night Watch', tone: 'text-[#d8b8ff]' },
 ];
 
 const GHOST_GUIDES = [
@@ -30,18 +32,32 @@ const GHOST_GUIDES = [
     actionTo: routeTo('possession'),
   },
   {
-    topic: 'Voice',
-    title: 'How voice control sees forms',
-    text: 'Voice commands look up controls by <label> and role. A visual <span> caption leaves inputs unreachable.',
-    actionLabel: 'Inspect Agents',
+    topic: 'Focus',
+    title: 'Follow the focus',
+    text: 'Follow every Tab stop across the journey to inspect accessible names and spot keyboard traps before users do.',
+    actionLabel: 'Explore Agent Evidence',
     actionTo: routeTo('app-agents'),
   },
   {
+    topic: 'Voice',
+    title: 'Why voice commands fail',
+    text: 'Voice commands look up controls by <label> and role. A visual <span> caption leaves inputs unreachable.',
+    actionLabel: 'Open Possession Mode',
+    actionTo: routeTo('possession'),
+  },
+  {
     topic: 'Exorcist',
-    title: 'Human-approved fixes',
-    text: 'The Exorcist proposes minimal unified diffs on isolated copies and requires your approval before verifying.',
-    actionLabel: 'Open Fixes Workspace',
+    title: 'How the Exorcist works',
+    text: 'The Exorcist proposes minimal unified diffs on isolated copies and requires human approval before verifying.',
+    actionLabel: 'Review Proposed Fixes',
     actionTo: routeTo('app-fixes'),
+  },
+  {
+    topic: 'Night Watch',
+    title: 'Catch the returning ghost',
+    text: 'Night Watch re-runs protected journeys across releases to catch returning barriers early.',
+    actionLabel: 'View Night Watch',
+    actionTo: routeTo('app-reports'),
   },
 ];
 
@@ -85,7 +101,7 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
       aria-labelledby="hero-heading"
       className="relative flex flex-1 min-h-0 w-full flex-col items-center justify-start lg:justify-center text-center
                  px-3.5 pt-8 pb-36 sm:px-6 sm:pt-12 sm:pb-48 lg:py-8 lg:pl-[34%] lg:pr-[18%] overflow-hidden
-                 rounded-2xl border-2 border-violet-neon/70 shadow-glow"
+                 rounded-[18px] border border-[#8266a5] shadow-[0_6px_28px_rgba(0,0,0,0.35)]"
       style={{
         background:
           'radial-gradient(ellipse 80% 60% at 50% 25%, var(--hero-sky-top) 0%, transparent 70%), linear-gradient(var(--hero-sky-mid), var(--hero-sky-low))',
@@ -143,11 +159,11 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
           whileTap={motionAllowed ? { scale: 0.94, rotate: 4 } : undefined}
           animate={motionAllowed ? { y: [0, -4, 0] } : undefined}
           transition={{ y: { duration: 3, repeat: Infinity, ease: 'easeInOut' } }}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-violet-neon/60 bg-[#16102e] px-3 text-xs sm:text-sm font-ui font-semibold text-ink shadow-glow-sm hover:border-violet-neon hover:bg-[#1e153d] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-violet-neon"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#a78bd0] bg-[#1b1731ee] px-3.5 text-xs sm:text-sm font-ui font-semibold text-[#faf7ff] hover:bg-[#2a203c] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#ffd28c]"
         >
-          <Ghost size={15} className="text-violet-neon" aria-hidden="true" />
+          <Ghost size={15} className="text-[#d8b8ff]" aria-hidden="true" />
           <span>Ask Ghost</span>
-          <Sparkles size={13} className="text-amber-400" aria-hidden="true" />
+          <Sparkles size={13} className="text-[#ffd28c]" aria-hidden="true" />
         </motion.button>
       </div>
 
@@ -161,10 +177,10 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={motionAllowed ? { opacity: 0, y: -8, scale: 0.96 } : undefined}
             transition={{ duration: 0.22 }}
-            className="fixed inset-x-3 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto z-[40] sm:absolute sm:inset-x-auto sm:right-3 sm:top-14 sm:w-80 rounded-2xl border border-violet-neon/70 bg-[#120b24] p-4 text-left text-ink shadow-glow"
+            className="fixed inset-x-3 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto z-[40] sm:absolute sm:inset-x-auto sm:right-3 sm:top-14 sm:w-80 rounded-[18px] border border-[#b9a0dd] bg-[#1b142b] p-4 text-left text-ink shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
           >
             <div className="mb-2.5 flex items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1" role="tablist" aria-label="Ghost tip topics">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Ghost tip topics">
                 {GHOST_GUIDES.map((g, idx) => (
                   <button
                     key={g.topic}
@@ -173,10 +189,10 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
                     aria-selected={idx === tipIndex}
                     onClick={() => setTipIndex(idx)}
                     className={[
-                      'rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
+                      'rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
                       idx === tipIndex
-                        ? 'bg-violet-600 text-white'
-                        : 'border border-base-line bg-[#1d1438] text-ink-muted hover:text-ink',
+                        ? 'border-[#a889de] bg-[#6533b9] text-white'
+                        : 'border-[#594572] bg-[#2a203c] text-[#e0d3ef] hover:text-white',
                     ].join(' ')}
                   >
                     {g.topic}
@@ -187,14 +203,14 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
                 type="button"
                 onClick={() => setGhostOpen(false)}
                 aria-label="Close Ask Ghost"
-                className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-ink-muted hover:bg-base-surface hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#d0c8e0] hover:bg-[#2a203c] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]"
               >
                 <X size={14} aria-hidden="true" />
               </button>
             </div>
 
             <h2 className="m-0 text-sm font-bold text-ink">{activeTip.title}</h2>
-            <p className="mt-1 mb-3 text-xs sm:text-sm leading-relaxed text-ink-muted" aria-live="polite">
+            <p className="mt-1 mb-3 text-xs sm:text-sm leading-relaxed text-[#e0d3ef]" aria-live="polite">
               {activeTip.text}
             </p>
 
@@ -202,14 +218,14 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => setTipIndex((i) => (i + 1) % GHOST_GUIDES.length)}
-                className="rounded-lg border border-base-line px-2.5 py-1 text-xs font-semibold text-ink hover:border-violet-neon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
+                className="rounded-lg border border-[#75618d] bg-[#211a35] px-2.5 py-1 text-xs font-semibold text-ink hover:border-[#b9a0dd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]"
               >
                 Next tip
               </button>
               <Link
                 to={activeTip.actionTo}
                 onClick={() => setGhostOpen(false)}
-                className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-3 py-1 text-xs font-semibold text-white hover:bg-violet-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#9877c7] bg-[#51309a] px-3 py-1 text-xs font-semibold text-white hover:bg-[#6641b0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]"
               >
                 <span>{activeTip.actionLabel}</span>
                 <ArrowRight size={13} aria-hidden="true" />
@@ -230,31 +246,31 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
           id="hero-heading"
           data-page-title
           tabIndex={-1}
-          className="mb-2 sm:mb-3 whitespace-normal sm:whitespace-nowrap text-center leading-tight text-ink wordmark-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon rounded px-1"
+          className="hero-wordmark-swoosh mb-3 sm:mb-4 whitespace-normal sm:whitespace-nowrap text-center leading-tight text-ink wordmark-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c] rounded px-1"
           style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.85rem, 6vw, 4.5rem)', letterSpacing: '0.02em' }}
         >
           <span className="wordmark-haunted">Haunted</span>{' '}<span className="wordmark-audit">Audit</span>
         </h1>
 
         {/* Tagline */}
-        <p className="text-base sm:text-xl font-semibold text-ink max-w-xl mb-1 sm:mb-1.5 px-2 font-ui">
-          The accessibility guardrail for AI-built applications.
+        <p className="text-base sm:text-xl font-semibold text-[#faf7ff] max-w-xl mb-1 sm:mb-1.5 px-2 font-ui drop-shadow-[0_2px_6px_#101022]">
+          The accessibility guardrail for every web application.
         </p>
-        <p className="text-sm sm:text-base text-ink mb-5 sm:mb-6 px-2 font-ui">
+        <p className="text-sm sm:text-base text-[#e4d9f6] mb-5 sm:mb-6 px-2 font-ui">
           Feel the barrier. Fix the cause. Prove the journey.
         </p>
 
         {/* Primary CTA + Live Tour button */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           <Link
             id="tour-cta-possess"
             to={to}
             className={[
               'inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-6 rounded-full font-ui font-bold text-sm sm:text-base text-white',
-              'bg-[linear-gradient(var(--hero-cta-top),var(--hero-cta-bottom))] border border-violet-neon',
-              'hover:brightness-110 active:scale-95 transition-all duration-150 shadow-glow-sm',
+              'bg-[linear-gradient(var(--hero-cta-top),var(--hero-cta-bottom))] border border-[#a68adf]',
+              'hover:brightness-110 active:scale-95 transition-all duration-150 shadow-[0_3px_12px_rgba(103,49,179,0.3)]',
               reducedMotion ? '' : 'animate-glow-pulse',
-              'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-neon',
+              'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffd28c]',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -264,12 +280,20 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
             Possess This App
           </Link>
 
+          <Link
+            to={routeTo('how-it-works')}
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#c4a9e7] bg-[linear-gradient(125deg,#332b4b,#49355c)] px-4 py-2.5 font-ui text-sm font-semibold text-[#faf7ff] hover:bg-[#594370] shadow-[0_3px_18px_rgba(161,138,202,0.14)] transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffd28c]"
+          >
+            How it works
+            <ArrowRight size={15} className="text-[#d8b8ff]" aria-hidden="true" />
+          </Link>
+
           <button
             type="button"
             onClick={() => setTourOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--hero-pill-edge)] bg-[var(--hero-pill)]/90 px-4 py-2.5 font-ui text-sm font-semibold text-ink hover:border-violet-neon transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-neon"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#c4a9e7] bg-[linear-gradient(125deg,#332b4b,#49355c)] px-4 py-2.5 font-ui text-sm font-semibold text-[#faf7ff] hover:bg-[#594370] shadow-[0_3px_18px_rgba(161,138,202,0.14)] transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffd28c]"
           >
-            <Compass size={16} className="text-violet-neon" aria-hidden="true" />
+            <Compass size={16} className="text-[#d8b8ff]" aria-hidden="true" />
             Live Tour
           </button>
         </div>
@@ -277,14 +301,14 @@ export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
         {/* Audit pipeline pills */}
         <ul
           id="tour-pipeline"
-          className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-4 sm:mt-5 list-none p-0 m-0"
+          className="flex flex-wrap items-center justify-center gap-2 mt-4 sm:mt-5 list-none p-0 m-0"
           aria-label="Audit pipeline steps"
         >
           {PILL_STEPS.map(({ icon: Icon, label, tone }) => (
             <li
               key={label}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-ui font-semibold
-                         bg-[var(--hero-pill)] border text-ink ${label === 'Prevent' ? 'border-violet-neon shadow-glow-sm' : 'border-[var(--hero-pill-edge)]'}`}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-ui font-semibold
+                         bg-[#18142be8] border border-[#514567] text-[#faf7ff]"
             >
               <Icon size={14} className={tone} aria-hidden="true" data-icon-role="step" />
               {label}

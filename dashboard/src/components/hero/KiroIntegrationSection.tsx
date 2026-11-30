@@ -15,6 +15,7 @@
  * - Status is icon plus text. "Built with Kiro" is plain text.
  */
 import { AlertTriangle, Dot, FileSearch, Zap } from 'lucide-react';
+import kiroLogo from '../../assets/kiro-logo.png';
 
 /** The real hook, as in .kiro/hooks/scan-on-save.json (description and matcher shortened). */
 const HOOK_CODE_LINES = [
@@ -56,7 +57,13 @@ const RECORDED_FINDING = {
 export function KiroIntegrationSection() {
   return (
     <section id="kiro" aria-labelledby="kiro-integration-heading" className="panel overflow-hidden">
-      <div className="px-5 py-3 border-b border-base-line flex items-center gap-2">
+      <div className="px-5 py-3 border-b border-base-line flex items-center gap-2.5">
+        <img
+          src={kiroLogo}
+          alt=""
+          aria-hidden="true"
+          className="h-6 w-6 rounded-md object-contain"
+        />
         <h2 id="kiro-integration-heading" className="text-base font-semibold font-ui text-ink">
           Kiro Integration —{' '}
           <span className="text-ink-muted font-normal">Accessibility in Your Workflow</span>

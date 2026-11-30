@@ -150,11 +150,11 @@ export default function FixDetail() {
       </span>
 
       {/* Compact responsive context header */}
-      <div className="mb-4 flex w-full min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-[#2c2a52] bg-[#121631]/90 p-3.5 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4 sm:py-3">
+      <div className="mb-4 flex w-full min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-[#51466d] bg-[#191b32] p-3.5 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4 sm:py-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
           <Link
             to={to('app-fixes')}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#2c2a52] bg-[#141230] px-3 text-xs font-semibold text-white transition-colors hover:border-[#8b5cf6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#615478] bg-[#24243b] px-3 text-xs font-semibold text-white transition-colors hover:border-[#bda6d6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]"
           >
             <ArrowLeft size={14} aria-hidden="true" />
             <span>All Runs</span>
@@ -246,10 +246,10 @@ export default function FixDetail() {
           }}
           tabIndex={-1}
           aria-label="Barrier Diagnosis"
-          className={`mb-4 w-full min-w-0 scroll-mt-6 overflow-hidden rounded-[18px] border bg-gradient-to-b from-[#131733] to-[#0d1024] p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon sm:mb-5 ${
+          className={`mb-4 w-full min-w-0 scroll-mt-6 overflow-hidden rounded-[16px] border bg-[linear-gradient(145deg,#24243b,#191b32_85%)] p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c] sm:mb-5 ${
             activeTab === 'find'
-              ? 'border-[#a78bfa] shadow-[0_0_22px_rgba(139,92,246,0.45)]'
-              : 'border-[#2c2a52]'
+              ? 'border-[#bda6d6] shadow-[0_0_18px_rgba(169,144,208,0.28)]'
+              : 'border-[#51466d]'
           }`}
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -13,20 +13,19 @@ export function NextStep({ page }: NextStepProps) {
   return (
     <nav
       aria-label="What happens next"
-      className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-base-line bg-base-panel/75 p-4 sm:p-5"
+      className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#75618d] bg-[linear-gradient(105deg,#24203a,#302741_65%,#292039)] shadow-[inset_3px_0_#ad92d4] p-4 sm:p-5"
     >
       <div>
-        <p className="m-0 text-xs font-bold uppercase tracking-wider text-ink-faint">Next step</p>
-        <p className="m-0 mt-0.5 text-base font-semibold text-ink">{page.next.label}</p>
+        <p className="m-0 text-xs font-bold uppercase tracking-wider text-[#c6b2e3]">Next step</p>
+        <p className="m-0 mt-0.5 text-base font-semibold text-[#faf7ff]">{page.next.label}</p>
       </div>
       <Button
         as={Link}
         to={to(page.next.page)}
         size="sm"
-        color="secondary"
         variant="flat"
         endContent={<ArrowRight size={15} aria-hidden="true" />}
-        className="border border-violet-neon/45 bg-violet-600/20 px-4 font-semibold text-ink hover:bg-violet-600/35"
+        className="border border-[#b39acc] bg-[#55406f] px-4 font-semibold text-white hover:bg-[#654d83]"
       >
         {page.next.label}
       </Button>

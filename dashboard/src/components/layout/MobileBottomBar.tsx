@@ -55,7 +55,7 @@ export function MobileBottomBar() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 bg-[#0d0714]/95 backdrop-blur-2xl border-t border-base-line/50 md:hidden pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 bg-[#171229]/95 backdrop-blur-2xl border-t border-[#655478]/70 md:hidden pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="m-0 mx-auto grid max-w-md list-none grid-cols-5 items-center px-1 py-1.5" role="list">
         {BOTTOM_TABS.map((tab) => {
@@ -68,10 +68,10 @@ export function MobileBottomBar() {
                 aria-current={active ? 'page' : undefined}
                 className={[
                   'flex min-h-[48px] w-full flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-ui transition-all',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
                   active
                     ? 'text-white font-semibold'
-                    : 'text-white/75 hover:text-white',
+                    : 'text-[#d0c8e0] hover:text-white',
                 ].join(' ')}
               >
                 <span
@@ -79,11 +79,11 @@ export function MobileBottomBar() {
                     'flex h-7 w-11 items-center justify-center rounded-full transition-colors',
                     tab.featured
                       ? active
-                        ? 'bg-violet-600 text-white shadow-glow-sm'
-                        : 'bg-violet-600/30 text-violet-200'
+                        ? 'bg-[#6344ac] border border-[#bda6d6] text-white'
+                        : 'bg-[#4b385f] text-[#d8b8ff]'
                       : active
-                        ? 'bg-violet-600/35 text-white'
-                        : 'text-white/80',
+                        ? 'bg-[#4b385f] border border-[#9275ae] text-white'
+                        : 'text-[#d0c8e0]',
                   ].join(' ')}
                 >
                   <Icon size={17} aria-hidden="true" />

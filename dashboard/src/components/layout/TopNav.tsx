@@ -33,7 +33,8 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { GhostShieldIcon } from '../ghost/GhostShieldIcon';
+import brandLogo from '../../assets/brand-logo.png';
+import kiroLogo from '../../assets/kiro-logo.png';
 import { useImmersion } from '../../immersion/ImmersionContext';
 import { NAV, to } from '../../routes';
 
@@ -163,11 +164,11 @@ export function TopNav() {
 
   const linkClass = (isActive: boolean) =>
     [
-      'inline-flex h-9 items-center font-ui text-sm sm:text-[15px] transition-colors duration-150 rounded-lg px-3',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
+      'inline-flex h-9 items-center font-ui text-sm sm:text-[15px] transition-colors duration-150 rounded-xl px-3 border',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
       isActive
-        ? 'bg-violet-600/30 text-white font-semibold shadow-glow-sm'
-        : 'text-white/85 hover:text-white hover:bg-white/10',
+        ? 'bg-[#4a355e] border-[#bda6d6] text-white font-semibold shadow-[0_0_10px_rgba(189,166,214,0.16)]'
+        : 'border-transparent text-[#e5def2] hover:text-white hover:bg-[#2e263e]/75',
     ].join(' ');
 
   return (
@@ -175,7 +176,7 @@ export function TopNav() {
       maxWidth="xl"
       height="auto"
       aria-label="Primary navigation"
-      className="sticky top-0 z-50 bg-[#0d0714]/90 py-1.5 sm:py-2 backdrop-blur-xl text-white border-b border-base-line/40"
+      className="sticky top-0 z-50 bg-[linear-gradient(100deg,#100b20,#191331)] py-1.5 sm:py-2 backdrop-blur-xl text-[#faf7ff] border-b border-[#655478]/70"
       classNames={{
         wrapper: 'px-4 sm:px-6',
       }}
@@ -183,18 +184,18 @@ export function TopNav() {
       <NavbarBrand className="grow-0">
         <Link
           to={to('home')}
-          className="flex shrink-0 items-center gap-2 rounded-lg px-1 py-1 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon"
+          className="brand-swoosh flex shrink-0 items-center gap-2.5 rounded-lg px-1 py-1 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]"
           aria-label="Haunted Audit — home"
           aria-current={pathname === to('home') ? 'page' : undefined}
         >
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600/25 text-violet-neon shadow-glow-sm"
+          <img
+            src={brandLogo}
+            alt=""
             aria-hidden="true"
-          >
-            <Ghost size={18} />
-          </span>
+            className="h-9 w-9 rounded-[10px] object-contain"
+          />
           <span
-            className="text-[1.05rem] leading-none text-white"
+            className="text-[1.15rem] leading-none text-white"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Haunted Audit
@@ -232,8 +233,10 @@ export function TopNav() {
             aria-pressed={soundOn}
             aria-label={soundOn ? 'Turn Halloween background audio off' : 'Turn Halloween background audio on'}
             className={[
-              'h-8 w-8 min-w-8 text-white',
-              soundOn ? 'bg-violet-600/35 shadow-glow-sm' : 'bg-base-panel/80 hover:bg-white/10',
+              'h-8 w-8 min-w-8 border text-[#f4eaff]',
+              soundOn
+                ? 'border-[#bda6d6] bg-[#4b386e]'
+                : 'border-[#8872a5] bg-[#2e263e] hover:bg-[#3d3252]',
             ].join(' ')}
           >
             {soundOn ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
@@ -244,16 +247,21 @@ export function TopNav() {
           <Link
             to={to('kiro')}
             className={[
-              'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-white transition-colors shrink-0',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
+              'inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-sm font-bold text-[#f4eaff] transition-colors shrink-0',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
               pathname === to('kiro')
-                ? 'bg-violet-600/40 shadow-glow-sm'
-                : 'bg-violet-600/20 hover:bg-violet-600/30',
+                ? 'border-[#bda6d6] bg-[#4b386e]'
+                : 'border-[#8872a5] bg-[#2e263e] hover:bg-[#3d3252]',
             ].join(' ')}
             aria-label="Built with Kiro"
             aria-current={pathname === to('kiro') ? 'page' : undefined}
           >
-            <GhostShieldIcon size={14} />
+            <img
+              src={kiroLogo}
+              alt=""
+              aria-hidden="true"
+              className="h-6 w-6 rounded-md object-contain"
+            />
             <span>Kiro</span>
           </Link>
         </NavbarItem>
@@ -265,7 +273,7 @@ export function TopNav() {
             isIconOnly
             size="sm"
             variant="flat"
-            className="h-9 w-9 min-w-9 bg-base-panel/80 text-white hover:bg-white/10"
+            className="h-9 w-9 min-w-9 border border-[#8872a5] bg-[#2e263e] text-[#f4eaff] hover:bg-[#3d3252]"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
             onPress={() => setMenuOpen((o) => !o)}
@@ -284,16 +292,19 @@ export function TopNav() {
         classNames={{
           wrapper: 'lg:hidden',
           backdrop: 'lg:hidden',
-          base: 'bg-[#12091f] text-white border-l border-base-line/60',
-          header: 'text-white border-b border-base-line/40 px-4 py-3',
+          base: 'bg-[#171229] text-[#faf7ff] border-l border-[#655478]',
+          header: 'text-[#faf7ff] border-b border-[#655478]/60 px-4 py-3',
         }}
       >
         <DrawerContent>
           <DrawerHeader className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-600/25 text-violet-neon shadow-glow-sm">
-                <Ghost size={16} aria-hidden="true" />
-              </span>
+            <div className="flex items-center gap-2.5">
+              <img
+                src={brandLogo}
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-8 rounded-[9px] object-contain"
+              />
               <span className="font-bold text-white text-base">Haunted Audit</span>
             </div>
             <div className="flex items-center gap-2">
@@ -401,7 +412,12 @@ export function TopNav() {
                     className="flex min-h-11 items-center justify-between rounded-xl border border-violet-neon/40 bg-violet-600/20 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-600/30"
                   >
                     <div className="flex items-center gap-2.5">
-                      <GhostShieldIcon size={16} />
+                      <img
+                        src={kiroLogo}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-5 w-5 rounded object-contain"
+                      />
                       <span>Built with Kiro</span>
                     </div>
                     <span className="text-xs text-violet-300 font-normal">Specs & Hooks →</span>
