@@ -1,6 +1,6 @@
 # Haunted Audit
 
-Kiroween 2026, Costume Contest — built by **Shilpa, Sukhda & Charvi**. An accessibility engineer for AI-built applications.
+Kiroween 2026, Costume Contest — built by **Shilpa, Emma & Charvi**. An accessibility engineer for AI-built applications.
 
 ## Judge Quick Start
 
