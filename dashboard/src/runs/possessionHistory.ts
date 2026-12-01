@@ -107,6 +107,7 @@ export function readLastSavedResult(): JourneyResult | null {
 export function savePossessionRun(
   result: JourneyResult,
   scenario?: ScenarioId,
+  replaceRunId?: string,
 ): SavedPossessionRun[] {
   const existing = readPossessionHistory();
   if (!isHistorySavingEnabled()) return existing;
@@ -126,7 +127,10 @@ export function savePossessionRun(
     latency_ms: Math.round(result.latency_ms ?? 0),
   };
 
-  const next = [entry, ...existing.filter((item) => item.run_id !== entry.run_id)].slice(0, MAX_HISTORY);
+  const next = [
+    entry,
+    ...existing.filter((item) => item.run_id !== entry.run_id && item.run_id !== replaceRunId),
+  ].slice(0, MAX_HISTORY);
 
   if (typeof window !== 'undefined') {
     try {

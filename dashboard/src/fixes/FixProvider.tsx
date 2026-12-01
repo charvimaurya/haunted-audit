@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { API_BASE } from '../runs/api';
 import {
+  readLastSavedResult,
   readTrackedFixRounds,
   saveTrackedFixRound,
   type TrackedFixRound,
@@ -29,8 +30,8 @@ function refusal(data: unknown): string {
 }
 
 export function FixProvider({ children }: { children: ReactNode }) {
-  const { result, history } = useRun();
-  const [selectedRunId, setSelectedRunId] = useState<string | null>(result?.run_id ?? null);
+  const { result, voiceResult, history } = useRun();
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(result?.run_id ?? voiceResult?.run_id ?? null);
   const [loadedRunResult, setLoadedRunResult] = useState<JourneyResult | null>(null);
   const [trackedFixes, setTrackedFixes] = useState<Record<string, TrackedFixRound>>(() => readTrackedFixRounds());
 
@@ -75,7 +76,10 @@ export function FixProvider({ children }: { children: ReactNode }) {
 
     if (result && result.run_id === effectiveRunId) {
       setLoadedRunResult(result);
+    } else if (voiceResult && voiceResult.run_id === effectiveRunId) {
+      setLoadedRunResult(voiceResult);
     } else {
+      const localSaved = readLastSavedResult();
       let live = true;
       void call(`/runs/${effectiveRunId}`).then((r) => {
         const rec = r.data as { status?: string; result?: JourneyResult | null } | null;
@@ -85,16 +89,22 @@ export function FixProvider({ children }: { children: ReactNode }) {
           if (rec?.status === 'error' && rec.result?.error) {
             setError(rec.result.error);
           }
+        } else if (localSaved && localSaved.run_id === effectiveRunId) {
+          setLoadedRunResult(localSaved);
         } else {
           setLoadedRunResult(null);
           setError('This run is no longer stored on the API server (the backend may have restarted). Start a new journey in Possession Mode.');
         }
-      }).catch(() => {});
+      }).catch(() => {
+        if (live && localSaved && localSaved.run_id === effectiveRunId) {
+          setLoadedRunResult(localSaved);
+        }
+      });
       return () => {
         live = false;
       };
     }
-  }, [effectiveRunId, result]);
+  }, [effectiveRunId, result, voiceResult]);
 
   // Auto-load tracked fix round when selecting a Possession run that already has a fix_id
   useEffect(() => {

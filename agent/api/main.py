@@ -520,15 +520,31 @@ def create_app(
         },
     }
 
+    _HIDDEN_AUDIT_RULES: dict[str, set[str]] = {
+        "labels": {"hidden-status-announcement"},
+        "contrast": set(),
+        "keyboard": {"hidden-keyboard-target", "hidden-focus-indicator"},
+    }
+
     def _filter_scan_result(result: dict, audit_type: str) -> dict:
+        hidden_all = result.get("hidden_findings") or []
         if audit_type == "all" or audit_type not in _AUDIT_RULES:
-            return {**result, "audit_type": "all"}
+            return {
+                **result,
+                "hidden_findings": hidden_all,
+                "hidden_count": result.get("hidden_count", len(hidden_all)),
+                "audit_type": "all",
+            }
         allowed = _AUDIT_RULES[audit_type]
         filtered = [f for f in result.get("findings", []) if f.get("rule") in allowed]
+        hidden_allowed = _HIDDEN_AUDIT_RULES.get(audit_type, set())
+        filtered_hidden = [f for f in hidden_all if f.get("rule") in hidden_allowed]
         return {
             **result,
             "findings": filtered,
             "count": len(filtered),
+            "hidden_findings": filtered_hidden,
+            "hidden_count": len(filtered_hidden),
             "total_wcag_count": result.get("count", len(filtered)),
             "audit_type": audit_type,
         }

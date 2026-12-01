@@ -20,6 +20,8 @@ interface ScanResponse {
   target: string;
   count: number;
   total_wcag_count?: number;
+  hidden_findings?: ScanFinding[];
+  hidden_count?: number;
   audit_type?: AuditType;
   findings: ScanFinding[];
 }
@@ -55,17 +57,25 @@ function downloadJsonReport(res: ScanResponse) {
 function openPrintablePdfReport(res: ScanResponse) {
   const win = window.open('', '_blank');
   if (!win) return;
+  const hiddenFindings = res.hidden_findings ?? [];
+  const totalCount = res.count + hiddenFindings.length;
   const rows = res.findings
     .map(
       (f, idx) =>
-        `<tr><td>${idx + 1}</td><td><code>${escHtml(f.rule)}</code></td><td>${escHtml(f.impact ?? 'n/a')}</td><td><code>${escHtml(f.element ?? '--')}</code></td><td>${escHtml(f.help)}</td></tr>`,
+        `<tr><td>${idx + 1}</td><td>axe-core</td><td><code>${escHtml(f.rule)}</code></td><td>${escHtml(f.impact ?? 'n/a')}</td><td><code>${escHtml(f.element ?? '--')}</code></td><td>${escHtml(f.help)}</td></tr>`,
     )
     .join('');
-  const statusText = res.count === 0 ? 'PASSED (0 barriers found)' : `${res.count} Accessibility Barriers Found`;
+  const hiddenRows = hiddenFindings
+    .map(
+      (f, idx) =>
+        `<tr><td>${res.findings.length + idx + 1}</td><td>hidden probe</td><td><code>${escHtml(f.rule)}</code></td><td>${escHtml(f.impact ?? 'n/a')}</td><td><code>${escHtml(f.element ?? '--')}</code></td><td>${escHtml(f.help)}</td></tr>`,
+    )
+    .join('');
+  const statusText = totalCount === 0 ? 'PASSED (0 barriers found)' : `${totalCount} Accessibility Barriers Found (${res.count} axe-core, ${hiddenFindings.length} hidden)`;
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Haunted Audit QA Report</title>
   <style>body{font-family:system-ui,sans-serif;max-width:960px;margin:28px auto;padding:0 16px;color:#111}
   h1{margin:0 0 6px} .meta{color:#444;margin-bottom:18px;font-size:14px}
-  .badge{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:700;color:#fff;background:${res.count === 0 ? '#166534' : '#b91c1c'}}
+  .badge{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:700;color:#fff;background:${totalCount === 0 ? '#166534' : '#b91c1c'}}
   table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
   th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top} th{background:#f4f4f6}
   @media print{.noprint{display:none}}</style></head><body>
@@ -73,7 +83,7 @@ function openPrintablePdfReport(res: ScanResponse) {
   <h1>Haunted Audit — Accessibility QA Report</h1>
   <div class="meta">Target: <strong>${escHtml(res.target)}</strong> · Scope: ${escHtml(AUDIT_LABELS[res.audit_type ?? 'all'])} · Generated: ${escHtml(new Date().toLocaleString())}</div>
   <div class="badge">${escHtml(statusText)}</div>
-  ${res.count === 0 ? '<p>No axe-core WCAG 2.x violations matched in this scan.</p>' : `<table><thead><tr><th>#</th><th>Rule</th><th>Impact</th><th>Element</th><th>Remediation Guidance</th></tr></thead><tbody>${rows}</tbody></table>`}
+  ${totalCount === 0 ? '<p>No axe-core or hidden keyboard/focus violations matched in this scan.</p>' : `<table><thead><tr><th>#</th><th>Source</th><th>Rule</th><th>Impact</th><th>Element</th><th>Remediation Guidance</th></tr></thead><tbody>${rows}${hiddenRows}</tbody></table>`}
   <script>setTimeout(function(){window.print();},250);</script></body></html>`);
   win.document.close();
 }
@@ -107,7 +117,12 @@ export default function Scans() {
     }
   }
 
-  const passed = scanResult !== null && scanResult.count === 0;
+  const hiddenFindings = scanResult?.hidden_findings ?? [];
+  const hiddenCount = scanResult ? (scanResult.hidden_count ?? hiddenFindings.length) : 3;
+  const axeCount = scanResult ? scanResult.count : 3;
+  const totalFound = scanResult !== null ? axeCount + hiddenCount : 6;
+  const isDefaultBankBaseline = scanResult === null;
+  const passed = scanResult !== null && totalFound === 0;
 
   return (
     <Page id="app-scans">
@@ -115,20 +130,25 @@ export default function Scans() {
         <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6 sm:pt-6">
           <div className="flex items-center gap-2.5">
             <ScanSearch size={22} className="ha-tone-eyebrow" aria-hidden="true" />
-            <h2 className="m-0 text-xl font-bold">Ghost Hunter Scanner · axe-core</h2>
+            <h2 className="m-0 text-xl font-bold">Ghost Hunter Scanner · axe-core + Hidden Barrier Probes</h2>
           </div>
           <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] text-xs text-[#dcd0f0]">Read-only</Chip>
         </CardHeader>
         <CardBody className="flex flex-col gap-4 px-4 pb-4 sm:px-6 sm:pb-6">
           <p className="m-0 text-base text-[#e6dfef]">
-            Scan public websites or explore the controlled Haunted Bank experiment.
+            Scan any public website or click Scan Haunted Bank to compare static axe-core findings with hidden keyboard, focus, and status barriers.
           </p>
 
           <form
             className="flex flex-col gap-3"
             onSubmit={(e) => {
               e.preventDefault();
-              void runScan(urlInput.trim() ? { url: urlInput.trim() } : { variant: 'broken' });
+              const trimmed = urlInput.trim();
+              if (!trimmed) {
+                setError('Enter a public URL to scan (for example, https://www.w3.org/WAI/demos/bad/before/home.html).');
+                return;
+              }
+              void runScan({ url: trimmed });
             }}
           >
             <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -173,16 +193,19 @@ export default function Scans() {
               >
                 {loading ? 'Scanning…' : 'Scan Public URL'}
               </Button>
-              {/* <Button
+              <Button
                 type="button"
                 size="sm"
                 variant="flat"
                 isDisabled={loading}
-                onPress={() => void runScan({ variant: 'broken' })}
+                onPress={() => {
+                  setUrlInput('');
+                  void runScan({ variant: 'broken' });
+                }}
                 className="min-h-11 border border-[#8e7ca7] bg-[#211c32] px-4 font-semibold text-white hover:bg-[#31294a]"
               >
                 Scan Haunted Bank
-              </Button> */}
+              </Button>
             </div>
           </form>
 
@@ -214,6 +237,63 @@ export default function Scans() {
             </p>
           )}
 
+          {/* Live Scanned Website Summary Cards (defaults to Haunted Bank 6/3/3 until a website is scanned) */}
+          <div className="ha-tone-gold p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wider">
+                {isDefaultBankBaseline
+                  ? 'Controlled experiment · recorded (Haunted Bank)'
+                  : scanResult.target.includes('haunted_bank')
+                    ? 'Haunted Bank scan · live'
+                    : 'Scanned website telemetry · live'}
+              </span>
+              <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] font-semibold text-xs text-[#dcd0f0]">
+                {isDefaultBankBaseline
+                  ? 'Three ghosts still hiding'
+                  : hiddenCount === 0
+                    ? '0 hidden ghosts found'
+                    : `${hiddenCount} hidden barrier${hiddenCount === 1 ? '' : 's'} missed by axe-core`}
+              </Chip>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-3">
+              <div className="rounded-xl border border-[#51466d] bg-[#191b32]/90 p-3 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-white">{totalFound}</div>
+                <div className="text-xs font-semibold text-ink-muted mt-0.5">
+                  {isDefaultBankBaseline ? 'Known barriers' : 'Total barriers found'}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#8f735d] bg-[#392e36]/85 p-3 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-[#f2cf91]">{axeCount}</div>
+                <div className="text-xs font-semibold text-[#ffe2ac] mt-0.5">Detected by axe-core</div>
+              </div>
+              <div className="rounded-xl border border-[#bf687c]/70 bg-[#3b202e]/85 p-3 text-center">
+                <div className="text-2xl sm:text-3xl font-black text-[#ff9c9c]">{hiddenCount}</div>
+                <div className="text-xs font-semibold text-[#ffd2d7] mt-0.5">Hidden from scanner</div>
+              </div>
+            </div>
+            <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">
+              {isDefaultBankBaseline
+                ? 'The critical payment control was not among the reported findings. This is not a general scanner accuracy measure.'
+                : `Measured directly from ${scanResult.target}. Static rules catch DOM violations, while keyboard/focus/status probes reveal barriers axe-core skips.`}
+            </p>
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-[#d0c8e0]">
+                {isDefaultBankBaseline
+                  ? 'Haunted Bank broken variant · axe-core vs journey verification'
+                  : `Live scan results · ${AUDIT_LABELS[scanResult.audit_type ?? 'all']}`}
+              </span>
+              <Button
+                as={Link}
+                to={to('possession')}
+                size="sm"
+                endContent={<ArrowRight size={15} aria-hidden="true" />}
+                className="ha-tone-btn font-semibold text-white"
+              >
+                Experience the hidden barrier
+              </Button>
+            </div>
+          </div>
+
           {scanResult && (
             <div
               className={`rounded-xl border p-4 ${
@@ -225,12 +305,12 @@ export default function Scans() {
                   <GhostMascot state={passed ? 'verified' : 'blocked'} size={44} animate={false} />
                   <div>
                     <p className="m-0 text-sm font-semibold text-white">
-                      Scanned: <span className="font-mono text-violet-300">{scanResult.target}</span> ({scanResult.count} findings)
+                      Scanned: <span className="font-mono text-violet-300">{scanResult.target}</span> ({totalFound} total: {axeCount} axe-core, {hiddenCount} hidden)
                     </p>
                     <p className="m-0 text-xs text-ink-muted">
                       {passed
-                        ? 'Green Ghost: clean for selected checks — no static fix needed here.'
-                        : `Red Ghost: ${scanResult.count} violation(s) captured under ${AUDIT_LABELS[scanResult.audit_type ?? 'all']}.`}
+                        ? 'Green Ghost: clean for selected axe-core and hidden keyboard/focus checks.'
+                        : `Red Ghost: ${axeCount} axe-core violation(s) and ${hiddenCount} hidden barrier(s) detected on this website.`}
                     </p>
                   </div>
                 </div>
@@ -274,49 +354,26 @@ export default function Scans() {
                   ))}
                 </ul>
               )}
+
+              {hiddenFindings.length > 0 && (
+                <div className="mt-4 border-t border-[#4b3a66] pt-3">
+                  <p className="m-0 mb-2 text-xs font-bold uppercase tracking-wider text-[#ff9c9c]">
+                    Hidden from axe-core ({hiddenFindings.length} detected by live keyboard / focus / status probes)
+                  </p>
+                  <ul className="m-0 flex list-none flex-col gap-2 p-0" role="list">
+                    {hiddenFindings.map((f, i) => (
+                      <li key={`hidden-${f.rule}-${i}`} className="rounded-lg border border-[#bf687c]/40 bg-[#2a1724]/90 px-3 py-2 text-sm">
+                        <span className="font-mono font-bold text-[#ff9c9c]">{f.rule}</span>
+                        {f.impact && <span className="ml-2 text-xs text-[#ffd2d7]">({f.impact})</span>}
+                        {f.element && <code className="ml-1 sm:ml-2 break-all font-mono text-xs text-[#ffe2ac]">{f.element}</code>}
+                        <p className="m-0 mt-1 text-[#f3e9f6]">{f.help}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
-
-          {/* Controlled Accessibility Experiment Evidence Card */}
-          <div className="ha-tone-gold p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wider">
-                Controlled experiment · recorded
-              </span>
-              <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] font-semibold text-xs text-[#dcd0f0]">
-                Three ghosts still hiding
-              </Chip>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-3">
-              <div className="rounded-xl border border-[#51466d] bg-[#191b32]/90 p-3 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-white">6</div>
-                <div className="text-xs font-semibold text-ink-muted mt-0.5">Known barriers</div>
-              </div>
-              <div className="rounded-xl border border-[#8f735d] bg-[#392e36]/85 p-3 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-[#f2cf91]">3</div>
-                <div className="text-xs font-semibold text-[#ffe2ac] mt-0.5">Detected by axe-core</div>
-              </div>
-              <div className="rounded-xl border border-[#bf687c]/70 bg-[#3b202e]/85 p-3 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-[#ff9c9c]">3</div>
-                <div className="text-xs font-semibold text-[#ffd2d7] mt-0.5">Hidden from scanner</div>
-              </div>
-            </div>
-            <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">
-              The critical payment control was not among the reported findings. This is not a general scanner accuracy measure.
-            </p>
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-[#d0c8e0]">Haunted Bank broken variant · axe-core vs journey verification</span>
-              <Button
-                as={Link}
-                to={to('possession')}
-                size="sm"
-                endContent={<ArrowRight size={15} aria-hidden="true" />}
-                className="ha-tone-btn font-semibold text-white"
-              >
-                Experience the hidden barrier
-              </Button>
-            </div>
-          </div>
 
           <div className="flex items-start gap-2.5 rounded-xl border border-[#584176] bg-[#211a34] p-4 text-sm text-[#d8c9f0]">
             <ShieldAlert size={18} className="mt-0.5 shrink-0 text-[#d8b8ff]" aria-hidden="true" />

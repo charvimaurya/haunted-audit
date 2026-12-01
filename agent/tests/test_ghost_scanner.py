@@ -17,12 +17,21 @@ def test_bundled_broken_scan_is_deterministic_and_matches_planted_md() -> None:
         ("color-contrast", "#recipient-hint"),
         ("button-name", "#cancel"),
     }
+    hidden_pairs = {(f["rule"], f["element"]) for f in first["hidden_findings"]}
+    assert hidden_pairs == {
+        ("hidden-keyboard-target", "#send-payment"),
+        ("hidden-focus-indicator", "#recipient"),
+        ("hidden-status-announcement", "#form-error"),
+    }
+    assert first["hidden_count"] == 3
 
 
 def test_bundled_fixed_scan_has_zero_findings() -> None:
     res = scan_bundled_bank("fixed")
     assert res["count"] == 0
     assert res["findings"] == []
+    assert res["hidden_count"] == 0
+    assert res["hidden_findings"] == []
 
 
 def test_post_scan_blocks_private_urls_and_rate_limits_public_scans(tmp_path, monkeypatch) -> None:

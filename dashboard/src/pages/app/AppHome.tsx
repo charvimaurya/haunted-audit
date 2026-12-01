@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardFooter, CardHeader, Chip } from '@heroui/react';
 import {
-  Activity,
   ArrowRight,
   ChartColumn,
   Ghost,
@@ -17,11 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
-import { useFix } from '../../fixes/fixContext';
-import { verifiedPct } from '../../fixes/verifiedPct';
-import { plantedTotal } from '../../lib/planted';
 import { APP_NAV, PAGES, to } from '../../routes';
-import { useRun } from '../../runs/runContext';
 
 const TOOL_META: Record<string, { icon: LucideIcon; tag: string }> = {
   Scans: { icon: ScanSearch, tag: 'Scanner' },
@@ -36,37 +31,7 @@ const TOOL_META: Record<string, { icon: LucideIcon; tag: string }> = {
 };
 
 export default function AppHome() {
-  const { result, mode, isRunning, history } = useRun();
-  const flow = useFix();
-  const fix = flow?.fix ?? null;
-  const pct = verifiedPct(fix);
-  const barriersFound = result?.verdict === 'BLOCKED' && result.blocked_element ? 1 : null;
-  const planted = plantedTotal();
-
   const tools = APP_NAV.filter((item) => item.to !== to('app-home'));
-
-  const metrics = [
-    {
-      label: 'Latest verdict',
-      value: result ? result.verdict : '--',
-      sub: isRunning ? 'Run in progress' : result ? 'Measured from last run' : 'Not yet measured',
-    },
-    {
-      label: 'Barriers found',
-      value: barriersFound !== null ? `${barriersFound} / ${planted}` : `-- / ${planted}`,
-      sub: `${planted} planted in Haunted Bank`,
-    },
-    {
-      label: 'Patch validation',
-      value: pct !== null ? `${pct}%` : '--',
-      sub: pct !== null ? 'Measured after human approval' : 'Not yet measured',
-    },
-    {
-      label: 'Saved possessions',
-      value: history.length > 0 ? String(history.length) : '--',
-      sub: history.length > 0 ? `${result?.agent_mode ?? mode} mode · localStorage` : 'Not yet measured',
-    },
-  ];
 
   return (
     <Page id="app-home">
@@ -111,30 +76,6 @@ export default function AppHome() {
           </div>
         </CardBody>
       </Card>
-
-      {/* HeroUI KPI Telemetry Strip */}
-      <section aria-labelledby="kpi-heading" className="mb-6">
-        <div className="mb-3 flex items-center gap-2">
-          <Activity size={16} className="text-violet-neon" aria-hidden="true" />
-          <h2 id="kpi-heading" className="m-0 text-sm font-bold uppercase tracking-wider text-ink-muted">
-            Run Telemetry
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {metrics.map((m, i) => {
-            const metricTones = ['ha-tone-green', 'ha-tone-blue', 'ha-tone-gold', 'ha-tone-violet'];
-            return (
-            <Card key={m.label} className={`${metricTones[i % metricTones.length]} text-white shadow-none`}>
-              <CardBody className="gap-1 p-4">
-                <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wide">{m.label}</span>
-                <span className="text-xl sm:text-2xl font-bold font-mono text-[#eee5ff]">{m.value}</span>
-                <span className="text-xs text-[#d0c8e0]">{m.sub}</span>
-              </CardBody>
-            </Card>
-            );
-          })}
-        </div>
-      </section>
 
       {/* HeroUI Bento Workspace Grid */}
       <section aria-labelledby="app-tools-heading">

@@ -9,9 +9,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Ban,
   Check,
-  ExternalLink,
   FileText,
   House,
   Keyboard,
@@ -26,12 +26,12 @@ import {
   Send,
   // UserCheck,
   // Bot,
+  Wrench,
   X,
 } from 'lucide-react';
 import { PossessionGhost } from '../ghost/PossessionGhost';
 // import { FocusTrailReplay } from './FocusTrailReplay';
 import { detailsProblems, formatAmount, type DetailErrors, type DetailField } from './TestDetailsForm';
-import { API_BASE } from '../../runs/api';
 import type { ApiStatus } from '../../runs/runContext';
 // import { to } from '../../routes';
 import { getScenarioDef, SCENARIOS, type ScenarioId } from '../../runs/scenarios';
@@ -95,18 +95,25 @@ export interface PossessionModeProps {
   voiceRun?: VoiceRunState;
   voiceSpeech?: SpeechControl;
   voiceNotice?: string | null;
-  onBrokenAutoRedirect?: () => Promise<void> | void;
-  autoRedirecting?: boolean;
-  autoRedirectError?: string | null;
+  onManualOutcome?: (outcome: ManualOutcome) => void;
+  onOpenFixes?: () => void;
+  openingFixes?: boolean;
 }
 
-interface E2EBlocker {
+export interface E2EBlocker {
   code: 'TARGET_NOT_FOCUSABLE' | 'MISSING_LABEL' | 'NO_ACTIVATION';
   target: 'amount' | 'submit';
   title: string;
   reason: string;
   wcag: string;
   selector: string;
+}
+
+export interface ManualOutcome {
+  modality: Modality;
+  verdict: 'BLOCKED' | 'PASSED';
+  blocker: E2EBlocker | null;
+  confirmation: string | null;
 }
 
 const NAV_ICONS = [House, Send, FileText, List] as const;
@@ -298,7 +305,7 @@ export function PossessionMode({
   // onAgentModeChange,
   // executionMode: externalExecMode,
   // onExecutionModeChange,
-  apiStatus = 'online',
+  // apiStatus = 'online',
   // result,
   // isRunning = false,
   // liveEvents = [],
@@ -319,9 +326,9 @@ export function PossessionMode({
   // voiceRun,
   voiceSpeech,
   voiceNotice,
-  onBrokenAutoRedirect,
-  autoRedirecting = false,
-  autoRedirectError = null,
+  onManualOutcome,
+  onOpenFixes,
+  openingFixes = false,
 }: PossessionModeProps) {
   const activeScenario = getScenarioDef(scenario);
   // const activeResult =
@@ -358,7 +365,6 @@ export function PossessionMode({
   const [e2eBlocker, setE2eBlocker] = useState<E2EBlocker | null>(null);
   const [e2eStatusNote, setE2eStatusNote] = useState<string | null>(null);
   const [e2eConfirmation, setE2eConfirmation] = useState<string | null>(null);
-  const [autoRedirectCancelled, setAutoRedirectCancelled] = useState(false);
 
   const recipientRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
@@ -371,7 +377,6 @@ export function PossessionMode({
     setE2eStatusNote(null);
     setE2eConfirmation(null);
     setLocalBlocked(false);
-    setAutoRedirectCancelled(false);
   };
 
   const handleModalityChange = (nextModality: Modality) => {
@@ -397,18 +402,6 @@ export function PossessionMode({
     resetE2E();
   }, [effectiveVariant, scenario]);
 
-  // Auto-redirect to the live server when a broken barrier is hit in Manual E2E mode
-  // so the automatic agent re-verifies the error and redirects to /app/fixes/{run_id}.
-  useEffect(() => {
-    if (!e2eBlocker || isFixed || !onBrokenAutoRedirect || apiStatus === 'offline' || autoRedirectCancelled) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      void onBrokenAutoRedirect();
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [e2eBlocker, isFixed, onBrokenAutoRedirect, apiStatus, autoRedirectCancelled]);
-
   const handleFieldChange = (field: DetailField, val: string) => {
     setErrors((prev) => ({ ...prev, [field]: undefined }));
     setFormValues({ ...formValues, [field]: val });
@@ -427,9 +420,7 @@ export function PossessionMode({
   };
 
   const triggerBrokenSubmitBlocker = (via: 'keyboard' | 'voice') => {
-    setAutoRedirectCancelled(false);
-    setLocalBlocked(true);
-    setE2eBlocker({
+    const blocker: E2EBlocker = {
       code: via === 'voice' ? 'NO_ACTIVATION' : 'TARGET_NOT_FOCUSABLE',
       target: 'submit',
       title: `Broken Control: ${activeScenario.submitLabel}`,
@@ -439,13 +430,14 @@ export function PossessionMode({
           : `Unfocusable <div> used instead of <button>: missing role="button" and tabindex="0", so pressing Tab skipped straight past "${activeScenario.submitLabel}".`,
       wcag: 'WCAG 2.1.1 Keyboard · 4.1.2 Name, Role, Value',
       selector: `<div id="pm-send-payment">`,
-    });
+    };
+    setLocalBlocked(true);
+    setE2eBlocker(blocker);
+    onManualOutcome?.({ modality: via, verdict: 'BLOCKED', blocker, confirmation: null });
   };
 
   const triggerBrokenAmountBlocker = () => {
-    setAutoRedirectCancelled(false);
-    setLocalBlocked(true);
-    setE2eBlocker({
+    const blocker: E2EBlocker = {
       code: 'MISSING_LABEL',
       target: 'amount',
       title: 'Missing Accessible Name: Amount',
@@ -453,7 +445,10 @@ export function PossessionMode({
         'Could not type in Amount: no accessible label. The visible "Amount" text is a plain <span> with no <label for>, aria-label, or title, so voice control cannot target this input.',
       wcag: 'WCAG 1.3.1 Info & Relationships · 3.3.2 Labels · 4.1.2 Name, Role, Value',
       selector: '<input id="pm-amount"> (unlabelled)',
-    });
+    };
+    setLocalBlocked(true);
+    setE2eBlocker(blocker);
+    onManualOutcome?.({ modality: 'voice', verdict: 'BLOCKED', blocker, confirmation: null });
   };
 
   const completeManualSubmit = () => {
@@ -466,11 +461,13 @@ export function PossessionMode({
       return;
     }
     const formatted = formatAmount(formValues.amount) ?? formValues.amount.trim();
+    const msg = `Sent EUR ${formatted} to ${formValues.recipient.trim()}.`;
     setE2eBlocker(null);
     setLocalBlocked(false);
     setE2eStep(3);
     setE2eStatusNote(null);
-    setE2eConfirmation(`Sent EUR ${formatted} to ${formValues.recipient.trim()}.`);
+    setE2eConfirmation(msg);
+    onManualOutcome?.({ modality, verdict: 'PASSED', blocker: null, confirmation: msg });
   };
 
   const runE2EVoiceStep = (stepIdx: number, overrideText?: string) => {
@@ -768,28 +765,6 @@ export function PossessionMode({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Automated Open live tab checkbox commented out — Manual E2E only
-          {onAutoOpenSandboxChange && !isManual && modality === 'keyboard' && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs text-[#e3d6fc] hover:text-white">
-              <input
-                type="checkbox"
-                checked={autoOpenSandbox}
-                onChange={(e) => onAutoOpenSandboxChange(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#a58ae5]"
-              />
-              <span>Open live tab</span>
-            </label>
-          )}
-          */}
-          <a
-            href={`${API_BASE}/sandbox/${encodeURIComponent(activeScenario.id)}?variant=${encodeURIComponent(effectiveVariant)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#d9c3ff] hover:border-[#bda6d6] hover:text-white"
-          >
-            <span>Live Site</span>
-            <ExternalLink size={11} aria-hidden="true" />
-          </a>
           <button
             type="button"
             onClick={handleReset}
@@ -870,11 +845,6 @@ export function PossessionMode({
                   <h3 className="m-0 text-xl sm:text-2xl font-bold text-white font-ui">
                     {activeScenario.submitLabel}
                   </h3>
-                  {isManual && (
-                    <span className="rounded-full border border-[#76618f] bg-[#211a34] px-2.5 py-0.5 text-[11px] font-semibold text-[#d9c3ff]">
-                      Manual E2E · {modality === 'voice' ? 'Voice' : 'Keyboard'}
-                    </span>
-                  )}
                 </div>
 
                 {/* Manual E2E Step Guidance / Confirmation Banner */}
@@ -1031,6 +1001,18 @@ export function PossessionMode({
                               {e2eBlocker.selector} · {e2eBlocker.wcag}
                             </p>
                             <div className="mt-2.5 flex flex-wrap gap-2">
+                              {onOpenFixes && (
+                                <button
+                                  type="button"
+                                  disabled={openingFixes}
+                                  onClick={onOpenFixes}
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#a98ee1] bg-[linear-gradient(120deg,#6344ac,#443078)] px-3 py-1 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-60"
+                                >
+                                  <Wrench size={13} aria-hidden="true" />
+                                  <span>{openingFixes ? 'Opening Fixes…' : 'Go to Fixes Page'}</span>
+                                  <ArrowRight size={13} aria-hidden="true" />
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => triggerBrokenSubmitBlocker('voice')}
@@ -1169,13 +1151,27 @@ export function PossessionMode({
                                 <p className="m-0 mt-1.5 font-mono text-[11px] text-[#ffd2d7]">
                                   {e2eBlocker.code} · {e2eBlocker.selector} · {e2eBlocker.wcag}
                                 </p>
-                                <button
-                                  type="button"
-                                  onClick={handleReset}
-                                  className="mt-2.5 rounded-lg border border-[#bf687c] bg-[#4c2437] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#5e2d45]"
-                                >
-                                  Reset Flow
-                                </button>
+                                <div className="mt-2.5 flex flex-wrap gap-2">
+                                  {onOpenFixes && (
+                                    <button
+                                      type="button"
+                                      disabled={openingFixes}
+                                      onClick={onOpenFixes}
+                                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#a98ee1] bg-[linear-gradient(120deg,#6344ac,#443078)] px-3 py-1 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-60"
+                                    >
+                                      <Wrench size={13} aria-hidden="true" />
+                                      <span>{openingFixes ? 'Opening Fixes…' : 'Go to Fixes Page'}</span>
+                                      <ArrowRight size={13} aria-hidden="true" />
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={handleReset}
+                                    className="rounded-lg border border-[#bf687c] bg-[#4c2437] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#5e2d45]"
+                                  >
+                                    Reset Flow
+                                  </button>
+                                </div>
                               </>
                             )}
                           </div>
@@ -1349,44 +1345,17 @@ export function PossessionMode({
                   <p className="m-0 mt-1 font-mono text-[11px] text-[#f5dce1]">
                     {e2eBlocker.selector}
                   </p>
-                  {onBrokenAutoRedirect && !isFixed && apiStatus !== 'offline' && (
-                    <div className="mt-2 space-y-1.5">
-                      {autoRedirectError ? (
-                        <p className="m-0 text-[11px] text-[#ff9ba5]" role="alert">
-                          {autoRedirectError}
-                        </p>
-                      ) : autoRedirecting ? (
-                        <p className="m-0 text-[11px] text-[#fde68a]">
-                          Launching automatic agent check on live server…
-                        </p>
-                      ) : !autoRedirectCancelled ? (
-                        <p className="m-0 text-[11px] text-[#fde68a]">
-                          Auto-redirecting to live server for automatic agent check &amp; Fixes…
-                        </p>
-                      ) : null}
-                      <div className="flex flex-wrap gap-1.5">
-                        <button
-                          type="button"
-                          disabled={autoRedirecting}
-                          onClick={() => {
-                            setAutoRedirectCancelled(true);
-                            void onBrokenAutoRedirect();
-                          }}
-                          className="flex-1 rounded-lg border border-[#927bb0] bg-[#2a1f3d] hover:bg-[#3a2b54] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors disabled:opacity-60"
-                        >
-                          {autoRedirecting ? 'Redirecting…' : 'Verify on Live Server Now'}
-                        </button>
-                        {!autoRedirecting && !autoRedirectCancelled && (
-                          <button
-                            type="button"
-                            onClick={() => setAutoRedirectCancelled(true)}
-                            className="rounded-lg border border-[#bf687c] bg-[#4c2437] hover:bg-[#5e2d45] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors"
-                          >
-                            Cancel
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                  {onOpenFixes && (
+                    <button
+                      type="button"
+                      disabled={openingFixes}
+                      onClick={onOpenFixes}
+                      className="mt-2.5 w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#a98ee1] bg-[linear-gradient(120deg,#6344ac,#443078)] hover:brightness-110 px-3 py-2 text-xs font-bold text-white transition-all disabled:opacity-60 cursor-pointer"
+                    >
+                      <Wrench size={14} aria-hidden="true" />
+                      <span>{openingFixes ? 'Opening Fixes…' : 'Go to Fixes Page'}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </button>
                   )}
                 </div>
               )}

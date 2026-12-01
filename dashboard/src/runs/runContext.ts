@@ -34,6 +34,7 @@ export interface RunValue {
   setVoiceResult: (r: JourneyResult | null) => void;
   /** Finished keyboard and voice Possession runs saved cleanly in localStorage. */
   history: SavedPossessionRun[];
+  recordManualRun: (r: JourneyResult, replaceRunId?: string) => void;
   clearHistory: () => void;
 }
 

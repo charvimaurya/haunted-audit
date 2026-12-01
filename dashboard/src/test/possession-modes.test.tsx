@@ -63,6 +63,12 @@ describe('Possession Mode (Manual E2E only)', () => {
     await waitFor(() => {
       expect(screen.getAllByText('Broken Control: Send Payment').length).toBeGreaterThanOrEqual(1);
     });
+    expect(screen.queryByRole('link', { name: /Live Site/i })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /Go to Fixes Page/i }).length).toBeGreaterThanOrEqual(1);
+    const savedHistory = JSON.parse(window.localStorage.getItem('haunted-audit.possession-history.v1') ?? '[]');
+    expect(savedHistory.length).toBeGreaterThanOrEqual(1);
+    expect(savedHistory[0].verdict).toBe('BLOCKED');
+    expect(savedHistory[0].reason_code).toBe('TARGET_NOT_FOCUSABLE');
   });
 
   it('Manual E2E Voice reveals missing Amount label on broken and completes on fixed', async () => {
@@ -88,7 +94,7 @@ describe('Possession Mode (Manual E2E only)', () => {
     expect(await screen.findByText(/Sent EUR 50\.00 to Test recipient\./i)).toBeTruthy();
   });
 
-  it('auto-redirects to live sandbox for automatic agent verification and /app/fixes return when broken barrier is hit', async () => {
+  it('saves manual run to localStorage without opening live tab and navigates to Fixes when Go to Fixes Page is clicked', async () => {
     const user = userEvent.setup();
     const assignMock = vi.fn();
     const originalLocation = window.location;
@@ -101,7 +107,7 @@ describe('Possession Mode (Manual E2E only)', () => {
       const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
         if (url.endsWith('/health')) return new Response(JSON.stringify({ status: 'ok' }), { status: 200 });
         if (url.endsWith('/runs') && init?.method === 'POST') {
-          return new Response(JSON.stringify({ run_id: 'auto-run-1', status: 'running' }), { status: 202 });
+          return new Response(JSON.stringify({ run_id: 'saved-run-1', status: 'running' }), { status: 202 });
         }
         return new Response(JSON.stringify({ detail: 'not stubbed' }), { status: 404 });
       });
@@ -123,20 +129,20 @@ describe('Possession Mode (Manual E2E only)', () => {
       refInput.focus();
       await user.tab();
 
+      const fixesBtns = await screen.findAllByRole('button', { name: /Go to Fixes Page/i });
+      expect(fixesBtns.length).toBeGreaterThanOrEqual(1);
+      expect(assignMock).not.toHaveBeenCalled();
+
       await waitFor(() => {
-        expect(screen.getByText(/Auto-redirecting to live server for automatic agent check/i)).toBeTruthy();
+        const stored = JSON.parse(window.localStorage.getItem('haunted-audit.possession-history.v1') ?? '[]');
+        expect(stored.some((item: { run_id: string }) => item.run_id === 'saved-run-1')).toBe(true);
       });
 
-      await waitFor(
-        () => {
-          expect(assignMock).toHaveBeenCalledTimes(1);
-        },
-        { timeout: 4000 },
-      );
-
-      const redirectedUrl = String(assignMock.mock.calls[0][0]);
-      expect(redirectedUrl).toContain('/sandbox/haunted-bank?variant=broken&run_id=auto-run-1&return_to=');
-      expect(redirectedUrl).toContain('%2Fapp%2Ffixes%2Fauto-run-1');
+      await user.click(fixesBtns[0]);
+      await waitFor(() => {
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Fix/i);
+      });
+      expect(assignMock).not.toHaveBeenCalled();
     } finally {
       Object.defineProperty(window, 'location', {
         configurable: true,

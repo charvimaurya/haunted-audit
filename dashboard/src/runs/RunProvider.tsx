@@ -91,6 +91,23 @@ export function RunProvider({ children }: { children: ReactNode }) {
     [scenario],
   );
 
+  const recordManualRun = useCallback(
+    (r: JourneyResult, replaceRunId?: string) => {
+      const resolvedScenario = normalizeScenarioId(r.scenario ?? scenario);
+      const saved: JourneyResult = { ...r, scenario: resolvedScenario };
+      if (saved.agent_kind === 'voice') {
+        setVoiceResultState(saved);
+      } else {
+        setVoiceResultState(null);
+        setResult(saved);
+        setRunError(saved.error ?? null);
+        setRunStatus(saved.error ? 'error' : 'complete');
+      }
+      setHistory(savePossessionRun(saved, resolvedScenario, replaceRunId));
+    },
+    [scenario],
+  );
+
   const clearHistory = useCallback(() => {
     clearPossessionHistory();
     setHistory([]);
@@ -234,8 +251,8 @@ export function RunProvider({ children }: { children: ReactNode }) {
 
   const isRunning = runStatus === 'running';
   const value = useMemo<RunValue>(
-    () => ({ scenario, variant, mode, details, setDetails, runDetails, runStatus, result, liveEvents, notice, isRunning, apiStatus, runError, setScenario, setVariant, setMode, run, voiceResult, setVoiceResult, history, clearHistory }),
-    [scenario, variant, mode, details, runDetails, runStatus, result, liveEvents, notice, isRunning, apiStatus, runError, setScenario, run, voiceResult, setVoiceResult, history, clearHistory],
+    () => ({ scenario, variant, mode, details, setDetails, runDetails, runStatus, result, liveEvents, notice, isRunning, apiStatus, runError, setScenario, setVariant, setMode, run, voiceResult, setVoiceResult, history, recordManualRun, clearHistory }),
+    [scenario, variant, mode, details, runDetails, runStatus, result, liveEvents, notice, isRunning, apiStatus, runError, setScenario, run, voiceResult, setVoiceResult, history, recordManualRun, clearHistory],
   );
   return <RunContext.Provider value={value}>{children}</RunContext.Provider>;
 }
