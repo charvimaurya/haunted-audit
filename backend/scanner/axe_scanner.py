@@ -16,6 +16,7 @@ from typing import Literal
 from playwright.sync_api import sync_playwright
 
 from agent.api.url_guard import MAX_SECONDS, check_url
+from agent.keyboard_agent.runner import _executable_path, _launch_args
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 AXE_SCRIPT_PATH = REPO_ROOT / "dashboard" / "node_modules" / "axe-core" / "axe.min.js"
@@ -63,7 +64,11 @@ def _format_violations(violations: list[dict]) -> list[dict]:
 def _run_axe_on_url(target_url: str) -> list[dict]:
     axe_js = _axe_source()
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(
+            executable_path=_executable_path(),
+            headless=True,
+            args=_launch_args(),
+        )
         context = browser.new_context()
         page = context.new_page()
         page.set_default_timeout(MAX_SECONDS * 1000)

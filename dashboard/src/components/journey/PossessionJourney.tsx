@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Page } from '../layout/Page';
 import { PossessionMode, type ExecutionMode } from './PossessionMode';
+import { detailsProblems, formatAmount } from './TestDetailsForm';
 // import { RunNotice } from './RunNotice';
 import type { AgentKind } from './AgentToggle';
+import { API_BASE } from '../../runs/api';
 import { useRun } from '../../runs/runContext';
 import { getScenarioDef, isScenarioId, type ScenarioId } from '../../runs/scenarios';
 import type { VoiceInputSource } from '../../voice/interpretVoiceCommand';
@@ -60,6 +62,8 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
   const [source, setSource] = useState<VoiceInputSource>('typed');
   const [emptyNotice, setEmptyNotice] = useState<string | null>(null);
   const [lastSpeechCommand, setLastSpeechCommand] = useState<{ text: string; seq: number } | null>(null);
+  const [autoRedirecting, setAutoRedirecting] = useState(false);
+  const [autoRedirectError, setAutoRedirectError] = useState<string | null>(null);
   // const voice = useVoiceRun();
 
   // const onDetailsChange = useVoiceDetailsFill(voice.state, details, setDetails);
@@ -83,6 +87,8 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
     setScenario(nextId);
     setEditedText(null);
     setEmptyNotice(null);
+    setAutoRedirecting(false);
+    setAutoRedirectError(null);
     const nextParams = new URLSearchParams(params);
     nextParams.set('scenario', nextId);
     setParams(nextParams, { replace: true });
@@ -91,6 +97,8 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
   function handleModalityChange(modality: 'keyboard' | 'voice') {
     setAgent(modality);
     setEmptyNotice(null);
+    setAutoRedirecting(false);
+    setAutoRedirectError(null);
     const nextParams = new URLSearchParams(params);
     if (modality === 'voice') {
       nextParams.set('agent', 'voice');
@@ -98,6 +106,55 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
       nextParams.delete('agent');
     }
     setParams(nextParams, { replace: true });
+  }
+
+  async function triggerAutoRedirectLiveCheck() {
+    setAutoRedirectError(null);
+    setAutoRedirecting(true);
+    const recipient = details.recipient.trim();
+    const formattedAmount = formatAmount(details.amount);
+    const problems = detailsProblems(details);
+    const hasValidDetails = Boolean(
+      recipient && formattedAmount && !problems.recipient && !problems.amount && !problems.reference,
+    );
+    try {
+      const res = await fetch(`${API_BASE}/runs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scenario,
+          variant,
+          mode: 'scripted',
+          ...(hasValidDetails
+            ? {
+                recipient,
+                amount: formattedAmount,
+                ...(details.reference.trim() ? { reference: details.reference.trim() } : {}),
+              }
+            : {}),
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        const msg =
+          typeof body?.detail === 'string'
+            ? body.detail
+            : `Live verification could not start (HTTP ${res.status}).`;
+        setAutoRedirectError(msg);
+        setAutoRedirecting(false);
+        return;
+      }
+      const { run_id } = (await res.json()) as { run_id: string };
+      const returnTo =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/app/fixes/${encodeURIComponent(run_id)}`
+          : `/app/fixes/${encodeURIComponent(run_id)}`;
+      const liveUrl = `${API_BASE}/sandbox/${encodeURIComponent(scenario)}?variant=${encodeURIComponent(variant)}&run_id=${encodeURIComponent(run_id)}&return_to=${encodeURIComponent(returnTo)}`;
+      window.location.assign(liveUrl);
+    } catch {
+      setAutoRedirectError('Could not reach the live audit server to start automatic verification.');
+      setAutoRedirecting(false);
+    }
   }
 
   // function handleExecutionModeChange(nextExec: ExecutionMode) {
@@ -179,10 +236,15 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
           onReset={() => {
             setEditedText(null);
             setEmptyNotice(null);
+            setAutoRedirecting(false);
+            setAutoRedirectError(null);
             // setVoiceResult(null);
           }}
           modality={agent}
           onModalityChange={handleModalityChange}
+          onBrokenAutoRedirect={triggerAutoRedirectLiveCheck}
+          autoRedirecting={autoRedirecting}
+          autoRedirectError={autoRedirectError}
           // autoOpenSandbox={autoOpenSandbox}
           // onAutoOpenSandboxChange={setAutoOpenSandbox}
           voiceCommandText={commandText}

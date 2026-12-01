@@ -95,6 +95,9 @@ export interface PossessionModeProps {
   voiceRun?: VoiceRunState;
   voiceSpeech?: SpeechControl;
   voiceNotice?: string | null;
+  onBrokenAutoRedirect?: () => Promise<void> | void;
+  autoRedirecting?: boolean;
+  autoRedirectError?: string | null;
 }
 
 interface E2EBlocker {
@@ -295,7 +298,7 @@ export function PossessionMode({
   // onAgentModeChange,
   // executionMode: externalExecMode,
   // onExecutionModeChange,
-  // apiStatus = 'online',
+  apiStatus = 'online',
   // result,
   // isRunning = false,
   // liveEvents = [],
@@ -316,6 +319,9 @@ export function PossessionMode({
   // voiceRun,
   voiceSpeech,
   voiceNotice,
+  onBrokenAutoRedirect,
+  autoRedirecting = false,
+  autoRedirectError = null,
 }: PossessionModeProps) {
   const activeScenario = getScenarioDef(scenario);
   // const activeResult =
@@ -352,6 +358,7 @@ export function PossessionMode({
   const [e2eBlocker, setE2eBlocker] = useState<E2EBlocker | null>(null);
   const [e2eStatusNote, setE2eStatusNote] = useState<string | null>(null);
   const [e2eConfirmation, setE2eConfirmation] = useState<string | null>(null);
+  const [autoRedirectCancelled, setAutoRedirectCancelled] = useState(false);
 
   const recipientRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
@@ -364,6 +371,7 @@ export function PossessionMode({
     setE2eStatusNote(null);
     setE2eConfirmation(null);
     setLocalBlocked(false);
+    setAutoRedirectCancelled(false);
   };
 
   const handleModalityChange = (nextModality: Modality) => {
@@ -389,6 +397,18 @@ export function PossessionMode({
     resetE2E();
   }, [effectiveVariant, scenario]);
 
+  // Auto-redirect to the live server when a broken barrier is hit in Manual E2E mode
+  // so the automatic agent re-verifies the error and redirects to /app/fixes/{run_id}.
+  useEffect(() => {
+    if (!e2eBlocker || isFixed || !onBrokenAutoRedirect || apiStatus === 'offline' || autoRedirectCancelled) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void onBrokenAutoRedirect();
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [e2eBlocker, isFixed, onBrokenAutoRedirect, apiStatus, autoRedirectCancelled]);
+
   const handleFieldChange = (field: DetailField, val: string) => {
     setErrors((prev) => ({ ...prev, [field]: undefined }));
     setFormValues({ ...formValues, [field]: val });
@@ -407,6 +427,7 @@ export function PossessionMode({
   };
 
   const triggerBrokenSubmitBlocker = (via: 'keyboard' | 'voice') => {
+    setAutoRedirectCancelled(false);
     setLocalBlocked(true);
     setE2eBlocker({
       code: via === 'voice' ? 'NO_ACTIVATION' : 'TARGET_NOT_FOCUSABLE',
@@ -422,6 +443,7 @@ export function PossessionMode({
   };
 
   const triggerBrokenAmountBlocker = () => {
+    setAutoRedirectCancelled(false);
     setLocalBlocked(true);
     setE2eBlocker({
       code: 'MISSING_LABEL',
@@ -1327,26 +1349,45 @@ export function PossessionMode({
                   <p className="m-0 mt-1 font-mono text-[11px] text-[#f5dce1]">
                     {e2eBlocker.selector}
                   </p>
-                  {/* Switch to Automated Check & Fix button commented out — Manual E2E only
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleExecModeChange('agent');
-                      if (
-                        modality === 'voice'
-                          ? Boolean(voiceCommandText.trim())
-                          : Boolean(formValues.recipient.trim() && formValues.amount.trim())
-                      ) {
-                        onRun?.(modality);
-                      } else {
-                        setTimeout(() => recipientRef.current?.focus(), 0);
-                      }
-                    }}
-                    className="mt-2 w-full rounded-lg border border-[#927bb0] bg-[#2a1f3d] hover:bg-[#3a2b54] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors"
-                  >
-                    Switch to Automated Check &amp; Fix
-                  </button>
-                  */}
+                  {onBrokenAutoRedirect && !isFixed && apiStatus !== 'offline' && (
+                    <div className="mt-2 space-y-1.5">
+                      {autoRedirectError ? (
+                        <p className="m-0 text-[11px] text-[#ff9ba5]" role="alert">
+                          {autoRedirectError}
+                        </p>
+                      ) : autoRedirecting ? (
+                        <p className="m-0 text-[11px] text-[#fde68a]">
+                          Launching automatic agent check on live server…
+                        </p>
+                      ) : !autoRedirectCancelled ? (
+                        <p className="m-0 text-[11px] text-[#fde68a]">
+                          Auto-redirecting to live server for automatic agent check &amp; Fixes…
+                        </p>
+                      ) : null}
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          disabled={autoRedirecting}
+                          onClick={() => {
+                            setAutoRedirectCancelled(true);
+                            void onBrokenAutoRedirect();
+                          }}
+                          className="flex-1 rounded-lg border border-[#927bb0] bg-[#2a1f3d] hover:bg-[#3a2b54] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors disabled:opacity-60"
+                        >
+                          {autoRedirecting ? 'Redirecting…' : 'Verify on Live Server Now'}
+                        </button>
+                        {!autoRedirecting && !autoRedirectCancelled && (
+                          <button
+                            type="button"
+                            onClick={() => setAutoRedirectCancelled(true)}
+                            className="rounded-lg border border-[#bf687c] bg-[#4c2437] hover:bg-[#5e2d45] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
               {modality === 'keyboard' ? (

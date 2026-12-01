@@ -87,4 +87,61 @@ describe('Possession Mode (Manual E2E only)', () => {
 
     expect(await screen.findByText(/Sent EUR 50\.00 to Test recipient\./i)).toBeTruthy();
   });
+
+  it('auto-redirects to live sandbox for automatic agent verification and /app/fixes return when broken barrier is hit', async () => {
+    const user = userEvent.setup();
+    const assignMock = vi.fn();
+    const originalLocation = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...originalLocation, assign: assignMock },
+    });
+
+    try {
+      const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/health')) return new Response(JSON.stringify({ status: 'ok' }), { status: 200 });
+        if (url.endsWith('/runs') && init?.method === 'POST') {
+          return new Response(JSON.stringify({ run_id: 'auto-run-1', status: 'running' }), { status: 202 });
+        }
+        return new Response(JSON.stringify({ detail: 'not stubbed' }), { status: 404 });
+      });
+      vi.stubGlobal('fetch', fetchMock);
+
+      render(
+        <MemoryRouter initialEntries={['/app/journeys/possession']}>
+          <ImmersionProvider>
+            <AppRoutes />
+          </ImmersionProvider>
+        </MemoryRouter>,
+      );
+
+      const recipient = await screen.findByLabelText('Recipient', {}, { timeout: 10000 });
+      await user.type(recipient, 'Test Ghost Q');
+      const amount = document.getElementById('pm-amount') as HTMLInputElement;
+      await user.type(amount, '10.00');
+      const refInput = screen.getByLabelText('Reference');
+      refInput.focus();
+      await user.tab();
+
+      await waitFor(() => {
+        expect(screen.getByText(/Auto-redirecting to live server for automatic agent check/i)).toBeTruthy();
+      });
+
+      await waitFor(
+        () => {
+          expect(assignMock).toHaveBeenCalledTimes(1);
+        },
+        { timeout: 4000 },
+      );
+
+      const redirectedUrl = String(assignMock.mock.calls[0][0]);
+      expect(redirectedUrl).toContain('/sandbox/haunted-bank?variant=broken&run_id=auto-run-1&return_to=');
+      expect(redirectedUrl).toContain('%2Fapp%2Ffixes%2Fauto-run-1');
+    } finally {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
+  });
 });
