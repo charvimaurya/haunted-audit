@@ -7,4 +7,4 @@ Every Friday, Shilpa marks the best 3 rows for the Kiro write-up, the blog and t
 | Date | Who | Kiro app or feature | What I tried | What happened | Workaround and time lost | Use in |
 | --- | --- | --- | --- | --- | --- | --- |
 | 19 Nov | Shilpa | Kiro IDE sign-in (Builder ID) | Sign in to Kiro with my Hotmail Builder ID | The browser was already signed in to a Gmail Builder ID, so Kiro skipped the email step and went straight to "Allow access" | Signed in with GitHub instead, or used a private window; about [n] minutes | write-up |
-| 19 Nov | Sukhda | Hooks (axe-on-save) | Run the scan-on-save hook on another laptop | The hook command pointed to a folder on one Mac, so it failed on every other machine | Use a path relative to the repo; [time lost] | write-up |
+| 19 Nov | EMMANUEL | Hooks (axe-on-save) | Run the scan-on-save hook on another laptop | The hook command pointed to a folder on one Mac, so it failed on every other machine | Use a path relative to the repo; [time lost] | write-up |

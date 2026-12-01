@@ -175,7 +175,7 @@ $$\text{Precision} = \frac{TP}{TP + FP} \qquad \text{Recall} = \frac{TP}{TP + FN
 
 ---
 
-*Built for Kiroween 2026 by Shilpa, Sukhda and Charvi, between 8 November and 4 December 2026.* <!-- Check the start date against the devlog: the team plan says building started 4 Nov -->
+*Built for Kiroween 2026 by Shilpa, EMMANUEL and Charvi, between 8 November and 4 December 2026.* <!-- Check the start date against the devlog: the team plan says building started 4 Nov -->
 
 **Our question stays the same: can every customer finish? Now we can prove it, and keep proving it every night.** 👻
 

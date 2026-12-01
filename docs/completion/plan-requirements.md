@@ -33,7 +33,7 @@ Four options: live link, Codespaces, own laptop with Kiro (one pasteable setup p
 
 ## Item 16 (AI disclosure)
 
-README section "Built for Kiroween 2026": first commit 6 Nov 2026 and everything built in Kiro after. List anything made before 30 Oct or outside Kiro, **with its date**, and "ask Sukhda about `.kiro/scripts/axe-on-save.mjs` (set up on her Mac) and the starter kit and its date. Never guess a date". Add: "Code was written in Kiro, with Claude AI helping on some tasks; the devlog says which." Cursor must be disclosed too (six commits with a Cursor co-author, listed in the devlog). Send the list to Shilpa. **Blocked on two facts only the owner has** (the dates).
+README section "Built for Kiroween 2026": first commit 6 Nov 2026 and everything built in Kiro after. List anything made before 30 Oct or outside Kiro, **with its date**, and "ask EMMANUEL about `.kiro/scripts/axe-on-save.mjs` (set up on her Mac) and the starter kit and its date. Never guess a date". Add: "Code was written in Kiro, with Claude AI helping on some tasks; the devlog says which." Cursor must be disclosed too (six commits with a Cursor co-author, listed in the devlog). Send the list to Shilpa. **Blocked on two facts only the owner has** (the dates).
 
 ## Item 31 (Reference field)
 

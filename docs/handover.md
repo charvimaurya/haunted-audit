@@ -1,6 +1,6 @@
 # Haunted Audit — Project Handover
 
-Credits: Built by **Shilpa, Sukhda & Charvi** with **Kiro** and Claude AI.
+Credits: Built by **Shilpa, EMMANUEL & Charvi** with **Kiro** and Claude AI.
 
 ## What Is Built & Working Locally
 
@@ -26,7 +26,7 @@ Credits: Built by **Shilpa, Sukhda & Charvi** with **Kiro** and Claude AI.
 cd dashboard && npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-## Unfinished / External Cloud Items (`Sukhda plan v5.7`)
+## Unfinished / External Cloud Items (`EMMANUEL plan v5.7`)
 
 - **AWS ECS + Vercel public deploy (Items 8, 9, 11, 34):** Requires AWS account/IAM permissions, Docker image push to ECR, Vercel repository approval, and production release tagging (`not checked` locally).
 - **Bedrock LLM evals:** Requires valid AWS Bedrock credentials (`LLM_ENABLED=true`). Local scripted mode and scripted Exorcist run without cloud credentials.
