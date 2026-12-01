@@ -96,7 +96,7 @@ Order: Dockerfile -> /ping and SSE keep-alive -> ECR push -> IAM roles -> deploy
 2. **An IAM administrator creates the roles** with design 5.2: three roles, each tagged `Project=haunted-audit` and `Environment=staging`; the two managed policies; the one inline policy. They need `iam:CreateRole`, `iam:TagRole` (because `create-role` passes `--tags`), `iam:AttachRolePolicy` and `iam:PutRolePolicy`. The deployment permission set `HauntedAuditDeployer` has none of these, by design.
 3. **The deployment operator verifies** the roles with the read-only checks below, and records in `docs/deploy.md` only the commands that ran.
 
-**Owner: not yet approved.** This task said "You run design 5.2" (Sukhada) and plan Appendix A step 4 also has Sukhada run the commands, but the plan says Charvi owns AWS access and `HauntedAuditDeployer` has no IAM write permissions. Proposed: Charvi, or another IAM administrator, runs part 2. This is a proposal until the owner and Charvi confirm it.
+**Owner: not yet approved.** This task said "You run design 5.2" (EMMANUEL) and plan Appendix A step 4 also has EMMANUEL run the commands, but the plan says Charvi owns AWS access and `HauntedAuditDeployer` has no IAM write permissions. Proposed: Charvi, or another IAM administrator, runs part 2. This is a proposal until the owner and Charvi confirm it.
 
 **Steps:**
 1. Before creating anything, the IAM administrator confirms the Bedrock model and inference-profile ids with `aws bedrock list-inference-profiles` (or `get-inference-profile`) and that model access is enabled; Kiro fixes `iam/task-bedrock.json` if the ids differ.
