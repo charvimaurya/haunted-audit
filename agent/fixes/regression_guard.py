@@ -83,8 +83,14 @@ def _npx() -> str:
 def run_test(page: Path, test: Path = DEFAULT_TEST) -> tuple[str, str | None, str]:
     """Run one journey test on one page. Returns (PASS or FAIL, failure message, full output)."""
     env = {**os.environ, "JOURNEY_URL": f"{page.resolve().as_uri()}?variant=broken"}
+    resolved = test.resolve()
+    spec_arg = (
+        resolved.relative_to(JOURNEYS.resolve()).as_posix()
+        if resolved.is_relative_to(JOURNEYS.resolve())
+        else resolved.as_posix()
+    )
     proc = subprocess.run(
-        [_npx(), "playwright", "test", str(test.resolve()), "--reporter=line"],
+        [_npx(), "playwright", "test", spec_arg, "--reporter=line"],
         cwd=JOURNEYS, env=env, capture_output=True, text=True, timeout=120,
     )
     output = proc.stdout + proc.stderr

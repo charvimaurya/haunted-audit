@@ -169,7 +169,10 @@ def run_journey(
             )
     except Exception as exc:
         if browser is not None:
-            browser.close()
+            try:
+                browser.close()
+            except Exception:
+                pass
         return JourneyResult(
             run_id=run_id,
             verdict="BLOCKED",

@@ -335,9 +335,9 @@ const PAGE_TOURS: Partial<Record<PageId, SpotlightStep[]>> = {
     {
       targetSelector: 'nav[aria-label="What happens next"]',
       badge: 'Next Action',
-      title: 'Inspect Agent Logs Next',
+      title: 'Review the Proposed Fix',
       description:
-        'After a run finishes, step forward into Agents to review every keystroke, focus element, and barrier selector recorded.',
+        'After experiencing the barrier, step forward into Fixes to review the proposed repair and verify it.',
       placement: 'top',
     },
   ],

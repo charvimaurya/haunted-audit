@@ -6,9 +6,11 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Download,
   Lock,
   ScanSearch,
   Search,
+  ShieldCheck,
   XCircle,
 } from 'lucide-react';
 import { BeforeAfterSplit } from '../../components/fixes/BeforeAfterSplit';
@@ -390,8 +392,94 @@ export default function FixDetail() {
 
       {/* Honest Before / After proof once a fix exists */}
       {flow?.fix && (
-        <div className="mt-4 w-full min-w-0 overflow-hidden sm:mt-5">
+        <div className="mt-4 w-full min-w-0 overflow-hidden sm:mt-5 flex flex-col gap-4">
           <BeforeAfterSplit fix={flow.fix} />
+
+          {flow.fix.diff && (
+            <section
+              aria-label="Permanent prevention downloads"
+              className="rounded-xl border border-[#5f4d82] bg-[#19162d] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#faf7ff]">
+                  <ShieldCheck size={16} className="text-[#9ce0ba]" aria-hidden="true" />
+                  <span>Prevent this barrier from returning in your codebase</span>
+                </div>
+                <p className="m-0 mt-1 text-xs leading-relaxed text-[#d0c8e0]">
+                  Download the approved unified patch to apply with <code className="font-mono text-[#eee5ff]">git apply</code>, and add the generated Playwright keyboard + accessible-name spec to CI.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="flat"
+                  startContent={<Download size={14} aria-hidden="true" />}
+                  onPress={() => {
+                    const blob = new Blob([flow.fix!.diff!], { type: 'text/plain;charset=utf-8' });
+                    const u = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = u;
+                    a.download = `haunted-audit-${flow.fix!.fix_id.slice(0, 8)}.patch`;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(u), 1000);
+                  }}
+                  className="border border-[#76618f] bg-[#241c3c] font-semibold text-[#f3edff] hover:bg-[#332754]"
+                >
+                  Download .patch
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="flat"
+                  startContent={<Download size={14} aria-hidden="true" />}
+                  onPress={() => {
+                    const submitName =
+                      activeResult?.blocked_element?.text?.trim() || 'Send Payment';
+                    const safeName = JSON.stringify(submitName);
+                    const spec = [
+                      'import { expect, test } from "@playwright/test";',
+                      '',
+                      `const url = process.env.JOURNEY_URL ?? "http://127.0.0.1:5173";`,
+                      '',
+                      `test("${scenarioName}: keyboard Tab and accessible role reach " + ${safeName}, async ({ page }) => {`,
+                      '  await page.goto(url);',
+                      '  await page.getByLabel(/Recipient/i).fill("Test Recipient");',
+                      '  await page.getByLabel(/Amount/i).fill("50.00");',
+                      '  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());',
+                      '',
+                      '  let reached = false;',
+                      '  for (let i = 0; i < 30 && !reached; i++) {',
+                      '    await page.keyboard.press("Tab");',
+                      '    reached = await page.evaluate((targetName) => {',
+                      '      const el = document.activeElement as HTMLElement | null;',
+                      '      if (!el || el === document.body) return false;',
+                      '      const label = (el.getAttribute("aria-label") || el.textContent || "").trim();',
+                      '      return label === targetName;',
+                      `    }, ${safeName});`,
+                      '  }',
+                      `  expect(reached, ${safeName} + " is not keyboard focusable").toBe(true);`,
+                      `  await expect(page.getByRole("button", { name: ${safeName} })).toBeVisible();`,
+                      '  await page.keyboard.press("Enter");',
+                      '  await expect(page.getByRole("status")).toBeVisible({ timeout: 5_000 });',
+                      '});',
+                      '',
+                    ].join('\n');
+                    const blob = new Blob([spec], { type: 'text/plain;charset=utf-8' });
+                    const u = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = u;
+                    a.download = `journey-guard-${flow.fix!.fix_id.slice(0, 8)}.spec.ts`;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(u), 1000);
+                  }}
+                  className="border border-[#5aa382] bg-[#1e3d33] font-semibold text-[#d7faea] hover:bg-[#274f42]"
+                >
+                  Download CI Guard (.spec.ts)
+                </Button>
+              </div>
+            </section>
+          )}
         </div>
       )}
 

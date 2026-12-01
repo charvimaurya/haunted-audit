@@ -78,8 +78,17 @@ export function FixProvider({ children }: { children: ReactNode }) {
     } else {
       let live = true;
       void call(`/runs/${effectiveRunId}`).then((r) => {
-        const rec = r.data as { result?: JourneyResult | null } | null;
-        if (live && r.ok) setLoadedRunResult(rec?.result ?? null);
+        const rec = r.data as { status?: string; result?: JourneyResult | null } | null;
+        if (!live) return;
+        if (r.ok) {
+          setLoadedRunResult(rec?.result ?? null);
+          if (rec?.status === 'error' && rec.result?.error) {
+            setError(rec.result.error);
+          }
+        } else {
+          setLoadedRunResult(null);
+          setError('This run is no longer stored on the API server (the backend may have restarted). Start a new journey in Possession Mode.');
+        }
       }).catch(() => {});
       return () => {
         live = false;

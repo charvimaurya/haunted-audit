@@ -17,7 +17,7 @@ export function NextStep({ page }: NextStepProps) {
     >
       <div>
         <p className="m-0 text-xs font-bold uppercase tracking-wider text-[#c6b2e3]">Next step</p>
-        <p className="m-0 mt-0.5 text-base font-semibold text-[#faf7ff]">{page.next.label}</p>
+        <p className="m-0 mt-0.5 text-base font-semibold text-[#faf7ff]">{page.next.prompt ?? page.next.label}</p>
       </div>
       <Button
         as={Link}

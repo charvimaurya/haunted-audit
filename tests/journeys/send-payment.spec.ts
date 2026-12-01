@@ -32,3 +32,17 @@ test("Send Payment can be reached with Tab and pressed with Enter", async ({ pag
     "Send Payment has keyboard focus but Enter did not confirm the payment",
   ).toBeVisible({ timeout: 5_000 });
 });
+
+test("Recipient, Amount, and Send Payment have accessible labels and button role for voice control", async ({ page }) => {
+  expect(url, "Set JOURNEY_URL to the bank page to test").toBeTruthy();
+  await page.goto(url as string);
+
+  await page.getByLabel(/Recipient/i).fill("Test Recipient");
+  await page.getByLabel(/Amount/i).fill("10.00");
+  await page.getByRole("button", { name: "Send Payment" }).click();
+
+  await expect(
+    page.getByRole("status"),
+    "Send Payment button did not confirm payment when activated by accessible role and name",
+  ).toBeVisible({ timeout: 5_000 });
+});

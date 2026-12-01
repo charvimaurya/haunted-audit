@@ -6,7 +6,7 @@ interface PageHeadingProps {
 
 export function PageHeading({ page }: PageHeadingProps) {
   return (
-    <header className="pt-2 pb-6">
+    <header className="pt-2 pb-2">
       <h1
         data-page-title
         tabIndex={-1}
@@ -14,7 +14,7 @@ export function PageHeading({ page }: PageHeadingProps) {
       >
         {page.h1}
       </h1>
-      <p className="mt-2 max-w-3xl text-base leading-relaxed font-ui text-ink-muted">{page.shows}</p>
+      <p className="text-base leading-relaxed font-ui text-ink-muted">{page.shows}</p>
     </header>
   );
 }

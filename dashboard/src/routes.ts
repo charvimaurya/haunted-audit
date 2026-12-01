@@ -26,7 +26,7 @@ export const PATHS = {
   'app-home': APP,
   'app-scans': `${APP}/scans`,
   'app-journeys': `${APP}/journeys`,
-  possession: `${APP}/journeys/send-payment/possession`,
+  possession: `${APP}/journeys/possession`,
   'app-agents': `${APP}/agents`,
   'app-fixes': `${APP}/fixes`,
   'app-reports': `${APP}/reports`,
@@ -51,7 +51,7 @@ export interface PageDef {
   shell: 'marketing' | 'app';
   /** Breadcrumb parent (app pages). */
   parent?: PageId;
-  next?: { label: string; page: PageId };
+  next?: { prompt?: string; label: string; page: PageId };
 }
 
 type PageSpec = Omit<PageDef, 'path'>;
@@ -62,47 +62,46 @@ const SPECS: PageSpec[] = [
     shows: 'The accessibility guardrail for every web application.' },
   { id: 'how-it-works', h1: 'How it works', shell: 'marketing',
     shows: 'Discover, experience, investigate, repair, verify and monitor accessibility barriers throughout development.',
-    next: { label: 'Experience the Journey', page: 'possession' } },
+    next: { prompt: 'Ready to hunt your first ghost?', label: 'Experience the Journey', page: 'app-journeys' } },
   { id: 'results', h1: 'Results', shell: 'marketing',
     shows: 'Measured results from a run. Anything not measured yet shows -- and "not yet measured".',
-    next: { label: 'View Accessibility Report', page: 'app-reports' } },
+    next: { prompt: 'See the impact of your fixes', label: 'View Accessibility Report', page: 'app-reports' } },
   { id: 'trust', h1: 'Trust', shell: 'marketing',
     shows: 'How Haunted Audit keeps results honest: deterministic verdicts, real measurements only, and human approval.',
-    next: { label: 'See measured results', page: 'results' } },
+    next: { prompt: 'Inspect measured evidence', label: 'See measured results', page: 'results' } },
   { id: 'kiro', h1: 'Kiro', shell: 'marketing',
     shows: 'Connect accessibility checks to the way you build with Kiro.',
-    next: { label: 'Explore Fixes', page: 'app-fixes' } },
+    next: { prompt: 'Review the proposed remediation.', label: 'Explore Fixes', page: 'app-fixes' } },
   { id: 'about', h1: 'About', shell: 'marketing',
     shows: 'What Haunted Audit is, why mouse-free journey testing matters, and who it is built for.',
-    next: { label: 'Accessibility statement', page: 'accessibility' } },
+    next: { prompt: 'Review our WCAG 2.2 AA commitments', label: 'Accessibility statement', page: 'accessibility' } },
   { id: 'accessibility', h1: 'Accessibility', shell: 'marketing',
     shows: 'How this dashboard meets WCAG 2.2 AA: keyboard navigation, high contrast, calm mode, and focus management.',
-    next: { label: 'Back to the start', page: 'home' } },
+    next: { prompt: 'Ready to begin?', label: 'Back to the start', page: 'home' } },
   // ── App ────────────────────────────────────────────────────
   { id: 'app-home', h1: 'Dashboard', shell: 'app',
     shows: 'Your Haunted Audit workspace. Pick a tool from the sidebar — no metrics are invented here.',
-    next: { label: 'Experience the Journey', page: 'app-journeys' } },
+    next: { prompt: 'Pick a domain to test', label: 'Experience the Journey', page: 'app-journeys' } },
   { id: 'app-scans', h1: 'Scans', shell: 'app', parent: 'app-home',
     shows: 'Scan for detectable accessibility issues, then test whether users can complete critical tasks.',
-    next: { label: 'Experience the Journey', page: 'possession' } },
+    next: { prompt: 'Go beyond the scan', label: 'Experience the Journey', page: 'app-journeys' } },
   { id: 'app-journeys', h1: 'Journeys', shell: 'app', parent: 'app-home',
-    shows: 'Explore interactive sandboxes across multiple domains. Compare keyboard and voice-command journeys before and after remediation.',
-    next: { label: 'Experience the Journey', page: 'possession' } },
+    shows: 'Explore interactive sandboxes across multiple domains. Compare keyboard and voice-command journeys before and after remediation.' },
   { id: 'possession', h1: 'Possession Mode', shell: 'app', parent: 'app-journeys',
     shows: 'Experience keyboard and voice-command journeys in an interactive sandbox.',
-    next: { label: 'Explore Agent Evidence', page: 'app-agents' } },
+    next: { prompt: 'Review the proposed fix', label: 'Review the proposed fix', page: 'app-fixes' } },
   { id: 'app-agents', h1: 'Agents', shell: 'app', parent: 'app-home',
     shows: 'Follow the evidence. Identify the root cause and understand its impact on users.',
-    next: { label: 'Review proposed fixes', page: 'app-fixes' } },
+    next: { prompt: 'Turn evidence into an approved fix.', label: 'Review proposed fixes', page: 'app-fixes' } },
   { id: 'app-fixes', h1: 'Fixes', shell: 'app', parent: 'app-home',
     shows: 'Review evidence, approve targeted repairs and verify that critical journeys work before testing for regressions.',
-    next: { label: 'View Accessibility Report', page: 'app-reports' } },
+    next: { prompt: 'See the impact of your fixes', label: 'View Accessibility Report', page: 'app-reports' } },
   { id: 'app-reports', h1: 'Reports', shell: 'app', parent: 'app-home',
     shows: 'Track journey completion, verified repairs and regression protection. Unmeasured values always show --.',
-    next: { label: 'Explore More Journeys', page: 'app-journeys' } },
+    next: { prompt: 'Put another journey to the test', label: 'Explore More Journeys', page: 'app-journeys' } },
   { id: 'app-settings', h1: 'Settings', shell: 'app', parent: 'app-home',
     shows: 'Manage execution preferences, accessibility controls, saved evidence and backend connectivity.',
-    next: { label: 'Back to dashboard', page: 'app-home' } },
+    next: { prompt: 'Return to dashboard', label: 'Back to dashboard', page: 'app-home' } },
 ];
 
 export const PAGES: PageDef[] = SPECS.map((p) => ({ ...p, path: PATHS[p.id] }));
@@ -199,5 +198,6 @@ export const REDIRECTS: { from: string; to: string }[] = [
   { from: '/settings', to: to('app-settings') },
   { from: `${APP}/possession`, to: to('possession') },
   { from: `${APP}/journeys/send-payment`, to: to('possession') },
+  { from: `${APP}/journeys/send-payment/possession`, to: to('possession') },
   { from: `${APP}/regression`, to: to('app-fixes') },
 ];

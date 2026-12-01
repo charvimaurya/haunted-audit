@@ -28,22 +28,25 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Possession Mode (Automated Agent & Manual E2E)', () => {
+describe('Possession Mode (Manual E2E only)', () => {
+  /* Automated Agent mode commented out — Possession Mode runs in Manual E2E only
   it('Automated Voice run requires user details or commands instead of silently substituting defaults', async () => {
     const user = userEvent.setup();
-    renderAt('/app/journeys/send-payment/possession?agent=voice');
+    renderAt('/app/journeys/possession?agent=voice');
     const runBtn = await screen.findByRole('button', { name: /Run voice journey/i }, { timeout: 10000 });
     await user.click(runBtn);
     expect(await screen.findByRole('alert')).toHaveTextContent(
       /No commands yet\. Type details in the form, use Push to talk, or Edit commands to add one\./i,
     );
   });
+  */
 
-  it('Manual E2E Keyboard on broken removes role/tabindex on submit and detects Tab skip with Red Ghost', async () => {
+  it('opens directly in Manual E2E Keyboard mode without Automated Agent switcher and detects Tab skip with Red Ghost', async () => {
     const user = userEvent.setup();
-    renderAt('/app/journeys/send-payment/possession');
-    const e2eBtn = await screen.findByRole('button', { name: 'Manual E2E' }, { timeout: 10000 });
-    await user.click(e2eBtn);
+    renderAt('/app/journeys/possession');
+    await screen.findByRole('heading', { level: 1, name: 'Possession Mode' }, { timeout: 10000 });
+    expect(screen.queryByRole('button', { name: 'Automated Agent' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Manual E2E' })).toBeNull();
 
     // Amount has no accessible label on broken E2E (REQ-BAR-05)
     expect(screen.queryByLabelText('Amount')).toBeNull();
@@ -58,17 +61,15 @@ describe('Possession Mode (Automated Agent & Manual E2E)', () => {
     await user.tab();
 
     await waitFor(() => {
-      expect(screen.getByText('Broken Control: Send Payment')).toBeTruthy();
+      expect(screen.getAllByText('Broken Control: Send Payment').length).toBeGreaterThanOrEqual(1);
     });
   });
 
   it('Manual E2E Voice reveals missing Amount label on broken and completes on fixed', async () => {
     const user = userEvent.setup();
-    renderAt('/app/journeys/send-payment/possession?agent=voice');
-    const e2eBtn = await screen.findByRole('button', { name: 'Manual E2E' }, { timeout: 10000 });
-    await user.click(e2eBtn);
+    renderAt('/app/journeys/possession?agent=voice');
 
-    const simBtn = screen.getByRole('button', { name: /Simulate Voice Step/i });
+    const simBtn = await screen.findByRole('button', { name: /Simulate Voice Step/i }, { timeout: 10000 });
     await user.click(simBtn); // Step 1: Recipient
     expect((screen.getByLabelText('Recipient') as HTMLInputElement).value).toBe('Test recipient');
 

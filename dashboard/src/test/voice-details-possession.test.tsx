@@ -76,7 +76,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 function renderPossession() {
   return render(
-    <MemoryRouter initialEntries={['/app/journeys/send-payment/possession?agent=voice']}>
+    <MemoryRouter initialEntries={['/app/journeys/possession?agent=voice']}>
       <ImmersionProvider>
         <AppRoutes />
       </ImmersionProvider>

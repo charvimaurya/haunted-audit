@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader, Chip } from '@heroui/react';
 import { motion } from 'framer-motion';
-import { BarChart3, CheckCircle2, Ghost, History, Layers, ShieldCheck, Target, Trash2 } from 'lucide-react';
+import { BarChart3, CheckCircle2, Ghost, History, /* Layers, */ ShieldCheck, Target, Trash2 } from 'lucide-react';
 import { VerifierEvidence } from '../../components/fixes/VerifierEvidence';
 import { Page } from '../../components/layout/Page';
 import { NightWatchSection } from '../../components/results/NightWatchSection';
@@ -85,17 +85,17 @@ export default function Reports() {
       icon: ShieldCheck,
       tone: 'ha-tone-violet',
       iconTone: 'text-[#d2b5f2]',
-    },
-    {
-      label: 'Journeys protected',
-      value: '9 sandboxes',
-      sub: 'continuous coverage',
-      pctFill: 100,
-      barColor: 'bg-[#9ed7db]',
-      icon: Layers,
-      tone: 'ha-tone-teal',
-      iconTone: 'text-[#9ed7db]',
-    },
+    }
+    // {
+    //   label: 'Journeys protected',
+    //   value: '9 sandboxes',
+    //   sub: 'continuous coverage',
+    //   pctFill: 100,
+    //   barColor: 'bg-[#9ed7db]',
+    //   icon: Layers,
+    //   tone: 'ha-tone-teal',
+    //   iconTone: 'text-[#9ed7db]',
+    // },
   ];
 
   return (

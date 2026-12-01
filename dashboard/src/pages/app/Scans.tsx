@@ -173,7 +173,7 @@ export default function Scans() {
               >
                 {loading ? 'Scanning…' : 'Scan Public URL'}
               </Button>
-              <Button
+              {/* <Button
                 type="button"
                 size="sm"
                 variant="flat"
@@ -182,7 +182,7 @@ export default function Scans() {
                 className="min-h-11 border border-[#8e7ca7] bg-[#211c32] px-4 font-semibold text-white hover:bg-[#31294a]"
               >
                 Scan Haunted Bank
-              </Button>
+              </Button> */}
             </div>
           </form>
 

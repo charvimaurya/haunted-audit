@@ -182,9 +182,8 @@ export function RunProvider({ children }: { children: ReactNode }) {
         }
       };
 
-      sse.addEventListener('done', async () => {
+      const finalizeRun = async () => {
         sse.close();
-        // Fetch final result
         try {
           const r = await fetch(`${API_BASE}/runs/${run_id}`);
           if (r.ok) {
@@ -196,18 +195,31 @@ export function RunProvider({ children }: { children: ReactNode }) {
             }
             setRunDetails(recordedDetails(record));
             setRunError(shown.error);
+            if (shown.error) {
+              setNotice({ kind: 'offline', message: shown.error });
+            }
             setRunStatus(shown.error ? 'error' : 'complete');
           } else {
+            setRunError(`The backend returned HTTP ${r.status} for run ${run_id}.`);
+            setNotice({
+              kind: 'offline',
+              message: 'The run record could not be loaded from the API (the server may have restarted). Try running again.',
+            });
             setRunStatus('error');
           }
         } catch {
+          setRunError('Lost connection while reading the finished run result.');
           setRunStatus('error');
         }
+      };
+
+      sse.addEventListener('done', () => {
+        void finalizeRun();
       });
 
       sse.addEventListener('error', () => {
-        sse.close();
-        setRunStatus('error');
+        // Recover final state via GET /runs/{id} if the stream closed right as the run finished.
+        void finalizeRun();
       });
     } catch {
       if (liveTab && !liveTab.closed) liveTab.close();

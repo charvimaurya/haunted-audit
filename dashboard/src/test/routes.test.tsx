@@ -63,7 +63,7 @@ describe('navigation', () => {
   it('Possess This App goes to Possession Mode in the App workspace and starts no run', async () => {
     renderAt('/');
     const link = await screen.findByRole('link', { name: /possess this app/i });
-    expect(link.getAttribute('href')).toBe('/app/journeys/send-payment/possession');
+    expect(link.getAttribute('href')).toBe('/app/journeys/possession');
     await userEvent.click(link);
     expect(await screen.findByRole('heading', { level: 1, name: 'Possession Mode' })).toBeTruthy();
     expect(screen.queryByText(/running/i)).toBeNull();

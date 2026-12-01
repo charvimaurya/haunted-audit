@@ -920,6 +920,7 @@ def _execute_run(
     started = time.perf_counter()
     status = "error"
     verdict = None
+    err_msg: str | None = None
     try:
         config = build_journey_config(
             body.variant,
@@ -934,27 +935,32 @@ def _execute_run(
             **({"start_url": start_url} if start_url else {}),
         )
         result = run_journey(config, on_event=on_event, run_id=run_id)
+        err_msg = result.error
         status = "error" if result.error else "complete"
         verdict = result.verdict
         store.complete(run_id, result.model_dump(mode="json"), status=status)
     except Exception as exc:
+        err_msg = str(exc)
         store.complete(
             run_id,
-            {"run_id": run_id, "error": str(exc), "verdict": "BLOCKED"},
+            {"run_id": run_id, "error": err_msg, "verdict": "BLOCKED"},
             status="error",
         )
     finally:
         if limiter is not None:
             limiter.release()
-        log_event(
-            msg="run_finished",
-            run_id=run_id,
-            variant=body.variant,
-            mode=body.mode,
-            status=status,
-            verdict=verdict,
-            latency_ms=round((time.perf_counter() - started) * 1000, 1),
-        )
+        log_fields: dict = {
+            "msg": "run_finished",
+            "run_id": run_id,
+            "variant": body.variant,
+            "mode": body.mode,
+            "status": status,
+            "verdict": verdict,
+            "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+        }
+        if err_msg:
+            log_fields["error"] = err_msg.splitlines()[0][:240]
+        log_event(**log_fields)
         try:
             store.prune(artifacts_root=artifacts_root)
         except Exception:  # housekeeping must never fail a run
@@ -968,6 +974,7 @@ def _execute_voice_run(store: RunStore, run_id: str, body: VoiceRunCreate, limit
     started = time.perf_counter()
     status = "error"
     verdict = None
+    err_msg: str | None = None
     try:
         result = run_voice_journey(
             body.variant, body.commands, body.input_source,
@@ -976,16 +983,27 @@ def _execute_voice_run(store: RunStore, run_id: str, body: VoiceRunCreate, limit
             start_url=start_url,
             scenario=body.scenario,
         )
+        err_msg = result.error
         status = "error" if result.error else "complete"
         verdict = result.verdict
         store.complete(run_id, result.model_dump(mode="json"), status=status)
     except Exception as exc:
-        store.complete(run_id, {"run_id": run_id, "error": str(exc), "verdict": "BLOCKED"}, status="error")
+        err_msg = str(exc)
+        store.complete(run_id, {"run_id": run_id, "error": err_msg, "verdict": "BLOCKED"}, status="error")
     finally:
         if limiter is not None:
             limiter.release()
-        log_event(msg="voice_run_finished", run_id=run_id, variant=body.variant, status=status, verdict=verdict,
-                  latency_ms=round((time.perf_counter() - started) * 1000, 1))
+        v_fields: dict = {
+            "msg": "voice_run_finished",
+            "run_id": run_id,
+            "variant": body.variant,
+            "status": status,
+            "verdict": verdict,
+            "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+        }
+        if err_msg:
+            v_fields["error"] = err_msg.splitlines()[0][:240]
+        log_event(**v_fields)
 
 
 async def _event_stream(
