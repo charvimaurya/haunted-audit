@@ -1,10 +1,13 @@
+import { Fragment, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
+  Button,
   ScrollShadow,
   Tooltip,
 } from '@heroui/react';
 import {
   ChartColumn,
+  Compass,
   LayoutGrid,
   ScanSearch,
   Send,
@@ -13,7 +16,9 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import { APP_NAV } from '../routes';
+import { InteractiveTour } from '../components/hero/InteractiveTour';
+import { RunStateBadge } from '../components/journey/RunStateBadge';
+import { APP_NAV, NOT_FOUND_TITLE, pageFor, trailFor } from '../routes';
 
 const ICONS: Record<string, LucideIcon> = {
   Overview: LayoutGrid,
@@ -33,6 +38,9 @@ const SIDEBAR_GROUPS = [
 
 export function AppLayout() {
   const { pathname } = useLocation();
+  const [tourOpen, setTourOpen] = useState(false);
+  const current = pageFor(pathname);
+  const crumbs = current ? trailFor(current.id) : [];
 
   const linkClass = (isActive: boolean) =>
     [
@@ -142,6 +150,65 @@ export function AppLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col bg-[#151225]/60">
+        <div className="sticky top-14 z-30 border-b border-[#655478]/50 bg-[#1a142d]/85 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+            <nav aria-label="Breadcrumb" className="text-sm font-ui text-[#c9bbdf]">
+              <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+                {crumbs.length > 0 ? (
+                  crumbs.map((crumb, idx) => {
+                    const isLast = idx === crumbs.length - 1;
+                    return (
+                      <Fragment key={crumb.id}>
+                        {idx > 0 && (
+                          <li aria-hidden="true" className="text-[#9e89be]">
+                            /
+                          </li>
+                        )}
+                        <li>
+                          {isLast ? (
+                            <span aria-current="page" className="font-semibold text-[#f3edff]">
+                              {crumb.h1}
+                            </span>
+                          ) : (
+                            <Link
+                              to={crumb.path}
+                              className="inline-flex min-h-9 items-center rounded text-[#d9c9f5] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]"
+                            >
+                              {crumb.h1}
+                            </Link>
+                          )}
+                        </li>
+                      </Fragment>
+                    );
+                  })
+                ) : (
+                  <li>
+                    <span aria-current="page" className="font-semibold text-[#f3edff]">
+                      {NOT_FOUND_TITLE}
+                    </span>
+                  </li>
+                )}
+              </ol>
+            </nav>
+
+            <div className="flex items-center gap-2">
+              {current && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="flat"
+                  startContent={<Compass size={14} className="text-[#d8b8ff]" aria-hidden="true" />}
+                  onPress={() => setTourOpen(true)}
+                  className="h-7 border border-[#927bb0] bg-[#30263f] px-2.5 text-xs font-semibold text-[#eee4ff] hover:bg-[#49375e]"
+                >
+                  Tour
+                </Button>
+              )}
+              <RunStateBadge />
+            </div>
+          </div>
+        </div>
+
         <main
           id="main-content"
           tabIndex={-1}
@@ -152,6 +219,10 @@ export function AppLayout() {
             <Outlet />
           </div>
         </main>
+
+        {current && (
+          <InteractiveTour isOpen={tourOpen} onClose={() => setTourOpen(false)} pageId={current.id} />
+        )}
       </div>
     </div>
   );

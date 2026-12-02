@@ -27,9 +27,9 @@ const PAGE_TOURS: Partial<Record<PageId, SpotlightStep[]>> = {
     {
       targetSelector: '#tour-cta-possess',
       badge: 'Step 1 · Experience',
-      title: 'Launch Possession Mode',
+      title: 'Explore Journeys & Possession Mode',
       description:
-        'Click "Possess This App" to jump straight into the workspace, enter test payment details, and watch an automated runner navigate Haunted Bank step by step.',
+        'Click "Possess This App" to open the Journeys catalog, pick Haunted Bank, and experience keyboard and voice barriers yourself.',
       placement: 'bottom',
     },
     {
@@ -231,11 +231,11 @@ const PAGE_TOURS: Partial<Record<PageId, SpotlightStep[]>> = {
       placement: 'bottom',
     },
     {
-      targetSelector: '#kpi-heading',
+      targetSelector: '#app-home a[href*="reports"], #app-tools-heading',
       badge: 'Telemetry',
-      title: 'Honest Run Telemetry',
+      title: 'Honest Reports & Evidence',
       description:
-        'These KPI cards stay at "--" before running and update live once an audit completes with verdict, barriers found, and patch status.',
+        'Metrics stay at "--" before running and update live from saved Possession runs in Reports.',
       placement: 'bottom',
     },
     {
@@ -251,25 +251,25 @@ const PAGE_TOURS: Partial<Record<PageId, SpotlightStep[]>> = {
     {
       targetSelector: '[data-page-title]',
       badge: 'Scanner',
-      title: 'Public URL Scanning',
+      title: 'URL & Haunted Bank Scanning',
       description:
-        'Inspect external web apps for accessibility issues with built-in read-only guardrails.',
+        'Scan any website URL with axe-core + hidden barrier probes, or click Scan Haunted Bank to measure the broken payment fixture.',
       placement: 'bottom',
     },
     {
-      targetSelector: '#app-scans h2',
-      badge: 'Network Protection',
-      title: 'Protected Against Private Network Targets',
+      targetSelector: '#scan-url-input',
+      badge: 'Target URL',
+      title: 'Enter a URL or Scan Haunted Bank',
       description:
-        'Private IPs, loopback addresses, and cloud metadata endpoints are blocked automatically while scanning public URLs.',
+        'Paste a website URL or click Scan Haunted Bank to populate its sandbox link and compare axe-core findings against hidden keyboard/focus barriers.',
       placement: 'bottom',
     },
     {
       targetSelector: '#app-scans a[href*="possession"]',
-      badge: 'Run Today',
-      title: 'Test on Haunted Bank Now',
+      badge: 'Experience It',
+      title: 'Experience the Hidden Barrier',
       description:
-        'While public URL scanning is queued, click here to run full accessibility journeys against the Haunted Bank test fixture.',
+        'Static rules catch DOM violations, while Possession Mode lets you feel why keyboard and voice users get blocked firsthand.',
       placement: 'top',
     },
   ],
@@ -303,25 +303,25 @@ const PAGE_TOURS: Partial<Record<PageId, SpotlightStep[]>> = {
     {
       targetSelector: '[data-page-title]',
       badge: 'Possession Mode',
-      title: 'Live Mouse-Free Run Simulator',
+      title: 'Manual Keyboard & Voice Sandbox',
       description:
-        'Possession Mode runs a real Playwright session against Haunted Bank to expose exactly where keyboard focus or voice control gets stuck.',
+        'Test Haunted Bank yourself with Tab/Enter or Voice commands to experience where keyboard focus or accessible names fail.',
       placement: 'bottom',
     },
     {
-      targetSelector: 'nav[aria-label="Journey breadcrumb"]',
-      badge: 'Run Status',
-      title: 'Live Test & Completion Badge',
+      targetSelector: 'aside[aria-label="Possession Mode tab step results"]',
+      badge: 'Step Checklist',
+      title: 'Switch Keyboard or Voice Mode',
       description:
-        'Track whether the runner is idle ("Not run yet"), actively testing ("Live Test"), or finished ("Last run finished").',
-      placement: 'bottom',
+        'Toggle Keyboard or Voice here, follow each step, and open Go to Fixes Page once a barrier triggers.',
+      placement: 'left',
     },
     {
-      targetSelector: 'nav[aria-label="Sandbox page links"]',
+      targetSelector: 'nav[aria-label="Haunted bank links"]',
       badge: 'Sandbox Environment',
-      title: 'Live Scenario Preview',
+      title: 'Interactive Haunted Bank Fixture',
       description:
-        'This replica mirrors the active Possession sandbox so you can follow where keyboard focus rests during the run.',
+        'Use the broken fixture to feel missing labels and keyboard traps, or toggle Fixture to fixed to verify the clean payment flow.',
       placement: 'right',
     },
     {
@@ -329,7 +329,7 @@ const PAGE_TOURS: Partial<Record<PageId, SpotlightStep[]>> = {
       badge: 'Target Trap',
       title: 'Where Barriers Happen',
       description:
-        'Watch interactive controls like the Send Payment action—if implemented as an inaccessible element, Tab skips straight past it and flags BLOCKED.',
+        'In the broken fixture, Send Payment is a non-focusable div so Tab skips right over it and triggers Broken Control: Send Payment.',
       placement: 'top',
     },
     {

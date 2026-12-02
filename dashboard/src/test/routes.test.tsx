@@ -103,4 +103,28 @@ describe('navigation', () => {
     const back = screen.getByRole('navigation', { name: 'Ways back' });
     expect(within(back).getByRole('link', { name: 'Home' })).toBeTruthy();
   });
+
+  it('shows a working Tour trigger on Home, marketing subpages, and App workspace pages', async () => {
+    const user = userEvent.setup();
+
+    const home = renderAt('/');
+    const liveTour = await screen.findByRole('button', { name: /Live Tour/i }, { timeout: 10000 });
+    await user.click(liveTour);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Close live tour' }));
+    home.unmount();
+
+    const mkt = renderAt('/how-it-works');
+    const mktTour = await screen.findByRole('button', { name: /^Tour$/i }, { timeout: 10000 });
+    await user.click(mktTour);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Close live tour' }));
+    mkt.unmount();
+
+    renderAt('/app/scans');
+    const appTour = await screen.findByRole('button', { name: /^Tour$/i }, { timeout: 10000 });
+    await user.click(appTour);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('URL & Haunted Bank Scanning')).toBeTruthy();
+  }, 30_000);
 });
