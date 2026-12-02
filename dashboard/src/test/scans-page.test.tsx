@@ -26,13 +26,13 @@ describe('Scans page Haunted Bank default + live scanned website telemetry', () 
     expect(screen.getByRole('button', { name: /Scan Haunted Bank/i })).toBeTruthy();
   });
 
-  it('requires a public URL before submitting Scan Public URL', async () => {
+  it('requires a URL before submitting Scan URL', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const user = userEvent.setup();
     renderScans();
 
-    await user.click(screen.getByRole('button', { name: /Scan Public URL/i }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Enter a public URL to scan/i);
+    await user.click(screen.getByRole('button', { name: 'Scan URL' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Enter a URL to scan/i);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -65,9 +65,9 @@ describe('Scans page Haunted Bank default + live scanned website telemetry', () 
 
     const user = userEvent.setup();
     renderScans();
-    const input = screen.getByLabelText(/Public URL/i);
+    const input = screen.getByLabelText(/^URL$/i);
     await user.type(input, 'https://example.org/checkout');
-    await user.click(screen.getByRole('button', { name: /Scan Public URL/i }));
+    await user.click(screen.getByRole('button', { name: 'Scan URL' }));
 
     await waitFor(() => {
       expect(screen.getAllByText(/https:\/\/example\.org\/checkout/i).length).toBeGreaterThanOrEqual(1);
@@ -107,6 +107,7 @@ describe('Scans page Haunted Bank default + live scanned website telemetry', () 
     const user = userEvent.setup();
     renderScans();
     await user.click(screen.getByRole('button', { name: /Scan Haunted Bank/i }));
+    expect((screen.getByLabelText(/^URL$/i) as HTMLInputElement).value).toContain('/sandbox/haunted-bank?variant=broken');
 
     await waitFor(() => {
       expect(screen.getByText(/Haunted Bank scan · live/i)).toBeTruthy();

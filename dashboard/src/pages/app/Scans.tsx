@@ -95,6 +95,12 @@ export default function Scans() {
   const [error, setError] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<ScanResponse | null>(null);
 
+  const hauntedBankUrl = /^https?:\/\//i.test(API_BASE)
+    ? `${API_BASE}/sandbox/haunted-bank?variant=broken`
+    : typeof window !== 'undefined'
+      ? `${window.location.origin}${API_BASE}/sandbox/haunted-bank?variant=broken`
+      : 'http://127.0.0.1:8000/sandbox/haunted-bank?variant=broken';
+
   async function runScan(payload: { variant?: 'broken' | 'fixed'; url?: string }) {
     setLoading(true);
     setError(null);
@@ -136,7 +142,7 @@ export default function Scans() {
         </CardHeader>
         <CardBody className="flex flex-col gap-4 px-4 pb-4 sm:px-6 sm:pb-6">
           <p className="m-0 text-base text-[#e6dfef]">
-            Scan any public website or click Scan Haunted Bank to compare static axe-core findings with hidden keyboard, focus, and status barriers.
+            Scan any website or click Scan Haunted Bank to compare static axe-core findings with hidden keyboard, focus, and status barriers.
           </p>
 
           <form
@@ -145,16 +151,20 @@ export default function Scans() {
               e.preventDefault();
               const trimmed = urlInput.trim();
               if (!trimmed) {
-                setError('Enter a public URL to scan (for example, https://www.w3.org/WAI/demos/bad/before/home.html).');
+                setError('Enter a URL to scan (for example, https://www.w3.org/WAI/demos/bad/before/home.html).');
                 return;
               }
-              void runScan({ url: trimmed });
+              if (trimmed === hauntedBankUrl) {
+                void runScan({ variant: 'broken' });
+              } else {
+                void runScan({ url: trimmed });
+              }
             }}
           >
             <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
               <div>
                 <label htmlFor="scan-url-input" className="mb-1 block text-sm font-semibold text-[#e0d7ef]">
-                  Public URL
+                  URL
                 </label>
                 <input
                   id="scan-url-input"
@@ -191,7 +201,7 @@ export default function Scans() {
                 startContent={<Globe size={15} aria-hidden="true" />}
                 className="ha-tone-btn min-h-11 px-4 font-semibold text-white"
               >
-                {loading ? 'Scanning…' : 'Scan Public URL'}
+                {loading ? 'Scanning…' : 'Scan URL'}
               </Button>
               <Button
                 type="button"
@@ -199,7 +209,7 @@ export default function Scans() {
                 variant="flat"
                 isDisabled={loading}
                 onPress={() => {
-                  setUrlInput('');
+                  setUrlInput(hauntedBankUrl);
                   void runScan({ variant: 'broken' });
                 }}
                 className="min-h-11 border border-[#8e7ca7] bg-[#211c32] px-4 font-semibold text-white hover:bg-[#31294a]"
@@ -210,7 +220,7 @@ export default function Scans() {
           </form>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-            <span className="font-semibold text-ink">Try a verified public URL:</span>
+            <span className="font-semibold text-ink">Try a verified URL:</span>
             {[
               { label: 'W3C BAD Demo (Inaccessible)', url: 'https://www.w3.org/WAI/demos/bad/before/home.html' },
               { label: 'W3C BAD Demo (Accessible)', url: 'https://www.w3.org/WAI/demos/bad/after/home.html' },
