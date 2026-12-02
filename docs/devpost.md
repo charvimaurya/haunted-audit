@@ -23,7 +23,7 @@ Scanners find violations. Haunted Audit tests whether critical journeys can actu
 | **Problem** | Finding accessibility violations does not establish whether people can complete critical tasks. |
 | **Innovation** | An integrated accessibility guardrail connecting developer empathy, agent-assisted investigation, human-approved remediation, independent verification and regression protection. |
 | **Proof** | axe-core detected 3/6 planted barriers · 10/10 correct scripted keyboard verdicts · 5/5 scripted repairs verified · 5/5 regression validations. |
-| **Built with Kiro** | 26 specs · 9 steering files · 7 custom agents · 4 skills plus 4 workflow guides · 2 hooks · MCP · Kiro Power · Kiro Crew |
+| **Built with Kiro** | 26 specs · 9 steering files · 7 custom agents · 4 skills + 4 workflow guides · 2 hooks · MCP · Kiro Power · Kiro Crew |
 | **Category** | Costume Contest |
 | **Vision** | Continuous accessibility protection for critical digital journeys across industries. |
 
@@ -52,7 +52,7 @@ Emma is fictional. The problem is not.
 
 | **95.9%** | **56.1** | **51%** |
 |---|---|---|
-| Sampled homepages with detectable WCAG failures | Average detected accessibility errors per homepage | Homepages with missing form input labels |
+| Sampled homepages with detectable WCAG failures | Average detected accessibility errors per homepage | Homepages with at least one missing form input label|
 
 *Source: [WebAIM Million 2026](https://webaim.org/projects/million/), February 2026.*
 
@@ -226,7 +226,7 @@ Kiro didn't just change what we built. It changed how we approached engineering 
 
 | **26** | **9** | **7** | **4** | **2** |
 |---|---|---|---|---|
-| Specs | Steering files | Custom agents | Skills plus Workflow guides| Hooks |
+| Specs | Steering files | Custom agents | Skills + Workflow guides| Hooks |
 
 **Plus MCP integration, Kiro Power and a dedicated Kiro Crew application.**
 

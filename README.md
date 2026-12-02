@@ -1,16 +1,32 @@
+![Haunted Audit](haunted-audit-banner.png)
+
 # Haunted Audit
 
-Kiroween 2026, Costume Contest — built by **Shilpa, Emma & Charvi**. An accessibility engineer for AI-built applications.
+Kiroween 2026, Costume Contest — built by **Shilpa, Emmanuel & Charvi**. The accessibility guardrail for every web application.
+
+🌐 [Live demo](https://haunted-audit.vercel.app) · 🌙 [Night Watch (Kiro Crew app)](https://github.com/charvimaurya/haunted-audit-crew) · 📝 [How we used Kiro](docs/kiro-writeup/README.md) · Licence: MIT
+
+### Measured results (synthetic Haunted Bank tests)
+
+| Check | Result |
+| --- | --- |
+| Planted barriers found by axe-core | 3 of 6 (the payment blocker was missed) |
+| Scripted keyboard verdicts correct | 10 of 10 |
+| Voice-command journey blocked before the fix / completed after | 5 of 5 / 5 of 5 |
+| Scripted Exorcist fixes verified | 5 of 5 |
+| Regression Guard (PASS → FAIL → PASS) | 5 of 5 |
 
 ## Judge Quick Start
 
-### Option 1: Live Link (when deployed)
-1. Open `[live link]` in Chrome or Edge and click **Possess This App** (opens **Journeys** at `/app/journeys`), then open **Haunted Bank** in **Possession Mode** (`/app/journeys/possession`).
+### Option 1: Live Link (no setup)
+1. Open https://haunted-audit.vercel.app in Chrome or Edge and click **Possess This App** (opens **Journeys** at `/app/journeys`), then open **Haunted Bank** in **Possession Mode** (`/app/journeys/possession`).
 2. Leave **Fixture** on `broken`, type any made-up **Recipient** and **Amount** (e.g. `Test Ghost` and `50.00`), then press `Tab` through **Reference** toward **Send Payment** (or switch to **Voice** and click **Simulate Voice Step** / **Push to talk**).
 3. Watch `Tab` skip the non-focusable `<div id="pm-send-payment">` (`TARGET_NOT_FOCUSABLE`) beside **Send Payment** and reveal **Broken Control: Send Payment** plus **Go to Fixes Page**.
 4. Click **Go to Fixes Page** (opens `/app/fixes` / `/app/fixes/:runId`), then click **Propose a fix**, **Approve Fix**, **Replay both journeys** (Verify), and **Put the bug back and run both tests** (Regression Guard).
 5. Switch **Fixture** back to `fixed` in **Possession Mode** and repeat the payment flow to observe `Journey clear` (`Sent EUR ...`) and run persistence in `localStorage` across **Reports** and **Fixes**.
 6. Open **Scans** (`/app/scans`) to see the **6 / 3 / 3** Haunted Bank controlled experiment (`docs/controlled-experiment.md`) or scan any public `http(s)` URL with live axe-core + hidden-barrier probes.
+
+The backend runs on a free hosting plan, so the first run after a quiet period can take up to a minute.
 
 ### Option 2: Run in GitHub Codespaces (browser, ~5 minutes)
 1. Click **Code -> Codespaces -> Create codespace on main** (`.devcontainer/devcontainer.json` installs Python, Chromium, and dashboard packages).
@@ -40,6 +56,31 @@ Two pages live in `fixtures/haunted_bank/index.html`:
 - `?variant=fixed` uses real `<label>` elements and a native submit `<button>`. `Enter` or voice activation on that button shows the payment confirmation.
 
 The React dashboard (`/app/*`) records Manual E2E runs in `localStorage` (alongside FastAPI `/runs` when online), visualizes scanner vs. behavioral findings (`6 known / 3 axe-core / 3 hidden` for Haunted Bank, or live counts for scanned public URLs), and walks human-in-the-loop **Fixes** (`Find -> Fix -> Verify -> Regression`). Numbers stay `--` until measured.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  subgraph Entry["Entry points"]
+    D["Web dashboard"]
+    K["Kiro IDE / MCP"]
+    N["Night Watch (Kiro Crew)"]
+  end
+  D --> API
+  K --> API
+  N --> API
+  API["FastAPI orchestration<br/>URL checks · rate limits · run state"] --> INV["Investigation<br/>axe-core · keyboard agent · voice-command agent · Ghost Hunter"]
+  INV --> EX["Exorcist<br/>proposes a targeted fix"]
+  EX --> GATE{"Human approval"}
+  GATE -->|approved| VER["Verifier<br/>replays both journeys on a patched copy"]
+  GATE -->|rejected| STOP["No change"]
+  VER --> VERD["Checker verdict<br/>VERIFIED or BLOCKED"]
+  VERD --> RG["Regression Guard + evidence<br/>Playwright test · SQLite run history · reports"]
+  RG --> NW["Night Watch<br/>scheduled re-check"]
+  NW -.->|returning barrier| INV
+```
+
+AI assists, a person approves, and a rule-based checker decides the result. Fixes are only ever applied to temporary copies.
 
 You do not need an API key to explore this. **Scripted (0 tokens)** mode works locally with zero keys. **LLM model** mode is optional and supports **Groq** free-tier (`GROQ_API_KEY` with `qwen/qwen3.8-27b` by default when `LLM_PROVIDER=auto`) or **Amazon Bedrock** (Claude when AWS credentials are configured).
 
@@ -111,7 +152,7 @@ Set up and launch Haunted Audit from this folder. Do not invent credentials and 
 
 1. Confirm Python is 3.11 or newer and Node.js is installed. If Python 3.11 is missing, stop and tell me how to install it.
 2. Create a virtual environment at .venv with that Python. Install packages from requirements.txt into .venv. Then install Chromium for Playwright with: .venv/bin/python -m playwright install chromium
-3. If .env does not exist, copy .env.example to .env. Leave the AWS placeholder values as they are. Do not open, print, or edit any real secrets. Scripted mode must work with those placeholders.
+3. If .env does not exist, copy .env.example to .env. Leave the placeholder values as they are. Do not open, print, or edit any real secrets. Scripted mode must work with those placeholders.
 4. If dashboard/.env does not exist, copy dashboard/.env.example to dashboard/.env and leave VITE_API_URL blank.
 5. In one terminal, from the repo root, start the API and leave it running:
    .venv/bin/python -m uvicorn agent.api.main:app --host 127.0.0.1 --port 8000
@@ -212,7 +253,7 @@ npm run build
 
 If **Backend** health in Settings shows offline, the first terminal is not running on port `8000`.
 
-## How the pieces fit
+## Inside one keyboard run
 
 ```mermaid
 flowchart LR
@@ -268,18 +309,18 @@ python -m agent.eval.run_eval
 
 The default command includes `llm` and `scripted`. The decision is **GO** only when the LLM meets 4 of 5 on both variants. Otherwise it is **NO-GO**. Outputs land in `artifacts/eval/results.json` and `artifacts/eval/results.md`. Those folders are gitignored.
 
-Scripted walker, 5 runs each, measured on one machine:
+Scripted walker, 5 runs each, measured on 27 Nov 2026 (full run IDs in `docs/eval.md`):
 
 | mode | variant | correct | avg steps | avg latency | reliable |
 | --- | --- | --- | --- | --- | --- |
-| scripted | broken | 5 of 5 | 18.0 | 898 ms | yes |
-| scripted | fixed | 5 of 5 | 14.0 | 756 ms | yes |
+| scripted | broken | 5 of 5 | 20.0 | 10,334 ms | yes |
+| scripted | fixed | 5 of 5 | 16.0 | 8,619 ms | yes |
 
 LLM mode in that recorded eval table was not scored because Amazon Bedrock credentials were not configured at the time. You can run live LLM checks locally via Groq free-tier (`GROQ_API_KEY` + `LLM_PROVIDER=auto`) or Amazon Bedrock, starting with `python -m agent.eval.preflight`. Those missing runs are not a model accuracy. Re-run the eval on your machine to reproduce the scripted numbers.
 
 ## Kiro
 
-Specs, steering rules, and the axe-on-save hook live in `.kiro/`. Rules decide anything that must be the same every time. The model is used only where judgement helps. A human approves anything that changes code.
+Built with Kiro throughout: 26 specs, 9 steering files, 7 custom agents, 4 skills plus 4 workflow guides, 2 hooks, two MCP servers, a Kiro Power and a Kiro Crew app (Night Watch). The QA and Reviewer agents ran from the Kiro CLI on pull requests. Rules decide anything that must be the same every time, the model is used only where judgement helps, and a human approves anything that changes code. Full write-up with links to every file: [`docs/kiro-writeup/README.md`](docs/kiro-writeup/README.md).
 
 ## Layout
 
@@ -300,7 +341,9 @@ Specs, steering rules, and the axe-on-save hook live in `.kiro/`. Rules decide a
 | `requirements.txt` | Python packages |
 | `.env.example` | Placeholder environment variables |
 | `.kiro/` | Specs, steering, skills, and the axe-on-save hook |
-| `docs/` | Team plans, archived notes, controlled experiment write-up (`controlled-experiment.md`), judge deck, and evidence |
+| `mcp_server/` | Seven-tool MCP server used by the Kiro Power |
+| `.kiro/powers/haunted-audit/` | Kiro Power: MCP config, steering, tool reference and workflow |
+| `docs/` | Devpost story, Kiro write-up, controlled experiment, eval results, deployment, evidence and judge deck |
 
 ## Tools we used
 
@@ -325,7 +368,7 @@ Specs, steering rules, and the axe-on-save hook live in `.kiro/`. Rules decide a
 ## Known issues
 - **Internal test details.** A direct API call to `POST /runs` without `recipient` and `amount` (pytest, the eval scripts, the command line, Night Watch) still uses one built-in made-up name and amount: `INTERNAL_DEFAULT_DETAILS` in `agent/keyboard_agent/models.py`. That default is never sent to the dashboard as a typed value and never fills in a field. The same name also appears as test input in `agent/tests/` and `agent/eval/run_voice_eval.py`. The full list is in `docs/user-typed-test-details-audit.md`.
 - **Design image.** The frozen v7 design image (`design/Haunted_Audit_Final_UI_v7.png`) shows an example name in the Recipient field. The app does not copy it.
-- **Public URL deploy & Bedrock LLM:** Live cloud deployment and optional Amazon Bedrock evals remain inactive without AWS/Vercel credentials (`docs/handover.md`). Groq free-tier LLM (`agent/keyboard_agent/groq_client.py`) works locally when `GROQ_API_KEY` and `LLM_ENABLED=true` are set in `.env`.
+- **AI mode on the live site:** AI mode is off on the public demo (`LLM_ENABLED=false`), so the live site runs in scripted mode. Groq (`GROQ_API_KEY`) or Amazon Bedrock can be enabled locally in `.env`.
 
 ## Kiro Integration
 
@@ -340,7 +383,7 @@ The Haunted Audit Power (`mcp_server/` + `.kiro/powers/haunted-audit/`) exposes 
 ```json
 {
   "mcpServers": {
-    "haunted-audit": {
+    "haunted-audit-power": {
       "command": "python",
       "args": ["-m", "mcp_server.server"],
       "cwd": "${workspaceFolder}",
@@ -357,9 +400,9 @@ The Haunted Audit Power (`mcp_server/` + `.kiro/powers/haunted-audit/`) exposes 
 
 4. Reconnect MCP servers in Kiro to inspect the seven tools.
 
-### Skills
+### Workflow guides
 
-| Skill | Purpose |
+| Guide | Purpose |
 | --- | --- |
 | `audit-component` | Scan a modified file route with `scan_file` and group findings by deterministic severity |
 | `keyboard-journey` | Run `run_journey` and poll `get_run` to catch focus/activation barriers |
