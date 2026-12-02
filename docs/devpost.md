@@ -1,194 +1,434 @@
-<!--
-FINAL Devpost story for Haunted Audit (Kiroween 2026, Costume Contest).
-Paste everything below this comment into Devpost's "About the project" box.
+![Haunted Audit](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/haunted-audit-banner.png?v=2)
 
-BEFORE YOU PUBLISH (this comment does not show on Devpost; delete it anyway):
-1. Every [bracket] is a number or link that only exists once it is measured or live.
-   Fill it from a real run, or delete the whole sentence. Never publish a bracket.
-2. Lines followed by an "IF:" comment depend on work due by 27-29 Nov. If that work
-   is not done, delete the line, not just the marker.
-3. Re-check the WebAIM figures on webaim.org/projects/million on submission day.
-4. Preview on Devpost and check the $$ maths renders.
--->
+### The accessibility guardrail for every web application.
 
-> *"Can every customer finish?"*
-> Scanners count errors. Haunted Audit lives the journey, proves the fix, and catches the ghost when it comes back.
+**Accessibility is a human need, a business responsibility and an engineering opportunity.**
 
-**An AI agent tries to pay using only a keyboard or only voice commands, gets stuck, and we prove the fix.**
+**Feel the barrier. Fix the cause. Prove the journey. Prevent its return.**
 
-## Inspiration
+Scanners find violations. Haunted Audit tests whether critical journeys can actually be completed.
 
-Meet Emma (a persona, not a real customer). She can't use a mouse: some days she uses only a keyboard, other days she uses voice control. She opens her bank to pay a €50 electricity bill, types the recipient and the amount, and presses Tab to reach **Send Payment**.
+*Every critical journey. Every industry. Every user.*
 
-Focus jumps straight past it. She tries her voice instead and says "click Send Payment". Nothing happens. The button looks perfect. It just isn't a button, and it has no name a voice command can find. Emma can't pay.
+🌐 [**Live Application**](https://haunted-audit.vercel.app/) · 📊 [**Explore Our Vision**](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2Fcharvimaurya%2Fhaunted-audit%2Frefs%2Fheads%2Fmain%2Fdocs%2FHaunted_Audit_Deck_V1.pptx)
 
-Emma is not rare. In 2026, WebAIM tested the top one million home pages and found detectable WCAG failures on **95.9%** of them, about **56 errors** per page. (Source: [WebAIM Million, February 2026](https://webaim.org/projects/million/): "95.9% of home pages had detected WCAG 2 failures", "an average of 56.1 errors per page"; checked 25 Nov 2026.) And AI now writes more and more of the code that ships those pages, faster than anyone can test by hand.
-
-So we built a test bank and planted **six** real barriers in it. Then we ran an industry-standard scanner (axe-core) on it. It found three:
-
-$$\frac{\text{barriers found by the scanner}}{\text{barriers planted}} = \frac{3}{6}$$
-
-The one that actually stops Emma paying, a `div` pretending to be a button, was **invisible** to it. That was our "aha". Scanners answer *"how many rules failed?"* Nobody was answering *"can a person actually finish?"*
-
-Halloween gave us the language. A barrier is a **ghost**: you can't see it, but it stops you. An approved fix is an **exorcism**. And a bug that sneaks back in a later release is a **returning ghost**. Most tools forget about that last one. We built a whole product around catching it.
-
-## What it does
-
-Haunted Audit is an **accessibility guardrail for AI-built apps**. It runs one loop: **feel → fix → prove → prevent → watch.**
-
-1. **Feel the barrier.** A keyboard agent (Tab, Enter, type, read focus, never click) and a voice agent (acts only by a control's visible name, like a voice-control user) try to send €50 on our synthetic Haunted Bank. A **rule-based checker, not the AI**, decides **PASSED** or **BLOCKED**, with a reason such as `TARGET_NOT_FOCUSABLE`.
-2. **Possess yourself.** Switch on **Possession Mode**: your mouse is locked out, a focus trail shows where the keyboard really goes, and a ghost appears *beside* the control that blocks you, never on top of it. Empathy first, then the fix.
-3. **Exorcise.** The Exorcist explains the cause in plain English and proposes the smallest fix. **Nothing changes until a person presses Approve.** Approving plays a short exorcism; Calm mode shows the same result with zero motion.
-4. **Prove it.** The Verifier applies the approved fix to a *copy* and replays **both** journeys, keyboard and voice, each with its own run ID. BLOCKED becomes VERIFIED, on screen, side by side.
-5. **Prevent the return.** Every verified fix becomes a Playwright journey test. Put the bug back and the test fails at once; restore the fix and it passes.
-6. **Watch every night.** **Night Watch**, our Kiro Crew app, re-runs the journey and reports a returning ghost in plain English. Its 02:00 job runs in Crew; on Windows the check itself still runs by hand or from Kiro IDE (see Challenges).
-
-The returning-ghost guard, five runs in a row, straight from our terminal:
-
-```text
-Run 5 of 5
-  fix applied   PASS
-  fix removed   FAIL   Error: Send Payment is not keyboard focusable: 30 presses of Tab never reached it
-  fix restored  PASS
-  GUARD_WORKS
-
-GUARD_WORKS 5 of 5
-```
-
-**Try it:** [live link] · No login. Payments are fake; the bank is ours.
-
-## How we built it
-
-**In one line:** developers, the dashboard and Night Watch all send work through one safe API. Agents try the real journey, a human approves every fix, and fixed rules plus saved tests prove the result.
-
-### Two layers of agents, kept apart on purpose
-
-| Layer | Agents | Job |
-|---|---|---|
-| **Build time (Kiro)** | Planner, Architect, Developer, QA, Reviewer, Deployer, Monitor | Build Haunted Audit itself, with human approval gates |
-| **Run time (Haunted Audit)** | Keyboard user, Voice user, Exorcist, Verifier, Night Watch reporter | Find, fix, prove and guard the customer journey |
-
-### Rules where rules work, AI where judgement helps
-
-The verdict, the severity and the regression check are **rules**: the same answer every time. AI does only what needs judgement: moving through a page like a person, explaining a cause, proposing a fix. The AI never grades itself.
-
-Reliability rule for anything AI does: it counts only if it passes at least 4 of 5 repeat runs.
-
-$$\text{pass rate} = \frac{\text{correct runs}}{5} \geq 0.8$$
-
-Every number we show carries the mode that produced it, `scripted` or `llm`. If something was not measured, the screen says `--`. We wrote a guard test that fails the build if any page shows a made-up result.
-
-### Stack
-
-| Layer | Tech |
-|---|---|
-| Agents | Python, Playwright, nine keyboard-only tools; scripted mode, or Strands Agents with Claude on Amazon Bedrock |
-| Verdict | Deterministic rule checker |
-| API | FastAPI, live steps over Server-Sent Events, SQLite evidence log, rate limits, an AI cost cap, a private-address URL guard |
-| Hosting | Docker, ready for **Amazon ECS Express Mode**; dashboard built with React, Vite, Tailwind <!-- Not deployed on 25 Nov 2026 (no AWS resources). Once item 9 is live, change to: "Docker on Amazon ECS Express Mode, dashboard (React, Vite, Tailwind) on Vercel" --> |
-| Proof | pytest and Hypothesis, Vitest with axe, Playwright journey tests in GitHub Actions |
-
-## How we used Kiro
-
-Everything lives in `.kiro/` at the repo root: **23 specs, 9 steering files, 7 custom agents, 4 skills, 2 hooks, an MCP server and a Kiro Power.** <!-- Recount these from .kiro/ on submission day --> Here is what each one actually changed.
-
-### Four Kiro apps, four different jobs
-
-| Kiro app | What it did for us | How it felt different |
-|---|---|---|
-| **IDE** | Specs, custom agents, steering, hooks, our Power. Where the product was built. | The home base: plan, build and review in one place |
-| **CLI** | Ran the `qa` and `reviewer` agents on every pull request from PR #10 on | Repeatable. Same command, same checks, no clicking |
-| **Web** | Fixed a tester-reported accessibility bug (issue #8: pipeline steps ignored arrow keys and every step was a Tab stop) on its own branch and opened a pull request <!-- IF: Kiro Web run is done --> | Hands-off. We gave it the issue; it came back with a PR. A human still reviewed and merged it ([PR #n]) |
-| **Crew** | Night Watch, a nightly app with its own agent, skill, MCP server and cron job ([repo](https://github.com/charvimaurya/haunted-audit-crew)) | Its job runs while we sleep. Getting its agent to reach its own tool on Windows is still open |
-
-### Custom agents that keep each other honest
-
-- **QA** (`claude-sonnet-4.6`) may write to **one file only**, `evals/cases.yaml`. It can record a failure but can never "fix" a test to raise a score.
-- **Reviewer** (`claude-opus-4.6`) is **read-only** and runs on a **different model** from the Developer, so every change gets a genuine second opinion. It loads our accessibility skills and ends every review with *"No serious issue open"* or a list.
-- On PR #5, the Reviewer caught that our *own* Send Payment button had 2.57:1 contrast. axe skips gradients, so no scanner would have seen it. We fixed it to 5.37:1 before merging.
-
-### Spec-driven, not vibe-driven
-
-Every feature started as a spec: requirements, then design, then numbered tasks. When our dashboard's bank panel couldn't take a payment by any route, a bug-fix spec made us **diagnose before touching a line**: the panel was a picture of a bank, not the test page. We used vibe mode for small, safe edits; for anything that touched the verdict, specs saved us from ourselves.
-
-### Steering: write the rules down once
-
-Nine steering files hold the rules Kiro follows every time: the stack, our accessibility rules (16px text, 3px focus ring, keyboard only), a **data contract** for every result, and *"never show a number we did not measure"*. That last rule removed **13 made-up results** from our own dashboard.
-
-### Hooks that guard as code is written
-
-On save, a hook scans the file for form fields with no label. It's a plain shell command with no model call: **[n] seconds** from save to finding in Kiro. On the bank page it reports exactly one thing, the unlabelled Amount field. <!-- IF: hook timing measured -->
-
-### MCP and a Kiro Power
-
-Our MCP server gives Kiro chat a `scan_page` tool. It reads only files in the workspace, refuses web URLs, and never changes code. We packed it with our skills into a **Kiro Power** that anyone can install from a folder, and tested a clean install from scratch.
-
-### Property-based testing
-
-Hypothesis checks properties, not examples. In Night Watch it checks hundreds of random combinations of run status and verdict, including odd values, and confirms that a blocked fixed page is a returning ghost and a crashed run is "could not check", **never** a fake pass or fake failure. It also checks that every report survives a save-and-reload unchanged.
-
-### Skills
-
-Four skills: `wcag-ghost-mapper` (explain a finding in WCAG terms), `accessible-ui-review`, `exorcise-fix` and `journey-test-writer`. A fresh Kiro sub-agent, asked only to "review this UI", picked `accessible-ui-review` on its own and found **four serious issues** in our own Run button. We fixed all four.
-
-## Challenges we ran into
-
-- **The scanner couldn't see the barrier that mattered most.** Three of our six planted barriers are invisible to axe, including the one that stops the payment. That proved the idea, and it meant we had to build real keyboard and voice journeys, not just another scanner.
-- **Measuring the AI honestly.** For most of the build we had no Bedrock access, so all 10 early AI runs never reached the model. Instead of showing a guess, we logged it, demoed the scripted agent (10 of 10 correct), and kept AI accuracy at "not measured" until we could run it: **[x] of 5** on the haunted page and **[y] of 5** on the fixed one. <!-- IF: LLM eval run -->
-- **A demo bank that couldn't take a payment.** Our first dashboard showed a drawing of a bank. A Kiro spec walked us through finding that before we changed anything.
-- **Our own UI had ghosts.** Faint text at 2.76:1, a 2px focus ring, an emoji mascot whose colour never showed its state. A spooky interface is easy; a spooky interface that passes its own audit is not. Today axe finds **0 issues on all 20 pages** in normal, Calm and high-contrast modes.
-- **Kiro Crew is new.** Night Watch installs, is trusted and runs its nightly job, but on Windows Crew's agent could not reach the app's MCP server (`mcp_gateway=off`). We asked in the Kiro Discord, kept the honest limitation in our README, and made the agent say "could not check" instead of guessing.
-- **Building in layers instead of slices.** We rebuilt the dashboard three times while the end-to-end loop waited. We changed course: thinnest working loop first, merge small and often.
-
-## Accomplishments that we're proud of
-
-- **The returning ghost is caught, every time:** `GUARD_WORKS 5 of 5`, and Night Watch caught one on 24 Nov when we put the bug back on purpose (a manual run; evidence in its repo).
-- **The voice agent sees what a voice user sees.** On the haunted page: *"Could not activate Send Payment: no accessible role or name"*, 5 of 5. On the fixed page: payment confirmed, 5 of 5.
-- **One approval fixes both journeys.** A single human-approved fix turns keyboard *and* voice from BLOCKED to VERIFIED on the patched copy.
-- **The AI never grades itself.** Rules decide every verdict; a person approves every change; every fix is proven on a copy first.
-- **We ate our own cooking.** Haunted Audit's own UI: 0 axe issues on 20 pages, 0 of 20 pages failing a keyboard-only walk, and a Calm mode with zero animation.
-- **Benchmark:** [n] labelled cases, including clean pages that should find nothing: precision [x], recall [y]. <!-- IF: benchmark done -->
-
-$$\text{Precision} = \frac{TP}{TP + FP} \qquad \text{Recall} = \frac{TP}{TP + FN}$$
-
-## What we learned
-
-- **"Can a person finish?" is a different question from "how many errors?"** Half of our planted barriers were invisible to an automated scan.
-- **Keep AI out of the verdict.** Splitting the agent (which may vary) from the checker (which never does) made every result repeatable and trustworthy.
-- **Honest beats impressive.** "Scripted, 10 of 10" is worth more than an AI number we can't back up. Our UI shows `--` rather than a guess.
-- **Specs, steering and agents turn Kiro into a team, not a chatbot.** A read-only Reviewer on a different model caught things the builder never would.
-- **Nothing is done until a returning ghost would be caught.** A fix tested once is a promise. A fix that becomes a test is proof.
-
-## What's next for Haunted Audit
-
-- A **screen-reader agent** alongside keyboard and voice.
-- Fixes delivered as reviewed pull requests, with journey checks on **every** pull request.
-- Sessions with assistive-technology users, reported only with their consent.
-- Two to three pilots with banks, fintechs or agencies in Q1 2027, on journeys like onboarding, applications and checkout.
-
-## Trust and limits
-
-- **Agents act only on our own synthetic Haunted Bank.** No real accounts, money or customer data.
-- Every fix needs **human approval** and a passing replay. We never claim WCAG compliance or certification.
-- The live site runs scripted mode by default, with rate limits and an AI cost cap, so no visitor can run up a bill.
-- **AI disclosure:** built in Kiro. Claude helped on some coding tasks through Kiro, and six early dashboard commits were prototyped in Cursor, then reviewed and reworked in Kiro. Our devlog lists them by commit.
+💻 [**Source Code — Haunted Audit**](https://github.com/charvimaurya/haunted-audit) · 🌙 [**Night Watch — Kiro Crew App**](https://github.com/charvimaurya/haunted-audit-crew)
 
 ---
 
-*Built for Kiroween 2026 by Shilpa, EMMANUEL and Charvi, between 8 November and 4 December 2026.* <!-- Check the start date against the devlog: the team plan says building started 4 Nov -->
+## 🟠 Haunted Audit at a Glance
 
-**Our question stays the same: can every customer finish? Now we can prove it, and keep proving it every night.** 👻
+| | |
+|---|---|
+| **Problem** | Finding accessibility violations does not establish whether people can complete critical tasks. |
+| **Innovation** | An integrated accessibility guardrail connecting developer empathy, agent-assisted investigation, human-approved remediation, independent verification and regression protection. |
+| **Proof** | axe-core detected 3/6 planted barriers · 10/10 correct scripted keyboard verdicts · 5/5 scripted repairs verified · 5/5 regression validations. |
+| **Built with Kiro** | 26 specs · 9 steering files · 7 custom agents · 4 skills plus 4 workflow guides · 2 hooks · MCP · Kiro Power · Kiro Crew |
+| **Category** | Costume Contest |
+| **Vision** | Continuous accessibility protection for critical digital journeys across industries. |
 
-<!--
-KIRO CREW FIELD (separate Devpost field, not part of the story above). Paste into the Kiro Crew app field:
+## Our Impact
 
-Repo: https://github.com/charvimaurya/haunted-audit-crew
+| Impact | Value Proposition |
+|---|---|
+| **❤️ Human** | Enable independent access to essential digital services for people with disabilities. |
+| **📈 Business** | Help reduce abandoned journeys, release risks and recurring remediation costs. |
+| **⚙️ Technical** | Turn accessibility findings into actionable repairs, verified outcomes and repeatable regression tests. |
+| **🌍 Societal** | Promote inclusive digital experiences across industries and public services. |
 
-Night Watch is a Kiro Crew app that guards Haunted Audit after the demo ends. Every night it re-runs the Send Payment journey in scripted mode: the broken page must be blocked and the fixed page must pass. If a fixed page breaks again, it reports a "returning ghost" in plain English and names the reason, for example "the pay button could not be reached with the keyboard".
+## The Invisible Barrier — What Inspired Us
 
-What it contains: a nightly cron job, a report agent, a reporting skill, and an MCP server (FastMCP) with one tool, run_night_watch. It was planned in a Kiro spec (requirements, design, tasks), built task by task with a test-on-save hook, and has 94 tests, including two Hypothesis property tests.
+Meet Emma. He needs to pay his €50 electricity bill.
 
-Proof in the repo: we brought a fixed bug back on purpose, Night Watch caught it (returning_ghost, TARGET_NOT_FOCUSABLE), and after restoring the fix it reported all as expected. Kiro IDE chat calls the same MCP tool successfully.
+His keyboard reaches the recipient, amount and reference fields, but skips the payment button.
 
-Honest limitation: on Kiro Crew 0.13.1 for Windows, the app installs, is trusted and its nightly job runs, but Crew's agent could not reach the app's MCP server (gateway log: mcp_gateway=off). The agent reports "could not check" rather than guessing. We have asked the Kiro community and documented it in the README.
--->
+**To the developer, the application works.**
+
+**To Emma, it doesn't.**
+
+Emma is fictional. The problem is not.
+
+### Accessibility Remains a Critical Gap
+
+| **95.9%** | **56.1** | **51%** |
+|---|---|---|
+| Sampled homepages with detectable WCAG failures | Average detected accessibility errors per homepage | Homepages with missing form input labels |
+
+*Source: [WebAIM Million 2026](https://webaim.org/projects/million/), February 2026.*
+
+As AI-assisted development accelerates software creation, accessibility verification must become an integral part of the development lifecycle.
+
+We introduced six known accessibility barriers into Haunted Bank, our synthetic banking application, and tested it using axe-core.
+
+**Six barriers planted. Three detected. The critical payment blocker was missed.**
+
+Finding violations is not the same as proving someone can finish.
+
+**That is the gap we wanted to bridge. So we built Haunted Audit.**
+
+---
+
+## 🎮 Don't Just See the Barrier. Experience It.
+
+Try Haunted Audit through our [interactive journeys](https://haunted-audit.vercel.app/app/journeys).
+
+1. **Experience:** Select Haunted Bank and attempt the broken keyboard journey.
+2. **Investigate:** Run keyboard and voice-command tests to identify the barrier.
+3. **Repair:** Review and approve the proposed native-button fix.
+4. **Verify:** Replay both journeys and watch the red ghost turn green.
+5. **Protect:** Reintroduce the defect and watch Regression Guard catch it.
+
+**BLOCKED → FIXED → VERIFIED → PROTECTED**
+
+*All transactions are synthetic. Free-tier backend hosting may delay the first request following inactivity.*
+
+---
+
+## 🛡️ What We Built
+
+One connected accessibility protection lifecycle, from discovering barriers to preventing their return.
+
+| Capability | What It Delivers |
+|---|---|
+| **01 · Discover** | Identify detectable accessibility violations. |
+| **02 · Possession Mode** | Experience specific keyboard and voice-command interaction barriers. |
+| **03 · Ghost Hunt** | Connect failed interactions to technical causes and human impact. |
+| **04 · Exorcist** | Propose targeted repairs for developer approval. |
+| **05 · Verifier** | Independently replay repaired journeys. |
+| **06 · Regression Guard** | Protect verified repairs with repeatable Playwright tests. |
+| **07 · Night Watch** | Revisit protected journeys and report returning accessibility barriers or unavailable checks. |
+
+In Haunted Bank, an inaccessible clickable `div` blocks both tested interaction methods. A targeted native-button repair restores the journey.
+
+**One defect. Two blocked interaction methods. One excluded customer.**
+
+### Our Differentiator — The Returning Ghost
+
+What happens when a repaired accessibility defect returns?
+
+| Repair Applied | Defect Reintroduced | Repair Restored |
+|---|---|---|
+| 🟢 **PASS** | 🔴 **FAIL** | 🟢 **PASS** |
+
+A successful repair becomes more valuable when a repeatable test protects it.
+
+Haunted Audit complements established accessibility scanners and specialists by connecting discovery, developer empathy, remediation, verification and regression protection in one workflow.
+
+We don't just ask, *"How many accessibility errors exist?"*
+
+We ask, **"Can the user complete the journey — and will it still work tomorrow?"**
+
+**AI assists. Humans approve. Deterministic checks verify.**
+
+---
+
+## 🌍 One Workflow. Many Critical Journeys.
+
+| **Essential Services** | **Commerce & Finance** | **Work & Digital Services** |
+|---|---|---|
+| Banking — Send payment | Retail — Complete checkout | HR — Employee request |
+| Healthcare — Confirm appointment | Fintech — Card dispute | SaaS — Invite team member |
+| Government — Permit renewal | Subscriptions — Cancellation | Education — Registration |
+
+Haunted Bank demonstrates our evaluated end-to-end accessibility lifecycle. The additional sandboxes illustrate its cross-industry potential.
+
+**One accessibility protection lifecycle. Multiple industries. A shared human need.**
+
+### Who Buys It, Who Uses It, and Who Benefits?
+
+| Audience | Value Proposition |
+|---|---|
+| **Economic buyers** — Banks, fintechs and digital product organisations | Accessibility evidence before release and reduced journey-related risk. |
+| **Daily users** — Developers, QA teams and accessibility specialists | Actionable findings, reviewed repairs and regression checks. |
+| **Partners** — Agencies, consultancies and IT firms | Repeatable workflows and client-ready evidence. |
+| **Primary beneficiaries** — People with disabilities | More opportunities to access essential digital services independently. |
+
+Our MVP is designed for developers, evaluators and early testers. Commercial adoption and real-world pilots are our next validation milestones.
+
+---
+
+## ⚙️ How We Built It
+
+**One architecture. Two agent layers. Human accountability.**
+
+### System Architecture
+
+    ENTRY POINTS
+
+    Web Dashboard     Kiro IDE / MCP     Night Watch
+           │                │                 │
+           └────────────────┼─────────────────┘
+                            ▼
+                 FASTAPI ORCHESTRATION
+           URL validation · Rate limits · Run state
+                            │
+                            ▼
+                ACCESSIBILITY INVESTIGATION
+             axe-core · Keyboard · Voice Command
+                      Ghost Hunter
+                            │
+                            ▼
+                       EXORCIST
+                Targeted repair proposal
+                            │
+                            ▼
+                  HUMAN APPROVAL GATE
+                            │
+                            ▼
+                INDEPENDENT VERIFIER
+                Real-browser journey replay
+                            │
+                            ▼
+                 DETERMINISTIC VERDICT
+                   VERIFIED / BLOCKED
+                            │
+                            ▼
+              REGRESSION GUARD + EVIDENCE
+           Playwright · SQLite · Reports · CI
+                            │
+                            ▼
+                 NIGHT WATCH MONITORING
+                            │
+                   Returning barrier?
+                            │
+                            └── Reinvestigate
+
+### Two Agent Layers. One Engineering Philosophy.
+
+| Build-time — Kiro | Runtime — Haunted Audit |
+|---|---|
+| Planner, Architect, Developer, QA, Reviewer, Deployer and Monitor | Keyboard Agent, Voice-command Agent and Exorcist; Ghost Hunter and Verifier as deterministic runtime components |
+| Builds, tests and improves Haunted Audit | Investigates, repairs and verifies accessibility journeys |
+
+Built using real-browser automation, AI-assisted investigation and deterministic verification, Haunted Audit combines Playwright, axe-core and FastAPI with Kiro's developer ecosystem. Its optional AI mode runs on Groq by default, with Strands Agents on Amazon Bedrock as an alternative.
+
+The application frontend is deployed on Vercel, supported by a containerised backend on Render.
+
+Scripted execution provides a reproducible baseline. AI-assisted execution is identified separately, and deterministic checks establish the final journey outcome.
+
+**AI where judgement helps. Rules where certainty matters. Humans where accountability matters.**
+
+---
+
+## 💜 Built with Kiro — Five Capabilities. One Mission.
+
+Kiro didn't just change what we built. It changed how we approached engineering — from defining requirements to verifying outcomes and protecting future releases.
+
+| Kiro | Role | Contribution |
+|---|---|---|
+| **IDE** | BUILD | Spec-driven development, steering, custom agents, reusable skills and scan-on-save hooks. |
+| **CLI** | VERIFY | Repeatable QA and independent Reviewer checks before merging changes. |
+| **Web** | RESPOND | Next step: issue-driven remediation of keyboard accessibility barriers. |
+| **Crew** | MONITOR | Night Watch, our dedicated monitoring app with an agent, skill, MCP tool, scheduled job and tests. |
+| **Power** | EXTEND | Reusable accessibility scanner for the developer workspace. |
+
+### Our Kiro Engineering Toolkit
+
+| **26** | **9** | **7** | **4** | **2** |
+|---|---|---|---|---|
+| Specs | Steering files | Custom agents | Skills plus Workflow guides| Hooks |
+
+**Plus MCP integration, Kiro Power and a dedicated Kiro Crew application.**
+
+### How Kiro Transformed Our Development
+
+- **Specs before code:** Define requirements, design and success criteria before implementation.
+- **Steering with accountability:** Never display a number we haven't measured. Applying this principle, we identified and removed 13 unsupported results from our dashboard.
+- **Independent agent responsibilities:** QA cannot modify application code. Our read-only Reviewer uses a different model from the Developer.
+- **Earlier feedback:** Accessibility hooks bring detection closer to the moment defects are introduced.
+
+Our favourite thing about Kiro is how it changed our engineering mindset:
+
+**Define what working means. Build it. Prove it. Protect it.**
+
+With Kiro Power, our vision is to bring accessibility safeguards directly into the developer's workspace.
+
+---
+
+## 🌙 Night Watch — Our Kiro Crew App
+
+Accessibility regressions don't wait for developers to wake up.
+
+Night Watch is designed to revisit protected journeys, identify returning accessibility barriers and report actionable findings.
+
+Its intended monitoring lifecycle is:
+
+**Schedule → Check → Detect → Report → Protect**
+
+We demonstrated returning-ghost detection through a recorded scripted monitoring check. Scheduled execution remains limited by a documented MCP connectivity issue.
+
+Rather than report a false all-clear, Night Watch transparently reports unavailable checks.
+
+**An unchecked journey is not a verified journey.**
+
+[**Explore Night Watch — Kiro Crew Repository**](https://github.com/charvimaurya/haunted-audit-crew)
+
+---
+
+## 📊 Measured, Not Promised
+
+| Controlled Evaluation | Result |
+|---|---:|
+| Known barriers detected by axe-core | **3/6** |
+| Scripted keyboard walker — correct verdicts | **10/10** |
+| Voice-command journey blocked before repair | **5/5** |
+| Voice-command journey completed after repair | **5/5** |
+| Scripted Exorcist repairs independently verified | **5/5** |
+| Regression Guard — PASS → FAIL → PASS | **5/5** |
+| Night Watch — Returning Ghost | **Returning barrier detected** |
+
+*Results are from controlled synthetic banking scenarios, not general accessibility accuracy claims or real-customer completion statistics. Voice-command simulation and scripted monitoring evidence are distinguished from live speech recognition and autonomous scheduled execution.*
+
+### Our North Star
+
+**Verified Critical Journey Completion Rate**
+
+Can the tested journey achieve its intended outcome under the specified interaction method?
+
+We measure successful journey executions against eligible completed test runs, separating broken and repaired variants, scripted and AI-assisted execution.
+
+### Supporting Outcome Metrics
+
+| Detection & Remediation | Verification & Protection |
+|---|---|
+| Known Barriers Detected | Journey Completion by Interaction Method |
+| Verified Remediations | Regression Tests Validated |
+| Returning Ghosts Detected | Journeys Protected |
+
+Latency is secondary. Successful journey completion comes first.
+
+Our next validation milestone is measuring independent task completion with real assistive-technology users.
+
+**We measure what matters — outcomes, not just error counts.**
+
+---
+
+## 🎃 Halloween With a Purpose — Costume Contest
+
+Haunted Audit is not simply an accessibility tool wearing a Halloween costume.
+
+**Halloween is part of its functionality.**
+
+| Halloween Element | Functional Meaning |
+|---|---|
+| 🔴 **Red Ghost** | Makes an accessibility barrier visible. |
+| **Possession Mode** | Lets developers experience interaction constraints. |
+| **Ghost Hunter** | Investigates the technical root cause. |
+| **Exorcist** | Proposes the targeted repair. |
+| 🟢 **Green Guardian** | Communicates independently verified success. |
+| **Returning Ghost** | Represents a previously repaired defect returning. |
+| 🌙 **Night Watch** | Revisits protected journeys to detect regressions. |
+
+Our midnight-purple interface, haunted landscape, expressive ghosts and colour-coded workspaces make invisible accessibility barriers tangible.
+
+Optional sound, reduced-motion controls and textual outcome labels support the experience.
+
+The transformation from a red ghost to a green guardian is not simply an animation. It communicates a verified change in the tested journey's outcome.
+
+**The ghosts tell a story. The tests provide the evidence.**
+
+---
+
+## 🧩 Challenges, Accomplishments and Learnings
+
+Every challenge helped us build a more meaningful, trustworthy and resilient solution.
+
+| Challenge | What We Accomplished | What We Learned |
+|---|---|---|
+| Critical barriers missed by scanners | Combined accessibility scanning with journey testing. | Outcomes matter more than error counts. |
+| Invisible human impact | Created Possession Mode to make barriers tangible. | Empathy drives better engineering. |
+| Trustworthy AI assistance | Combined AI, human approval and deterministic verification. | AI needs accountability. |
+| Recurring accessibility defects | Built repeatable regression protection. | Prevention creates lasting value. |
+| Unsupported dashboard metrics | Removed 13 unmeasured results. | Evidence matters more than impressive numbers. |
+| Monitoring connectivity limitations | Designed transparent unavailable-check reporting. | An unchecked journey is not a verified journey. |
+
+### What Makes Us Proud
+
+We transformed an invisible accessibility barrier into an interactive experience, connected two interaction methods to one root cause, verified a targeted repair and demonstrated protection against its recurrence.
+
+Kiro helped us move beyond code-first development towards spec-driven engineering, independent quality checks and evidence-led decisions.
+
+Our greatest learning is that one inaccessible control can stand between someone and paying a bill, accessing healthcare or applying for a job.
+
+**Accessibility is not an additional feature. It is a fundamental measure of software quality.**
+
+---
+
+## 🔒 Responsible AI, Safety and Trust
+
+- Public scans are read-only and rate-limited.
+- Active journeys use synthetic applications and fictional data.
+- Every repair requires human approval.
+- Repairs are verified on isolated copies, never automatically applied to production.
+- Scripted and AI-assisted results are distinguished.
+- Unavailable checks and unmeasured outcomes are reported transparently.
+
+Haunted Audit complements accessibility specialists and testing with people with disabilities. It does not replace real-user validation or claim WCAG certification.
+
+**Intelligent assistance. Accountable engineering. Verifiable outcomes.**
+
+---
+
+## 🚀 What's Next
+
+### From One Haunted Payment to Every Critical Journey.
+
+| NOW — Prove | NEXT — Validate | LATER — Scale |
+|---|---|---|
+| Verified synthetic banking journeys | Screen-reader testing | Multi-application coverage |
+| Regression protection | Reviewed fix pull requests | Continuous CI integration |
+| Developer feedback | Reliable scheduled monitoring | Scalable browser workers |
+| Transparent evaluation | Real assistive-technology user sessions | Enterprise evidence management |
+| Kiro integration | Banking, fintech and agency pilots | Cross-industry expansion |
+
+### Proposed Commercial Direction
+
+**Free discovery scans → Team journey protection → Enterprise accessibility governance.**
+
+Customer adoption, pricing and willingness to pay will be validated through future pilots.
+
+Our ambition is to make accessibility protection an integral part of how software is designed, built, verified and continuously improved.
+
+---
+
+## 🤝 Three People. One Mission.
+
+**Shilpa** — Product vision, strategy, architecture, user experience, mentoring and Night Watch.
+
+**Emmanuel** — Software development, technical implementation and Kiro-driven engineering.
+
+**Charvi** — Technical development, testing, deployment and demo delivery.
+
+### Explore Our Kiro Journey
+
+📝 [**Bonus Blog — Our Kiro Development Journey**](INSERT_BLOG_URL)
+
+📣 [**Social Blitz — How Kiro Changed the Way We Build**](INSERT_SOCIAL_POST_URL)
+
+---
+
+## ❤️ Every User Matters
+
+Today, Emma's electricity bill.
+
+Tomorrow, a medical appointment, a university registration, an insurance claim or a job application.
+
+Thank you to AWS, Kiro and Devpost for giving us this incredible opportunity to build Haunted Audit.
+
+Please explore our vision, experience our live demo and discover what's next.
+
+We would love the opportunity to bring our vision to life:
+
+**Every critical journey. Every industry. Every user.**
+
+Because every customer deserves the opportunity to finish independently.
+
+Because software doesn't truly work until everyone can use it.
+
+### After all, every user matters.
+
+**Empathy first. Evidence next. Prevention always.**
+
+*Built with Kiro. Designed for everyone.*
+
+🟠 **Haunted Audit · Kiroween 2026 · Costume Contest**
