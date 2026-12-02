@@ -5,11 +5,12 @@ Kiroween 2026, Costume Contest — built by **Shilpa, Emma & Charvi**. An access
 ## Judge Quick Start
 
 ### Option 1: Live Link (when deployed)
-1. Open `[live link]` in Chrome or Edge.
-2. Leave **Variant** on `broken` and **Agent mode** on `scripted`, fill any made-up Recipient and Amount (e.g. `Test Ghost` and `90` or `90.55`), then click **Run Journey**.
-3. Watch the keyboard runner get blocked (`TARGET_NOT_FOCUSABLE`) beside Send Payment.
-4. Click **Approve** on the proposed fix, run **Verify**, then run **Regression** to catch the returned barrier.
-5. Switch **Variant** to `fixed` and run again to observe `PASSED`.
+1. Open `[live link]` in Chrome or Edge and click **Possess This App** (opens **Journeys** at `/app/journeys`), then open **Haunted Bank** in **Possession Mode** (`/app/journeys/possession`).
+2. Leave **Fixture** on `broken`, type any made-up **Recipient** and **Amount** (e.g. `Test Ghost` and `50.00`), then press `Tab` through **Reference** toward **Send Payment** (or switch to **Voice** and click **Simulate Voice Step** / **Push to talk**).
+3. Watch `Tab` skip the non-focusable `<div id="pm-send-payment">` (`TARGET_NOT_FOCUSABLE`) beside **Send Payment** and reveal **Broken Control: Send Payment** plus **Go to Fixes Page**.
+4. Click **Go to Fixes Page** (opens `/app/fixes` / `/app/fixes/:runId`), then click **Propose a fix**, **Approve Fix**, **Replay both journeys** (Verify), and **Put the bug back and run both tests** (Regression Guard).
+5. Switch **Fixture** back to `fixed` in **Possession Mode** and repeat the payment flow to observe `Journey clear` (`Sent EUR ...`) and run persistence in `localStorage` across **Reports** and **Fixes**.
+6. Open **Scans** (`/app/scans`) to see the **6 / 3 / 3** Haunted Bank controlled experiment (`docs/controlled-experiment.md`) or scan any public `http(s)` URL with live axe-core + hidden-barrier probes.
 
 ### Option 2: Run in GitHub Codespaces (browser, ~5 minutes)
 1. Click **Code -> Codespaces -> Create codespace on main** (`.devcontainer/devcontainer.json` installs Python, Chromium, and dashboard packages).
@@ -21,7 +22,7 @@ Kiroween 2026, Costume Contest — built by **Shilpa, Emma & Charvi**. An access
    ```bash
    cd dashboard && npm run dev -- --host 0.0.0.0 --port 5173
    ```
-4. Open the forwarded port `5173` and run Option 1 from step 2.
+4. Open the forwarded port `5173` and run Option 1 from step 1.
 
 ### Option 3: On Your Own Laptop with Kiro (Windows or macOS)
 1. Clone: `git clone https://github.com/charvimaurya/haunted-audit.git && cd haunted-audit`
@@ -31,16 +32,16 @@ Kiroween 2026, Costume Contest — built by **Shilpa, Emma & Charvi**. An access
 
 ## Project Overview
 
-Haunted Audit watches a keyboard-only agent, and a voice-command simulation, try to send a payment, using made-up details you type yourself, on a small test bank called Haunted Bank. The keyboard agent can tab, type, and read what is focused. It cannot click. The voice simulation acts only on a control's accessible name. A fixed checker, not the AI, decides whether the payment journey passed.
+Haunted Audit lets you experience accessibility barriers directly in **Possession Mode** (Manual E2E keyboard & voice sandbox) and runs backend deterministic checkers + Playwright agents against test and public targets. The keyboard agent can tab, type, and read what is focused. It cannot click. The voice agent acts only on a control's accessible name. A fixed checker, not the AI, decides whether a journey passed.
 
 Two pages live in `fixtures/haunted_bank/index.html`:
 
-- `?variant=broken` uses a `div.pay-btn`. It looks like a button but is not in the tab order, so the journey is blocked.
-- `?variant=fixed` uses a real submit button. Enter on that button shows the payment confirmation.
+- `?variant=broken` uses a `div.pay-btn` (`div#send-payment`) and an unlabelled Amount caption. `div.pay-btn` looks like a button but is not in the tab order, and missing `<label>` / accessible role blocks voice activation.
+- `?variant=fixed` uses real `<label>` elements and a native submit `<button>`. `Enter` or voice activation on that button shows the payment confirmation.
 
-The live screen is a React dashboard. It starts a run, shows each keystroke, and paints a ghost beside the control the checker measured. Numbers stay `--` until a run actually measures them.
+The React dashboard (`/app/*`) records Manual E2E runs in `localStorage` (alongside FastAPI `/runs` when online), visualizes scanner vs. behavioral findings (`6 known / 3 axe-core / 3 hidden` for Haunted Bank, or live counts for scanned public URLs), and walks human-in-the-loop **Fixes** (`Find -> Fix -> Verify -> Regression`). Numbers stay `--` until measured.
 
-You do not need an API key to see this. **Scripted** mode is the local demo. **LLM** mode is optional and calls Claude on Amazon Bedrock.
+You do not need an API key to explore this. **Scripted (0 tokens)** mode works locally with zero keys. **LLM model** mode is optional and supports **Groq** free-tier (`GROQ_API_KEY` with `qwen/qwen3.8-27b` by default when `LLM_PROVIDER=auto`) or **Amazon Bedrock** (Claude when AWS credentials are configured).
 
 ## Prerequisites
 
@@ -72,16 +73,23 @@ API keys are optional.
    cp .env.example .env
    ```
 
-2. Leave the AWS lines as they are if you only want the scripted demo.
+2. Leave keys blank as they are if you only want the scripted / Manual E2E demo.
 3. Fill them in only for LLM mode. The names the code reads are in `.env.example`:
 
-   - `AWS_REGION` and `AWS_DEFAULT_REGION`
-   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` if your account uses a temporary token
-   - `BEDROCK_MODEL_ID` (default `us.anthropic.claude-sonnet-4-6`)
-   - `BEDROCK_TEMPERATURE` and `BEDROCK_MAX_TOKENS`
-   - `BEDROCK_INPUT_USD_PER_MTOK` and `BEDROCK_OUTPUT_USD_PER_MTOK` (used only to price real token counts)
-   - `HAUNTED_AUDIT_DB` (SQLite file, default `data/runs.db`)
-   - `LLM_ENABLED` (leave `false` unless you want the API to accept LLM runs)
+   - **Groq free-tier (default when `GROQ_API_KEY` is set and `LLM_PROVIDER=auto`):**
+     - `LLM_PROVIDER=auto` (`groq`, `bedrock`, or `auto`)
+     - `GROQ_API_KEY`
+     - `GROQ_MODEL_ID` (default `qwen/qwen3.8-27b`)
+     - `GROQ_BASE_URL` (default `https://api.groq.com/openai/v1`)
+   - **Optional Amazon Bedrock:**
+     - `AWS_REGION` and `AWS_DEFAULT_REGION`
+     - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` if your account uses a temporary token
+     - `BEDROCK_MODEL_ID` (default `us.anthropic.claude-sonnet-4-6`)
+     - `BEDROCK_TEMPERATURE` and `BEDROCK_MAX_TOKENS`
+     - `BEDROCK_INPUT_USD_PER_MTOK` and `BEDROCK_OUTPUT_USD_PER_MTOK` (used only to price real token counts)
+   - **Runtime & API limits:**
+     - `HAUNTED_AUDIT_DB` (SQLite file, default `data/runs.db`)
+     - `LLM_ENABLED` (`true` to allow `/runs` in `llm` mode, `false` to pause on public demos)
 
 The dashboard has its own optional file, `dashboard/.env.example`. Leave `VITE_API_URL` blank on your machine. The dev server then talks to `http://127.0.0.1:8000` for you.
 
@@ -112,11 +120,11 @@ Set up and launch Haunted Audit from this folder. Do not invent credentials and 
    cd dashboard && npm install && npm run dev -- --host 127.0.0.1 --port 5173
    Vite is configured in dashboard/vite.config.ts. It proxies /runs and /health to http://127.0.0.1:8000.
 7. When both are up, tell me to open http://127.0.0.1:5173 and that the API health check is http://127.0.0.1:8000/health.
-8. On the page, leave Variant on broken and Agent mode on scripted. Under Test details, type a made-up Recipient and Amount (for example 10.00), then press Run Journey.
+8. On the landing page, click Possess This App -> open Haunted Bank in Possession Mode, keep Fixture on broken, type a made-up Recipient and Amount (e.g. 10.00), then press Tab past Reference toward Send Payment to see the keyboard barrier and Go to Fixes Page button.
 ```
 
 3. Wait until the assistant says both servers are running.
-4. Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Leave **Variant** on `broken` and **Agent mode** on `scripted`. Under **Test details**, type a made-up Recipient and Amount (for example `10.00`); Reference is optional. Nothing is filled in for you, and Run Journey asks for them if they are empty. Then press **Run Journey**.
+4. Open [http://127.0.0.1:5173](http://127.0.0.1:5173), click **Possess This App**, and open **Haunted Bank** in **Possession Mode**. Keep **Fixture** on `broken`, type a made-up **Recipient** and **Amount** (`10.00`), and press `Tab` through **Reference** toward **Send Payment** (or switch to **Voice** and click **Simulate Voice Step**) to experience the barrier firsthand, then click **Go to Fixes Page**.
 
 The API stays at [http://127.0.0.1:8000](http://127.0.0.1:8000). [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) should answer when the API is up.
 
@@ -157,7 +165,7 @@ Then open:
 - Dashboard: [http://127.0.0.1:5173](http://127.0.0.1:5173)
 - API health: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
-On the dashboard, leave **Variant** on `broken` and **Agent mode** on `scripted`. Under **Test details**, type a made-up Recipient and Amount (for example `10.00`); Reference is optional. Nothing is filled in for you, and Run Journey asks for them if they are empty. Then press **Run Journey**. The broken page should end blocked, because Send Payment is not a real keyboard button. Switch **Variant** to `fixed` and run again to see the journey pass.
+On the dashboard, click **Possess This App** -> open **Haunted Bank** in **Possession Mode** (`/app/journeys/possession`). Leave **Fixture** on `broken`, type a made-up **Recipient** and **Amount** (`10.00`), and press `Tab` through **Reference** toward **Send Payment** (nothing pre-fills for you). `Tab` skips the non-focusable `div` button and reveals **Broken Control: Send Payment** plus **Go to Fixes Page**. Switch **Fixture** to `fixed` and repeat to complete the payment cleanly.
 
 Stop either server with Ctrl+C in its terminal.
 
@@ -170,9 +178,10 @@ python -m agent.keyboard_agent.runner --variant broken --mode scripted
 python -m agent.keyboard_agent.runner --variant fixed --mode scripted
 ```
 
-LLM mode, only after real AWS values are in `.env`:
+LLM mode (uses Groq when `GROQ_API_KEY` is in `.env` with `LLM_PROVIDER=auto`, or Amazon Bedrock with AWS credentials):
 
 ```bash
+python -m agent.eval.preflight
 python -m agent.keyboard_agent.runner --variant fixed --mode llm
 ```
 
@@ -180,27 +189,28 @@ Tests and the five-run scripted check:
 
 ```bash
 python -m pytest
+python -m pytest agent/tests/test_groq_agent.py
 python -m agent.eval.run_eval --modes scripted --runs 5
 ```
 
-Dashboard tests, from the `dashboard` folder:
+Dashboard tests and production build, from the `dashboard` folder:
 
 ```bash
-npm test
+npm test -- --run
+npm run build
 ```
 
 ## What you should see
 
-1. The landing ghost means Ready before anything has run.
-2. **Live steps** fill in while the agent tabs and types. It never clicks.
-3. On `broken`, the ghost turns red beside Send Payment, and the checker reports `BLOCKED` / `TARGET_NOT_FOCUSABLE` on `div.pay-btn`.
-4. On `fixed`, the ghost turns green and the checker reports `PASSED`.
-5. Unmeasured numbers stay `--`.
-6. After a `broken` run, **Fixes** walks Find, Fix, Verify, Regression by keyboard. Verify shows **BLOCKED → VERIFIED** and two evidence rows, Keyboard journey and Voice-command simulation, each with its run ID. **Reports** shows the same two rows.
-7. **Approve** plays a short exorcism: the red ghost glows and fades, beside "Exorcism started: a person approved the fix. The Verifier still has to prove it." The **Regression** step ends with **Before and after**: red BLOCKED from the first run, and green VERIFIED only when the Verifier's run passed. In Calm mode the same states show without movement.
-8. After a run, the Possession checklist shows the values the agent typed, which are the ones you typed. Recorded replays (`docs/evidence-seed.json`) show the values typed when they were recorded.
+1. **Home -> Journeys -> Possession Mode**: clicking **Possess This App** opens `/app/journeys`, then `/app/journeys/possession` (`Haunted Bank · Send a payment independently`).
+2. **Manual E2E Keyboard**: with **Fixture** on `broken`, `Tab` moves from **Recipient** -> **Amount** -> **Reference** -> **Reset / step checklist**, skipping `div#pm-send-payment` and showing **Broken Control: Send Payment** (`TARGET_NOT_FOCUSABLE`) with a **Go to Fixes Page** button.
+3. **Manual E2E Voice**: switching to **Voice** reveals the missing `<label>` barrier on **Amount** (`MISSING_LABEL`) on `broken`; toggling **Fixture** to `fixed` resolves `<label for="pm-amount">` and `<button>Send Payment</button>` cleanly (`Sent EUR ...`).
+4. **Scans**: `/app/scans` shows the **6 / 3 / 3** Haunted Bank controlled experiment by default (**Scan Haunted Bank** + **Experience the hidden barrier →**), or scans any public URL and replaces counts with live website telemetry and hidden-barrier probes.
+5. **Unmeasured numbers stay `--`** until measured by an actual run or scan.
+6. **Fixes & Reports**: saved runs persist in `localStorage` and appear in the unified **Fixes** hub (`/app/fixes`) and per-run **Fix Detail** (`/app/fixes/:runId`) across **Find -> Fix -> Verify -> Regression**, with matching evidence rows in **Reports** (`/app/reports`).
+7. **Approve** locks the decision with `diff_sha256` beside `"Approved by ... No file in the repo was changed."`, **Verify** runs keyboard + voice checks on isolated temporary copies (**Before and after**: red `BLOCKED` -> green `VERIFIED`), and **Regression** catches the reintroduced bug (`The ghost is back. / But this time, we caught it.`).
 
-If the page says it cannot reach the API, the first terminal is not running, or it is not on port 8000.
+If **Backend** health in Settings shows offline, the first terminal is not running on port `8000`.
 
 ## How the pieces fit
 
@@ -227,7 +237,7 @@ API routes, once the first terminal is running:
 
 After a `broken` run ends `BLOCKED`, the fix loop runs on copies of the bank. No tracked file changes.
 
-1. **Fix.** The Exorcist proposes a diff. A person approves or rejects it. Without AWS the fix is a **Scripted repair demonstration** (0 tokens): one diff with two fixed rules, so Send Payment becomes a real button and the Amount caption becomes a label. The diff is 4 changed lines in 2 hunks (measured 25 Nov 2026 on `fixtures/haunted_bank/index.html`). Only `exorcist_mode: "llm"` needs Amazon Bedrock.
+1. **Fix.** The Exorcist proposes a diff. A person approves or rejects it. In `scripted` mode (0 tokens) it proposes a **Scripted repair demonstration**: one diff with two rules, so Send Payment becomes a real `<button type="submit">` and the Amount caption becomes a `<label>`. `exorcist_mode: "llm"` calls Groq (when `GROQ_API_KEY` is configured and `LLM_PROVIDER=auto`) or Amazon Bedrock (when AWS credentials are present).
 2. **Verify.** A person presses **Replay both journeys**. The keyboard agent, then the voice-command simulation, run on the patched copy, each with its own run ID. The checker decides both. With the scripted fix both journeys pass on the patched copy, and with the bug put back both are blocked (25 Nov 2026: `agent/tests/test_loop_evidence.py::test_fail_006_is_fixed_voice_passes_on_the_patched_copy`, 1 passed). The screen then says **Keyboard and voice** (keyboard loop walk, `docs/pr/item-2-1-exorcist-closure.md`). Before 24 Nov the fix left the Amount field unlabelled and voice stayed blocked; that history is evals `fail-006`.
 3. **Prevent.** The journey test `tests/journeys/send-payment.spec.ts` presses Tab until Send Payment has focus, then Enter. It catches the barrier when it comes back.
 
@@ -265,7 +275,7 @@ Scripted walker, 5 runs each, measured on one machine:
 | scripted | broken | 5 of 5 | 18.0 | 898 ms | yes |
 | scripted | fixed | 5 of 5 | 14.0 | 756 ms | yes |
 
-LLM mode was not scored: Amazon Bedrock credentials were not configured. Those missing runs are not a model accuracy. Re-run the eval on your machine to reproduce the scripted numbers.
+LLM mode in that recorded eval table was not scored because Amazon Bedrock credentials were not configured at the time. You can run live LLM checks locally via Groq free-tier (`GROQ_API_KEY` + `LLM_PROVIDER=auto`) or Amazon Bedrock, starting with `python -m agent.eval.preflight`. Those missing runs are not a model accuracy. Re-run the eval on your machine to reproduce the scripted numbers.
 
 ## Kiro
 
@@ -290,7 +300,7 @@ Specs, steering rules, and the axe-on-save hook live in `.kiro/`. Rules decide a
 | `requirements.txt` | Python packages |
 | `.env.example` | Placeholder environment variables |
 | `.kiro/` | Specs, steering, skills, and the axe-on-save hook |
-| `docs/` | Team plans, archived notes, judge deck, and evidence |
+| `docs/` | Team plans, archived notes, controlled experiment write-up (`controlled-experiment.md`), judge deck, and evidence |
 
 ## Tools we used
 
@@ -315,7 +325,7 @@ Specs, steering rules, and the axe-on-save hook live in `.kiro/`. Rules decide a
 ## Known issues
 - **Internal test details.** A direct API call to `POST /runs` without `recipient` and `amount` (pytest, the eval scripts, the command line, Night Watch) still uses one built-in made-up name and amount: `INTERNAL_DEFAULT_DETAILS` in `agent/keyboard_agent/models.py`. That default is never sent to the dashboard as a typed value and never fills in a field. The same name also appears as test input in `agent/tests/` and `agent/eval/run_voice_eval.py`. The full list is in `docs/user-typed-test-details-audit.md`.
 - **Design image.** The frozen v7 design image (`design/Haunted_Audit_Final_UI_v7.png`) shows an example name in the Recipient field. The app does not copy it.
-- **Public URL deploy & Bedrock LLM:** Live cloud deployment and Amazon Bedrock LLM evals are not active offline until AWS/Vercel deployment steps (`docs/handover.md`) are executed with credentials.
+- **Public URL deploy & Bedrock LLM:** Live cloud deployment and optional Amazon Bedrock evals remain inactive without AWS/Vercel credentials (`docs/handover.md`). Groq free-tier LLM (`agent/keyboard_agent/groq_client.py`) works locally when `GROQ_API_KEY` and `LLM_ENABLED=true` are set in `.env`.
 
 ## Kiro Integration
 
