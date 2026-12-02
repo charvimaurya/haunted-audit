@@ -48,15 +48,20 @@ His keyboard reaches the recipient, amount and reference fields, but skips the p
 
 Emma is fictional. The problem is not.
 
-### Accessibility Remains a Critical Gap
+### Accessibility Is Not Just a Critical Gap — It Is Getting Worse
 
 | **95.9%** | **56.1** | **51%** |
 |---|---|---|
-| Sampled homepages with detectable WCAG failures | Average detected accessibility errors per homepage | Homepages with at least one missing form input label|
+| Sampled homepages with detectable WCAG failures | Average detected accessibility errors per homepage | Homepages with at least one missing form input label |
+| ↑ From 94.8% in 2025 | ↑ From 51 in 2025 | ↑ From 48.2% in 2025 |
 
 *Source: [WebAIM Million 2026](https://webaim.org/projects/million/), February 2026.*
 
-As AI-assisted development accelerates software creation, accessibility verification must become an integral part of the development lifecycle.
+**Six years of gradual improvement in detectable WCAG failures reversed in 2026.**
+
+Despite advances in technology and software development, digital accessibility remains a significant challenge.
+
+As AI-assisted development accelerates software creation, accessibility verification must become an integral part of the development lifecycle — not an afterthought.
 
 We introduced six known accessibility barriers into Haunted Bank, our synthetic banking application, and tested it using axe-core.
 
@@ -65,6 +70,9 @@ We introduced six known accessibility barriers into Haunted Bank, our synthetic 
 Finding violations is not the same as proving someone can finish.
 
 **That is the gap we wanted to bridge. So we built Haunted Audit.**
+
+**We must not just build software faster. We must build software that works for everyone.**
+
 
 ---
 
