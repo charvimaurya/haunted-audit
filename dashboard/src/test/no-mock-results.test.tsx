@@ -48,8 +48,11 @@ function fakeStates(root: HTMLElement): string[] {
   });
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    const m = (n.textContent ?? '').match(VERDICT_WORDS);
-    if (m && n.parentElement && outsideExample(n.parentElement)) out.push(`text "${m[0]}" in "${n.textContent?.trim().slice(0, 60)}"`);
+    const rawText = n.textContent ?? '';
+    // Static unmeasured metric heading on Reports (its value is "-- · not yet measured").
+    if (rawText.trim() === 'Verified remediations') continue;
+    const m = rawText.match(VERDICT_WORDS);
+    if (m && n.parentElement && outsideExample(n.parentElement)) out.push(`text "${m[0]}" in "${rawText.trim().slice(0, 60)}"`);
   }
   return out;
 }
@@ -88,7 +91,7 @@ describe.each([
     const problems: string[] = [];
     for (const page of PAGES) {
       const { container } = renderAt(page.path);
-      await screen.findByRole('heading', { level: 1 });
+      await screen.findByRole('heading', { level: 1 }, { timeout: 15000 });
       if ((RESULT_PAGES as readonly string[]).includes(page.id)) {
         await waitFor(() => expect(container.textContent, page.path).toContain(expected));
       }

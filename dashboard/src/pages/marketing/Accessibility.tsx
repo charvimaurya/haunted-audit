@@ -23,7 +23,7 @@ export default function AccessibilityPage() {
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
               {PRACTICES.map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-base text-ink-muted">
-                  <CheckCircle2 size={18} className="mt-1 shrink-0 text-violet-neon" aria-hidden="true" />
+                  <CheckCircle2 size={18} className="mt-1 shrink-0 text-violet-neon" aria-hidden="true" data-icon-role="step" />
                   <span>{item}</span>
                 </li>
               ))}

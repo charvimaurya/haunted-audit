@@ -82,16 +82,16 @@ describe('Verifier evidence', () => {
 });
 
 describe('Verification panel with keyboard and voice', () => {
-  it('keyboard PASSED, voice BLOCKED: BLOCKED to VERIFIED, Keyboard only, the voice reason, axe clean', async () => {
+  it('keyboard PASSED, voice BLOCKED: Not verified, Keyboard only, the voice reason, axe clean', async () => {
     const { container } = panels({ ...base, verify: run('kb', 'PASSED'), verify_voice: run('vv', 'BLOCKED') }, voiceBlocked);
     expect(screen.getByText('Journey Verified')).toBeTruthy();
     expect(screen.getByText('Keyboard only')).toBeTruthy();
     expect(screen.queryByText('Keyboard and voice')).toBeNull();
-    expect(screen.getByText('BLOCKED')).toBeTruthy();
+    expect(screen.getByText('Voice-command simulation: Not verified')).toBeTruthy();
     expect(screen.getByText('Could not type in Amount: no accessible label')).toBeTruthy();
     // The voice click itself worked on the patched copy, so its checklist row is done.
     const steps = within(screen.getByRole('list', { name: 'Verification steps' })).getAllByRole('listitem');
-    expect(steps.map((s) => s.textContent)).toContain('Done: Say "click Send Payment"');
+    expect(steps.some((s) => s.textContent?.includes('Done: Say "click Send Payment"'))).toBe(true);
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -125,7 +125,7 @@ describe('Regression panel voice line', () => {
 
   it('voice verified first and blocked with the bug back: FAILED (voice)', () => {
     panels({ ...base, ...kb, verify_voice: run('vv', 'PASSED'), regression_voice: run('gv', 'BLOCKED') });
-    expect(screen.getByText('FAILED (voice): the voice journey was blocked (NO_ACTIVATION)')).toBeTruthy();
+    expect(screen.getByText('FAILED (voice): no button named "Send Payment" (NO_ACTIVATION)')).toBeTruthy();
   });
 });
 

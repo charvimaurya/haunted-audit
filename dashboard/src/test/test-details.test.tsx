@@ -143,15 +143,18 @@ const run = {
 } as unknown as JourneyResult;
 
 describe('Possession checklist replay (REQ-TD-05)', () => {
-  it('shows what the agent typed in each field, from the run record', () => {
+  it('marks steps Done only as the tester types in the Manual E2E form', async () => {
     render(<PossessionMode result={run} runDetails={{ recipient: 'Test Ghost Q', amount: '10.00', reference: 'Ref 1' }} />);
     const list = screen.getByRole('list', { name: 'Tab step results' });
-    const rows = within(list).getAllByRole('listitem').map((li) => li.textContent);
-    expect(rows[0]).toContain('Tab to Recipient');
-    expect(rows[0]).toContain('Typed: Test Ghost Q');
-    expect(rows[1]).toContain('Typed: 10.00');
-    expect(rows[2]).toContain('Tab to Reference');
-    expect(rows[2]).toContain('Typed: Ref 1');
+    let rows = within(list).getAllByRole('listitem').map((li) => li.textContent);
+    expect(rows[0]).toContain('Tab to Recipient and type a name');
+    expect(rows[0]).toMatch(/Pending/i);
+    expect(rows[1]).toContain('Tab to Amount and enter euros');
+    expect(rows[2]).toContain('Tab to Send Payment and press Enter');
+
+    await userEvent.setup().type(screen.getByLabelText('Recipient'), 'Test Ghost Q');
+    rows = within(list).getAllByRole('listitem').map((li) => li.textContent);
+    expect(rows[0]).toMatch(/Passed/i);
   });
   it('shows no typed value for a run without test_details (internal default)', () => {
     const { container } = render(<PossessionMode result={run} runDetails={null} />);

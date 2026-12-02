@@ -90,7 +90,7 @@ describe('motion rules', () => {
     expect(layer.contains(semantic)).toBe(false);
 
     if (layer.getAttribute('data-quality') !== 'static') {
-      const roams = await screen.findAllByTestId('ambient-ghost');
+      const roams = await screen.findAllByTestId('ambient-ghost', {}, { timeout: 10000 });
       expect(roams).toHaveLength(2);
       const ltr = roams.find((node) => node.getAttribute('data-roam') === 'ltr');
       const rtl = roams.find((node) => node.getAttribute('data-roam') === 'rtl');

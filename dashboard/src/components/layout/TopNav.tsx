@@ -204,20 +204,18 @@ export function TopNav() {
       </NavbarBrand>
 
       {/* Desktop Main Navigation (>= 1024px) */}
-      <NavbarContent justify="center" className="hidden lg:flex">
-        <ul id="tour-nav-links" className="m-0 flex list-none items-center gap-1.5 p-0" role="list">
-          {NAV.map((link) => (
-            <NavbarItem key={link.label}>
-              <Link
-                to={link.to}
-                className={linkClass(link.isCurrent(pathname))}
-                aria-current={link.isCurrent(pathname) ? 'page' : undefined}
-              >
-                {link.label}
-              </Link>
-            </NavbarItem>
-          ))}
-        </ul>
+      <NavbarContent id="tour-nav-links" justify="center" className="hidden lg:flex gap-1.5">
+        {NAV.map((link) => (
+          <NavbarItem key={link.label}>
+            <Link
+              to={link.to}
+              className={linkClass(link.isCurrent(pathname))}
+              aria-current={link.isCurrent(pathname) ? 'page' : undefined}
+            >
+              {link.label}
+            </Link>
+          </NavbarItem>
+        ))}
       </NavbarContent>
 
       {/* Right Controls: Audio + Kiro + Mobile/Tablet Drawer Trigger */}

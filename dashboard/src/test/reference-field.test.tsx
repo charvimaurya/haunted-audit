@@ -21,24 +21,34 @@ const base: JourneyResult = {
 
 const row = (label: string) => screen.getByText(label).closest('li') as HTMLElement;
 
-describe('Tab to Reference', () => {
-  it('is a pending row before any run, never a pass', () => {
-    render(<PossessionMode result={null} />);
-    expect(row('Tab to Reference').textContent).toMatch(/pending|not yet|waiting/i);
-    expect(row('Tab to Reference').textContent).not.toMatch(/pass/i);
-  });
-
-  it('comes between Amount and Send Payment', () => {
+describe('Reference field in Manual E2E Possession Mode', () => {
+  it('renders the three Manual E2E steps pending before interaction', () => {
     render(<PossessionMode result={null} />);
     const labels = screen.getAllByText(/^Tab to /).map((el) => el.textContent);
-    expect(labels).toEqual(['Tab to Recipient', 'Tab to Amount', 'Tab to Reference', 'Tab to Send Payment']);
+    expect(labels).toEqual([
+      'Tab to Recipient and type a name',
+      'Tab to Amount and enter euros',
+      'Tab to Send Payment and press Enter',
+    ]);
+    expect(row('Tab to Recipient and type a name').textContent).toMatch(/pending/i);
   });
 
-  it('turns green only when #reference is in the real focus trail', () => {
-    const { rerender } = render(<PossessionMode result={base} />);
-    expect(row('Tab to Reference').textContent).toMatch(/pass/i);
-    rerender(<PossessionMode result={{ ...base, focus_trail: base.focus_trail.slice(0, 2) }} />);
-    expect(row('Tab to Reference').textContent).not.toMatch(/pass/i);
+  it('places Reference between Amount and Send Payment in DOM focus order', () => {
+    render(<PossessionMode result={base} />);
+    const amount = document.getElementById('pm-amount')!;
+    const reference = screen.getByLabelText('Reference');
+    const submit = document.getElementById('pm-send-payment')!;
+    expect(Boolean(amount.compareDocumentPosition(reference) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(reference.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  });
+
+  it('turns Send Payment red when Tab leaves Reference over the broken div', async () => {
+    const userEvent = (await import('@testing-library/user-event')).default.setup();
+    render(<PossessionMode result={base} />);
+    const refInput = screen.getByLabelText('Reference');
+    refInput.focus();
+    await userEvent.tab();
+    expect(row('Tab to Send Payment and press Enter').textContent).toMatch(/fail/i);
   });
 
   it('shows an empty, labelled Reference input the tester can type in', () => {

@@ -78,7 +78,7 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-export function HeroSection({ to = routeTo('possession') }: HeroSectionProps) {
+export function HeroSection({ to = routeTo('app-journeys') }: HeroSectionProps) {
   const reducedMotion = usePrefersReducedMotion();
   const hostRef = useRef<HTMLElement>(null);
   const { motionAllowed, soundOn } = useImmersion();

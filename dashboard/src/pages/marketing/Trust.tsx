@@ -28,7 +28,7 @@ export default function Trust() {
           {GUARANTEES.map(({ icon: Icon, title, body }) => (
             <Card key={title} className="border border-base-line bg-base-panel text-ink shadow-none">
               <CardHeader className="flex items-center gap-2.5 px-5 pt-5 pb-2">
-                <Icon size={20} className="shrink-0 text-violet-neon" aria-hidden="true" />
+                <Icon size={20} className="shrink-0 text-violet-neon" aria-hidden="true" data-icon-role="step" />
                 <h2 className="m-0 text-lg font-bold">{title}</h2>
               </CardHeader>
               <CardBody className="px-5 pb-5">

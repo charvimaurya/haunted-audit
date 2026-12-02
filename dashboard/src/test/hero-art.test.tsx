@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -30,80 +30,48 @@ describe('Home hero artwork', () => {
     localStorage.clear();
   });
 
-  it('is decorative, has no axe violations and offers a pause-animation button', async () => {
-    const { container, getByRole } = render(
+  it('is decorative, has no axe violations and renders the animated castle container', async () => {
+    const { container } = render(
       <ImmersionProvider>
         <MemoryRouter>
           <HeroSection />
         </MemoryRouter>
       </ImmersionProvider>,
     );
-    expect(container.querySelector('.hero-art')?.getAttribute('aria-hidden')).toBe('true');
-    const pauseButton = getByRole('button', { name: /pause animation/i });
-    expect(pauseButton).toBeInTheDocument();
-    expect(pauseButton).toHaveAttribute('aria-pressed', 'false');
+    const castle = container.querySelector('[data-testid="hero-castle"]');
+    expect(castle?.getAttribute('aria-hidden')).toBe('true');
+    expect(castle?.querySelector('video')).toBeTruthy();
+    expect(container.querySelector('.hero-art')).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('freezes the hero locally on click, reads "Play animation" back, and never touches Calm mode', () => {
-    const { getByRole, container } = render(
-      <ImmersionProvider>
-        <MemoryRouter>
-          <HeroSection />
-        </MemoryRouter>
-      </ImmersionProvider>,
-    );
-    const pauseButton = getByRole('button', { name: /pause animation/i });
-    fireEvent.click(pauseButton);
-
-    const playButton = getByRole('button', { name: /play animation/i });
-    expect(playButton).toHaveAttribute('aria-pressed', 'true');
-    expect(container.querySelector('section.hero-paused')).toBeTruthy();
-    // Local pause only: the global Calm flag and its storage are untouched.
-    expect(document.documentElement.dataset.calm).toBe('false');
-    expect(localStorage.getItem(CALM_STORAGE_KEY)).toBeNull();
-
-    fireEvent.click(playButton);
-    expect(getByRole('button', { name: /pause animation/i })).toHaveAttribute('aria-pressed', 'false');
-    expect(container.querySelector('section.hero-paused')).toBeFalsy();
-  });
-
-  it('supports keyboard activation (Enter and Space)', () => {
-    const { getByRole } = render(
-      <ImmersionProvider>
-        <MemoryRouter>
-          <HeroSection />
-        </MemoryRouter>
-      </ImmersionProvider>,
-    );
-    const pauseButton = getByRole('button', { name: /pause animation/i });
-    pauseButton.focus();
-    expect(document.activeElement).toBe(pauseButton);
-    fireEvent.click(pauseButton); // jsdom: Enter/Space on a focused native <button> dispatch a click
-    expect(getByRole('button', { name: /play animation/i })).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it('hides the local pause control when the system already prefers reduced motion', () => {
+  it('switches to static .hero-art when the system prefers reduced motion', () => {
     stubReducedMotion(true);
-    const { queryByRole } = render(
+    const { container } = render(
       <ImmersionProvider>
         <MemoryRouter>
           <HeroSection />
         </MemoryRouter>
       </ImmersionProvider>,
     );
-    expect(queryByRole('button', { name: /animation/i })).toBeNull();
+    const castle = container.querySelector('[data-testid="hero-castle"]');
+    expect(castle?.getAttribute('aria-hidden')).toBe('true');
+    expect(castle?.classList.contains('hero-art')).toBe(true);
+    expect(container.querySelector('video')).toBeNull();
   });
 
-  it('hides the local pause control when Calm mode is already on', () => {
+  it('switches to static .hero-art when Calm mode is enabled', () => {
     localStorage.setItem(CALM_STORAGE_KEY, 'on');
-    const { queryByRole } = render(
+    const { container } = render(
       <ImmersionProvider>
         <MemoryRouter>
           <HeroSection />
         </MemoryRouter>
       </ImmersionProvider>,
     );
-    expect(queryByRole('button', { name: /animation/i })).toBeNull();
+    const castle = container.querySelector('[data-testid="hero-castle"]');
+    expect(castle?.getAttribute('aria-hidden')).toBe('true');
+    expect(castle?.classList.contains('hero-art')).toBe(true);
+    expect(container.querySelector('video')).toBeNull();
   });
 });

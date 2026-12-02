@@ -248,7 +248,10 @@ export function PossessionJourney({ pageId = 'possession' }: { pageId?: 'possess
     }
   }
 
-  const pageLead = `Manual user check of ${activeScenario.name} (${activeScenario.submitLabel}). Navigate with keyboard or voice yourself to feel the barrier firsthand.`;
+  const pageLead =
+    activeScenario.id === 'haunted-bank'
+      ? 'Haunted Bank · Send a payment independently'
+      : `${activeScenario.name} · ${activeScenario.submitLabel} independently`;
 
   return (
     <Page id={pageId} lead={pageLead}>

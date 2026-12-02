@@ -13,8 +13,6 @@ import type { JourneyResult } from '../types';
 
 expect.extend(toHaveNoViolations);
 
-const EXORCISM = 'Exorcism started: a person approved the fix. The Verifier still has to prove it.';
-
 const result = {
   run_id: 'r1', verdict: 'BLOCKED', reason_code: 'TARGET_NOT_FOCUSABLE', agent_mode: 'scripted', variant: 'broken',
   blocked_element: { selector: 'div.pay-btn', bounding_box: null, tag: 'div', accessible_name: null, text: 'Send Payment' },
@@ -50,34 +48,30 @@ function withApi(responses: Record<string, unknown>) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('exorcism on Approve', () => {
-  it('appears only after a person approves, beside its text, and is axe clean', async () => {
+  it('records approval beside its status text, unlocks verification, and is axe clean', async () => {
     const approved = { ...baseFix, status: 'approved' as const, decided_by: 'demo user', decided_at: '2026-11-24T10:00:00Z' };
     const { container } = withApi({ 'POST /runs/r1/fixes': baseFix, 'POST /fixes/f1/approve': approved });
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted Exorcist)' }));
+    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted)' }));
     await screen.findByRole('button', { name: 'Approve Fix' });
-    expect(screen.queryByText(EXORCISM)).toBeNull();
-    expect(container.querySelector('[data-moment="exorcism"]')).toBeNull();
+    expect(screen.queryByText(/No file in the repo was changed\./)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Replay both journeys' })).toBeNull();
 
     screen.getByRole('button', { name: 'Approve Fix' }).focus();
     await user.keyboard('{Enter}');
-    expect(await screen.findByText(EXORCISM)).toBeTruthy();
-    const ghost = container.querySelector('[data-moment="exorcism"]');
-    expect(ghost?.classList.contains('exorcism-ghost')).toBe(true);
-    expect(ghost?.getAttribute('aria-hidden')).toBe('true');
-    expect(ghost?.querySelector('[data-ghost-state="blocked"]')).toBeTruthy();
-    expect(ghost?.querySelector('a, button, [tabindex]')).toBeNull();
+    expect(await screen.findByText(/Approved by demo user/)).toBeTruthy();
+    expect(screen.getByText(/No file in the repo was changed\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Replay both journeys' })).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('the Calm version is the same DOM: the moment does not depend on motion', () => {
-    const approved = { ...baseFix, status: 'approved' as const, decided_by: 'demo user', decided_at: 'x' };
+  it('the Calm version is the same DOM: approval state does not depend on motion', () => {
+    const approved = { ...baseFix, status: 'approved' as const, decided_by: 'demo user', decided_at: '2026-11-24T10:00:00Z' };
     const flow = { fix: approved, verifyResult: null, busy: false, error: null,
       propose: async () => {}, approve: async () => {}, reject: async () => {}, verify: async () => {}, regression: async () => {} };
-    // GhostFigure gives each SVG gradient a React useId (gf-r1, gf-r2, ...), which differs per render tree,
-    // not per motion setting; that one generated id is normalised so the rest of the DOM is compared as is.
-    const html = () => render(<PipelineSection result={result} apiStatus="online" activeStep={2} flow={flow} />).container
-      .querySelector('[data-moment="exorcism"]')?.parentElement?.outerHTML.replace(/gf-r\d+/g, 'gf-id');
+    const html = () =>
+      render(<PipelineSection result={result} apiStatus="online" activeStep={2} flow={flow} />).container
+        .querySelector('[aria-label="Proposed fix"]')?.innerHTML ?? '';
     const moving = html();
     document.documentElement.dataset.calm = 'true';
     const calm = html();
@@ -91,7 +85,8 @@ describe('exorcism on Approve', () => {
       verifyResult: null, busy: false, error: null,
       propose: async () => {}, approve: async () => {}, reject: async () => {}, verify: async () => {}, regression: async () => {} };
     render(<PipelineSection result={result} apiStatus="online" activeStep={3} flow={flow} />);
-    expect(screen.queryByText(EXORCISM)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Replay both journeys' })).toBeNull();
+    expect(screen.getByText('Journey Verified')).toBeTruthy();
   });
 });
 

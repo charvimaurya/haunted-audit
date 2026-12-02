@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { describe, expect, it } from 'vitest';
 import { FocusTrailReplay } from '../components/journey/FocusTrailReplay';
-import { PossessionMode } from '../components/journey/PossessionMode';
 import { ImmersionProvider } from '../immersion/ImmersionContext';
 import { CALM_STORAGE_KEY } from '../immersion/motion';
 import type { JourneyResult } from '../types';
@@ -49,7 +48,7 @@ describe('FocusTrailReplay (UR-03)', () => {
   it('cycles through stops by click, Enter and Space and cleans up axe', async () => {
     const user = userEvent.setup();
     const { container } = render(
-      <ImmersionProvider><PossessionMode result={blockedResult} /></ImmersionProvider>,
+      <ImmersionProvider><FocusTrailReplay result={blockedResult} isRunning={false} /></ImmersionProvider>,
     );
     expect(screen.getByText('Tab never landed on Send Payment')).toBeTruthy();
     expect(screen.getByText('Replay of the keyboard path on this drawing')).toBeTruthy();
@@ -72,7 +71,15 @@ describe('FocusTrailReplay (UR-03)', () => {
   it('Calm mode hides replay button and renders static badges', () => {
     localStorage.setItem(CALM_STORAGE_KEY, 'on');
     const { container } = render(
-      <ImmersionProvider><PossessionMode result={blockedResult} /></ImmersionProvider>,
+      <ImmersionProvider>
+        <div>
+          <div id="pm-replica-card">
+            <input id="pm-recipient" aria-label="Recipient" />
+            <input id="pm-amount" aria-label="Amount" />
+          </div>
+          <FocusTrailReplay result={blockedResult} isRunning={false} />
+        </div>
+      </ImmersionProvider>,
     );
     expect(screen.queryByRole('button', { name: /replay focus trail/i })).toBeNull();
     expect(container.querySelectorAll('[data-trail-badge]').length).toBe(2);

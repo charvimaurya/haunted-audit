@@ -34,7 +34,7 @@ import { PossessionGhost } from '../ghost/PossessionGhost';
 import { detailsProblems, formatAmount, type DetailErrors, type DetailField } from './TestDetailsForm';
 import type { ApiStatus } from '../../runs/runContext';
 // import { to } from '../../routes';
-import { getScenarioDef, SCENARIOS, type ScenarioId } from '../../runs/scenarios';
+import { getScenarioDef, type ScenarioId } from '../../runs/scenarios';
 import type { VoiceInputSource } from '../../voice/interpretVoiceCommand';
 import { type VoiceRunState } from '../../voice/useVoiceRun';
 import type {
@@ -298,7 +298,7 @@ function StepRow({ label, sublabel, status, typed }: TabStep) {
 
 export function PossessionMode({
   scenario = 'haunted-bank',
-  onScenarioChange,
+  // onScenarioChange,
   variant = 'broken',
   onVariantChange,
   // agentMode = 'scripted',
@@ -363,7 +363,6 @@ export function PossessionMode({
   // Manual User E2E state
   const [e2eStep, setE2eStep] = useState<number>(0); // 0=Recipient, 1=Amount, 2=Submit, 3=Confirmed
   const [e2eBlocker, setE2eBlocker] = useState<E2EBlocker | null>(null);
-  const [e2eStatusNote, setE2eStatusNote] = useState<string | null>(null);
   const [e2eConfirmation, setE2eConfirmation] = useState<string | null>(null);
 
   const recipientRef = useRef<HTMLInputElement>(null);
@@ -374,7 +373,6 @@ export function PossessionMode({
   const resetE2E = () => {
     setE2eStep(0);
     setE2eBlocker(null);
-    setE2eStatusNote(null);
     setE2eConfirmation(null);
     setLocalBlocked(false);
   };
@@ -465,7 +463,6 @@ export function PossessionMode({
     setE2eBlocker(null);
     setLocalBlocked(false);
     setE2eStep(3);
-    setE2eStatusNote(null);
     setE2eConfirmation(msg);
     onManualOutcome?.({ modality, verdict: 'PASSED', blocker: null, confirmation: msg });
   };
@@ -477,28 +474,24 @@ export function PossessionMode({
       setFormValues({ ...formValues, recipient: typedRec });
       setErrors((p) => ({ ...p, recipient: undefined }));
       setE2eStep(1);
-      setE2eStatusNote(`Voice resolved <label for="pm-recipient">Recipient</label> and typed "${typedRec}".`);
       recipientRef.current?.focus();
       return;
     }
     if (stepIdx === 1) {
       if (!isFixed) {
         triggerBrokenAmountBlocker();
-        setE2eStatusNote('Could not type in Amount: no accessible label.');
         return;
       }
       const typedAmt = formatAmount(overrideText ?? formValues.amount) ?? '50.00';
       setFormValues({ ...formValues, amount: typedAmt });
       setErrors((p) => ({ ...p, amount: undefined }));
       setE2eStep(2);
-      setE2eStatusNote(`Voice resolved <label for="pm-amount">Amount</label> and entered ${typedAmt}.`);
       amountRef.current?.focus();
       return;
     }
     if (stepIdx >= 2) {
       if (!isFixed) {
         triggerBrokenSubmitBlocker('voice');
-        setE2eStatusNote(`Could not activate "${activeScenario.submitLabel}": no accessible role or name.`);
         return;
       }
       const nextRec = formValues.recipient.trim() || 'Test recipient';
@@ -508,7 +501,6 @@ export function PossessionMode({
       setLocalBlocked(false);
       setE2eStep(3);
       setE2eConfirmation(`Sent EUR ${nextAmt} to ${nextRec}.`);
-      setE2eStatusNote(`Voice activated native <button>${activeScenario.submitLabel}</button>.`);
     }
   };
 
@@ -715,25 +707,6 @@ export function PossessionMode({
           </div>
           */}
 
-          {onScenarioChange && (
-            <label className="flex items-center gap-1.5 text-[#d0c8e0]">
-              <span className="font-semibold text-[#c8b9e0]">Scenario</span>
-              <select
-                aria-label="Sandbox scenario"
-                value={scenario}
-                disabled={isAnyRunning}
-                onChange={(e) => onScenarioChange(e.target.value as ScenarioId)}
-                className="rounded-lg border border-[#76618f] bg-[#211a34] px-2.5 py-1 text-xs font-semibold text-[#f6f0ff] focus:outline-none focus:ring-2 focus:ring-[#ffd28c]"
-              >
-                {SCENARIOS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} ({s.category})
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
           {onVariantChange && (
             <button
               type="button"
@@ -847,45 +820,25 @@ export function PossessionMode({
                   </h3>
                 </div>
 
-                {/* Manual E2E Step Guidance / Confirmation Banner */}
-                {isManual && (
+                {/* Manual E2E Status / Confirmation Banner (shown only on barrier or completion) */}
+                {isManual && (e2eBlocker || e2eConfirmation) && (
                   <div
                     role="status"
                     aria-live="polite"
                     className={`rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
                       e2eBlocker
                         ? 'border-[#bf687c] bg-[#3b202e]/85 text-[#ffd2d7]'
-                        : e2eConfirmation
-                          ? 'border-[#5aa382] bg-[#1e3d33]/90 text-[#c9f5df]'
-                          : 'border-[#54466e] bg-[#131326]/90 text-[#e4dcf6]'
+                        : 'border-[#5aa382] bg-[#1e3d33]/90 text-[#c9f5df]'
                     }`}
                   >
                     {e2eBlocker ? (
                       <span>
                         <strong className="text-[#ff9c9c]">Execution frozen:</strong> {e2eBlocker.title}. Review the WCAG card below or reset to try again.
                       </span>
-                    ) : e2eConfirmation ? (
+                    ) : (
                       <span>
                         <strong className="text-[#9ce0ba]">Journey clear:</strong> {e2eConfirmation}
                       </span>
-                    ) : modality === 'voice' ? (
-                      <span>
-                        <strong className="text-[#d8b8ff]">Next voice step:</strong>{' '}
-                        {e2eStep === 0 && `Say or simulate: type "<name>" in Recipient`}
-                        {e2eStep === 1 && `Say or simulate: type 50.00 in Amount`}
-                        {e2eStep >= 2 && `Say or simulate: click ${activeScenario.submitLabel}`}
-                      </span>
-                    ) : (
-                      <span>
-                        <strong className="text-[#d8b8ff]">Next keyboard step:</strong>{' '}
-                        {e2eStep === 0 && 'Press Tab to focus Recipient and type a made-up name.'}
-                        {e2eStep === 1 && 'Press Tab to focus Amount and type an amount (e.g. 50.00).'}
-                        {e2eStep >= 2 &&
-                          `Press Tab through Reference toward "${activeScenario.submitLabel}" and press Enter.`}
-                      </span>
-                    )}
-                    {e2eStatusNote && !e2eBlocker && !e2eConfirmation && (
-                      <p className="m-0 mt-1 text-[11px] text-[#cbbce8]">{e2eStatusNote}</p>
                     )}
                   </div>
                 )}
@@ -1101,11 +1054,7 @@ export function PossessionMode({
                       <div
                         id="pm-send-payment"
                         onClick={() => {
-                          if (isManual) {
-                            setE2eStatusNote(
-                              `Mouse click reached <div id="pm-send-payment"> — keyboard Tab & voice still fail here.`,
-                            );
-                          } else {
+                          if (!isManual) {
                             setLocalBlocked(true);
                           }
                         }}

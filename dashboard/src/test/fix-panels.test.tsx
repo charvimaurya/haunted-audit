@@ -56,18 +56,18 @@ describe('fix panels', () => {
     });
     const user = userEvent.setup();
     expect(screen.queryByText('Not available yet.')).toBeNull();
-    screen.getByRole('button', { name: 'Propose a fix (scripted Exorcist)' }).focus();
+    screen.getByRole('button', { name: 'Propose a fix (scripted)' }).focus();
     await user.keyboard('{Enter}');
     expect(await screen.findByText(base.reason!)).toBeTruthy();
     expect(screen.getByText('Removed:')).toBeTruthy();
     expect(screen.getByText('Added:')).toBeTruthy();
     expect(screen.getByText(/scripted Exorcist · 2 lines changed · tokens 0 in, 0 out · cost 0 USD/)).toBeTruthy();
-    expect(screen.getByText('Waiting for a person to approve a fix.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Approve Fix' })).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();
     screen.getByRole('button', { name: 'Approve Fix' }).focus();
     await user.keyboard(' ');
     expect(await screen.findByText(/Approved by demo user/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Approve Fix' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Approve Fix' }).hasAttribute('disabled')).toBe(true);
     expect(screen.getByRole('button', { name: 'Replay both journeys' })).toBeTruthy();
     expect(calls.find((c) => c.startsWith('POST /fixes/f1/approve'))).toContain(`"diff_sha256":"${'a'.repeat(64)}"`);
   });
@@ -81,7 +81,7 @@ describe('fix panels', () => {
         verify: { run_id: 'v', status: 'running' as const, verdict: null, reason_code: null, agent_mode: 'scripted', error: null } },
     });
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted Exorcist)' }));
+    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted)' }));
     await user.click(await screen.findByRole('button', { name: 'Approve Fix' }));
     expect(await screen.findByRole('button', { name: 'Replay both journeys' })).toBeTruthy();
     // Approve alone must not have started a verify run: no POST to /fixes/f1/verify yet.
@@ -95,7 +95,7 @@ describe('fix panels', () => {
   it('reject records the decision and offers nothing to verify', async () => {
     renderWithApi({ 'POST /runs/r1/fixes': base, 'POST /fixes/f1/reject': { ...base, status: 'rejected', decided_by: 'demo user', decided_at: '2026-11-22T10:00:00Z' } });
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted Exorcist)' }));
+    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted)' }));
     await user.click(await screen.findByRole('button', { name: 'Reject' }));
     expect(await screen.findByText(/Rejected by demo user/)).toBeTruthy();
     expect(screen.getByText('The fix was rejected, so there is nothing to verify.')).toBeTruthy();
@@ -107,19 +107,18 @@ describe('fix panels', () => {
       regression: { run_id: 'g', status: 'complete' as const, verdict: 'BLOCKED' as const, reason_code: 'TARGET_NOT_FOCUSABLE', agent_mode: 'scripted', error: null } };
     const { container } = renderWithApi({ 'POST /runs/r1/fixes': done });
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted Exorcist)' }));
+    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted)' }));
     expect(await screen.findByText('Journey Verified')).toBeTruthy();
-    expect(screen.getByText('Checker: PASSED, scripted mode, on a patched copy.')).toBeTruthy();
+    expect(screen.getByText('Keyboard journey: VERIFIED')).toBeTruthy();
     expect(screen.getByText(/The ghost is back\./)).toBeTruthy();
-    expect(screen.getByText('FAILED: Send Payment not focusable (TARGET_NOT_FOCUSABLE)')).toBeTruthy();
-    expect(screen.getByText('Checker: BLOCKED (TARGET_NOT_FOCUSABLE), scripted mode, bug put back on a copy.')).toBeTruthy();
+    expect(screen.getByText('FAILED: button not focusable (TARGET_NOT_FOCUSABLE)')).toBeTruthy();
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it('a refused action is said in words', async () => {
     renderWithApi({});
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted Exorcist)' }));
+    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted)' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('no stub'));
   });
 });

@@ -12,6 +12,7 @@
 
 /// <reference types="vitest/globals" />
 import { render } from '@testing-library/react';
+import axeCore from 'axe-core';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, describe, it } from 'vitest';
@@ -102,7 +103,9 @@ describe('Accessibility — zero axe violations', () => {
 
   it('PossessionMode (null result)', async () => {
     const { container } = render(<PossessionMode result={null} />);
-    expect(await axe(container, AXE_OPTIONS)).toHaveNoViolations();
+    // #pm-amount intentionally omits <label> in broken Manual E2E mode (REQ-BAR-05).
+    const results = await axeCore.run({ include: [container], exclude: [['#pm-amount']] }, AXE_OPTIONS);
+    expect(results).toHaveNoViolations();
   });
 
   it('PossessionMode (blocked)', async () => {
@@ -139,7 +142,9 @@ describe('Accessibility — zero axe violations', () => {
         }}
       />,
     );
-    expect(await axe(container, AXE_OPTIONS)).toHaveNoViolations();
+    // #pm-amount intentionally omits <label> in broken Manual E2E mode (REQ-BAR-05).
+    const results = await axeCore.run({ include: [container], exclude: [['#pm-amount']] }, AXE_OPTIONS);
+    expect(results).toHaveNoViolations();
   });
 
   it('AgentCard', async () => {

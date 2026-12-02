@@ -15,7 +15,7 @@ import { to } from '../../routes';
 import { useRun } from '../../runs/runContext';
 
 export default function Reports() {
-  const { result, mode, apiStatus, isRunning, history, clearHistory } = useRun();
+  const { result, mode, apiStatus, isRunning, history = [], clearHistory } = useRun();
   const flow = useFix();
   const { motionAllowed } = useImmersion();
   const fix = flow?.fix ?? null;
@@ -127,7 +127,7 @@ export default function Reports() {
                       {card.label}
                     </span>
                     <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
-                      <Icon size={16} className={card.iconTone} aria-hidden="true" />
+                      <Icon size={16} className={card.iconTone} aria-hidden="true" data-icon-role="step" />
                     </span>
                   </div>
                   <div>

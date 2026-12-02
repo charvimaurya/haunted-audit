@@ -347,7 +347,7 @@ const PAGE_TOURS: Partial<Record<PageId, SpotlightStep[]>> = {
       badge: 'Agents',
       title: 'Inspect Agent Execution Logs',
       description:
-        'See how the Scripted keyboard runner, Bedrock LLM agent, or Voice simulation navigated Haunted Bank step by step.',
+        'See how the Scripted keyboard runner, LLM model agent, or Voice simulation navigated Haunted Bank step by step.',
       placement: 'bottom',
     },
     {
@@ -433,7 +433,7 @@ const PAGE_TOURS: Partial<Record<PageId, SpotlightStep[]>> = {
       badge: 'Defaults',
       title: 'Default Runner & Bank Variant',
       description:
-        'Set whether Possession Mode starts with Broken or Fixed Haunted Bank and Scripted vs Bedrock LLM engine.',
+        'Set whether Possession Mode starts with Broken or Fixed Haunted Bank and Scripted vs LLM model.',
       placement: 'bottom',
     },
     {

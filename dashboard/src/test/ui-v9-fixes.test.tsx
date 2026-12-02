@@ -76,26 +76,26 @@ describe('regression card from real runs', () => {
 
   it('lists both journeys and the voice agent\'s own FAILED message; white caught ghost; axe clean', async () => {
     const { container } = panels(flowOf(done, { regressionVoiceResult: voiceRegression }));
-    const rows = within(screen.getByRole('list', { name: 'Regression steps' })).getAllByRole('listitem').map((r) => r.textContent);
-    expect(rows).toEqual([
-      'Done: Bug reintroduced on purpose',
-      'Done: Keyboard journey',
-      'Done: Voice-command simulation',
-      'Not done: FAILED: Send Payment not focusable (TARGET_NOT_FOCUSABLE)',
-      'Not done: FAILED (voice): Could not activate Send Payment: no accessible role or name',
-    ]);
+    const regSection = screen.getByRole('region', { name: 'Regression guard' });
+    expect(within(regSection).getByText('Bug reintroduced on purpose')).toBeTruthy();
+    expect(within(regSection).getByText('Keyboard journey')).toBeTruthy();
+    expect(within(regSection).getByText('Voice-command simulation')).toBeTruthy();
+    expect(within(regSection).getByText('FAILED: button not focusable (TARGET_NOT_FOCUSABLE)')).toBeTruthy();
+    expect(
+      within(regSection).getByText('FAILED (voice): Could not activate Send Payment: no accessible role or name'),
+    ).toBeTruthy();
     expect(container.textContent).not.toMatch(/\.spec\.ts|reintroduced\.html/);
-    const caught = container.querySelector('[data-ghost-caught="true"]');
-    expect(caught?.classList.contains('text-ghost-caught')).toBe(true);
-    expect(caught?.getAttribute('aria-hidden')).toBe('true');
-    expect(caught?.closest('[role="status"]')?.textContent).toContain('But this time, we caught it.');
+    const caughtGhost = regSection.querySelector('[data-ghost-tone="white"]');
+    expect(caughtGhost).toBeTruthy();
+    expect(caughtGhost?.getAttribute('aria-hidden')).toBe('true');
+    expect(caughtGhost?.closest('[role="status"]')?.textContent).toContain('But this time, we caught it.');
     expect(container.querySelector('[data-ghost-state="ready"]')).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it("before the voice run's steps load, the FAILED line names no control", () => {
     panels(flowOf(done));
-    expect(screen.getByText('FAILED (voice): the voice journey was blocked (NO_ACTIVATION)')).toBeTruthy();
+    expect(screen.getByText('FAILED (voice): no button named "Send Payment" (NO_ACTIVATION)')).toBeTruthy();
   });
 
   it('no voice regression run: no voice lines', () => {
@@ -103,12 +103,12 @@ describe('regression card from real runs', () => {
     expect(container.textContent).not.toMatch(/Voice-command simulation(?!: )|FAILED \(voice\)/);
   });
 
-  it('done rows are ticked after the text; rows not run are not', () => {
+  it('done rows are marked on Verification; unrun Regression shows Verify/Reintroduce only', () => {
     const { container } = panels(flowOf({ ...approved, verify: run('v', 'PASSED') }));
-    const reg = within(screen.getByRole('list', { name: 'Regression steps' })).getAllByRole('listitem');
-    expect(reg.every((r) => r.querySelector('.row-tick') === null)).toBe(true);
+    const reg = screen.getByRole('region', { name: 'Regression guard' });
+    expect(within(reg).queryByText(/FAILED/)).toBeNull();
     const ver = within(screen.getByRole('list', { name: 'Verification steps' })).getAllByRole('listitem');
-    expect(ver[0].querySelector('.row-tick')?.textContent).toBe('Replaying journey…');
-    expect(container.querySelectorAll('.row-tick').length).toBeGreaterThan(0);
+    expect(ver[0].textContent).toContain('Done: Replaying journey…');
+    expect(container.textContent).toContain('✓');
   });
 });

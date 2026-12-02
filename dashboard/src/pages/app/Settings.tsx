@@ -116,7 +116,7 @@ export default function Settings() {
                           : 'border border-[#524363] bg-[#18172a] text-[#e5def2]'
                       }
                     >
-                      {m === 'scripted' ? 'Scripted (0 tokens)' : 'Bedrock LLM'}
+                      {m === 'scripted' ? 'Scripted (0 tokens)' : 'LLM model'}
                     </Button>
                   ))}
                 </div>

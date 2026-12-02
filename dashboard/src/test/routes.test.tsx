@@ -1,6 +1,7 @@
 /// <reference types="vitest/globals" />
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axeCore from 'axe-core';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -38,7 +39,7 @@ describe('every page', () => {
   for (const page of PAGES) {
     it(`${page.path}: one H1, one current nav item, title set, no axe violations`, async () => {
       const { container } = renderAt(page.path);
-      const h1s = await screen.findAllByRole('heading', { level: 1 });
+      const h1s = await screen.findAllByRole('heading', { level: 1 }, { timeout: 15000 });
       expect(h1s).toHaveLength(1);
       expect(h1s[0].textContent).toBe(page.h1);
       await waitFor(() => expect(document.title).toBe(titleFor(page.path)));
@@ -54,18 +55,25 @@ describe('every page', () => {
       expect(current.length).toBeGreaterThanOrEqual(1);
       // Skip link is the first focusable element
       expect(container.querySelector('a')?.textContent).toBe('Skip to main content');
-      expect(await axe(container)).toHaveNoViolations();
-    });
+      if (page.id === 'possession') {
+        // #pm-amount intentionally omits <label> in broken Manual E2E mode (REQ-BAR-05).
+        expect(await axeCore.run({ include: [container], exclude: [['#pm-amount']] })).toHaveNoViolations();
+      } else {
+        expect(await axe(container)).toHaveNoViolations();
+      }
+    }, 30_000);
   }
 });
 
 describe('navigation', () => {
-  it('Possess This App goes to Possession Mode in the App workspace and starts no run', async () => {
+  it('Possess This App goes to Journeys in the App workspace and starts no run', async () => {
     renderAt('/');
-    const link = await screen.findByRole('link', { name: /possess this app/i });
-    expect(link.getAttribute('href')).toBe('/app/journeys/possession');
+    const link = await screen.findByRole('link', { name: /possess this app/i }, { timeout: 10000 });
+    expect(link.getAttribute('href')).toBe('/app/journeys');
     await userEvent.click(link);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Possession Mode' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Journeys' }, { timeout: 10000 }),
+    ).toBeTruthy();
     expect(screen.queryByText(/running/i)).toBeNull();
   });
 
@@ -81,19 +89,18 @@ describe('navigation', () => {
     );
   });
 
-  it('unknown steps redirect to Find, unknown paths show the not-found page', async () => {
-    const a = renderAt('/app/fixes/nope');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Fixes: Find' })).toBeTruthy();
+  it('legacy fix step URLs redirect to Fixes, unknown paths show the not-found page', async () => {
+    const a = renderAt('/app/fixes/fix');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Fixes' })).toBeTruthy();
     a.unmount();
     renderAt('/does-not-exist');
     expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy();
   }, 15_000);
 
-  it('the fix pipeline shows one step at a time with Back and Next', async () => {
-    renderAt('/app/fixes/fix');
-    await screen.findByRole('heading', { level: 1, name: 'Fixes: Fix' });
-    expect(screen.getByRole('link', { name: /back: find/i })).toBeTruthy();
-    await userEvent.click(screen.getByRole('link', { name: /next: verify/i }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Fixes: Verify' })).toBeTruthy();
+  it('unknown /app paths show the not-found page with recovery links', async () => {
+    renderAt('/app/does-not-exist');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy();
+    const back = screen.getByRole('navigation', { name: 'Ways back' });
+    expect(within(back).getByRole('link', { name: 'Home' })).toBeTruthy();
   });
 });

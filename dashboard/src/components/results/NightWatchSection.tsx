@@ -115,7 +115,7 @@ export function NightWatchSection() {
 
       <CardBody className="px-5 pt-2 pb-5">
         {state.kind === 'loading' ? (
-          <div aria-busy="true" aria-label="Loading Night Watch run history" className="overflow-x-auto">
+          <div role="status" aria-busy="true" aria-label="Loading Night Watch run history" className="overflow-x-auto">
             <div className="min-w-[760px] space-y-2 rounded-xl border border-[#51466d] bg-[#191b32] p-4">
               <div className="grid grid-cols-9 gap-3">
                 {Array.from({ length: 9 }).map((_, idx) => (

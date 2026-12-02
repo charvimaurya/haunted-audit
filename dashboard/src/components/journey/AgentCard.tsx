@@ -95,11 +95,11 @@ export function AgentCard({
             {outcomes.map((o, i) => (
               <li key={i} className="flex items-start gap-3 text-[15px] leading-snug">
                 {o.passed ? (
-                  <span className="v9-fix-dot v9-fix-dot-ok mt-0.5" aria-label="passed">
+                  <span className="v9-fix-dot v9-fix-dot-ok mt-0.5" role="img" aria-label="passed">
                     <Check size={13} strokeWidth={3} aria-hidden="true" />
                   </span>
                 ) : (
-                  <span className="v9-fix-dot v9-fix-dot-bad mt-0.5" aria-label="failed">
+                  <span className="v9-fix-dot v9-fix-dot-bad mt-0.5" role="img" aria-label="failed">
                     <X size={13} strokeWidth={3} aria-hidden="true" />
                   </span>
                 )}

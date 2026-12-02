@@ -81,8 +81,12 @@ describe('voice panel with the API online', () => {
     await user.type(screen.getByLabelText('Command'), 'type "Test recipient" in Recipient{enter}type 50.00 in Amount{enter}click Send Payment');
     await user.click(screen.getByRole('button', { name: 'Run command' }));
     await waitFor(() => expect(FakeEventSource.last).not.toBeNull());
-    expect(calls[0].body).toEqual({ variant: 'broken', input_source: 'typed',
-      commands: ['type "Test recipient" in Recipient', 'type 50.00 in Amount', 'click Send Payment'] });
+    expect(calls[0].body).toEqual({
+      variant: 'broken',
+      scenario: 'haunted-bank',
+      input_source: 'typed',
+      commands: ['type "Test recipient" in Recipient', 'type 50.00 in Amount', 'click Send Payment'],
+    });
     FakeEventSource.last!.emit(STEPS[0]);
     expect(await screen.findByText('Type "Test recipient" in Recipient: done.')).toBeTruthy();
     FakeEventSource.last!.emit(STEPS[2]);

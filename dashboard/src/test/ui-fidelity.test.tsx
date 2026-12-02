@@ -71,7 +71,8 @@ describe('Possession fields', () => {
   it('stay empty after a run; the owner types the name', () => {
     render(<PossessionMode result={blocked} />);
     expect((screen.getByLabelText('Recipient') as HTMLInputElement).value).toBe('');
-    expect((screen.getByLabelText('Amount') as HTMLInputElement).value).toBe('');
+    expect((document.getElementById('pm-amount') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('Reference') as HTMLInputElement).value).toBe('');
   });
 });
 
