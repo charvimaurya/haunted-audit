@@ -1,0 +1,15 @@
+1.Haunted Audit — The accessibility guardrail for every web application. Feel the barrier. Fix the cause. Prove the journey.
+2.Scanners count errors. Haunted Audit goes further — testing whether users can complete critical digital journeys.
+3.Six connected stages — discover, investigate, remediate, verify, protect and monitor accessibility barriers.
+4.One unified workspace to discover accessibility barriers, experience user journeys, investigate root causes, fix and verify.
+5.Six barriers detected — three by axe-core and three hidden barriers uncovered by our custom accessibility probes.
+6.Multiple interactive sandboxes across industries — illustrating the potential of journey-level accessibility testing.
+7.Experience the barrier firsthand — discover why a keyboard-only customer cannot complete a critical banking journey.
+8.Beyond scanning — keyboard and voice agents expose blocked journeys, while Ghost Hunter identifies the root cause and user impact.
+9.Fix verified, regression caught — the returning ghost exposes a reintroduced accessibility barrier after remediation.
+10.Evidence over promises — track journey outcomes, verified fixes, regression protection and Night Watch monitoring history.
+11.Accessibility by design — Calm Mode, optional spooky audio, configurable execution, privacy controls and backend safeguards.
+12.From one haunted payment to every critical journey — our roadmap for product expansion and market validation.
+13.Built with Kiro — spec-driven development, custom agents, steering, hooks, Power, CLI verification and Crew integration.
+14.From request to evidence — specialised agents, deterministic verification and human-approved remediation.
+15.Because software doesn't truly work until everyone can use it. Empathy first. Evidence next. Prevention always.

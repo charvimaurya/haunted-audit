@@ -81,27 +81,27 @@ export default function HowItWorks() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Page id="how-it-works">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {STAGES.map(({ step, title, icon: Icon, summary, target, action, tone, art }) => (
             <Card
               key={step}
               className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors`}
             >
-              <CardHeader className="flex items-start justify-between gap-3 px-5 pt-5 pb-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="ha-tone-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl">
-                    <Icon size={20} aria-hidden="true" />
+              <CardHeader className="flex items-start justify-between gap-2 px-4 pt-3.5 pb-1">
+                <div className="flex items-center gap-2">
+                  <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
+                    <Icon size={16} aria-hidden="true" />
                   </span>
-                  <h2 className="m-0 text-lg font-bold leading-snug text-ink">{title}</h2>
+                  <h2 className="m-0 text-base font-bold leading-snug text-ink">{title}</h2>
                 </div>
                 <Chip size="sm" variant="flat" className="ha-tone-eyebrow shrink-0 bg-[#201c30]/80 font-semibold">
                   {step}
                 </Chip>
               </CardHeader>
-              <CardBody className="flex flex-1 flex-col justify-between gap-4 px-5 pb-5">
+              <CardBody className="flex flex-1 flex-col justify-between gap-3 px-4 pb-3.5">
                 <div className="flex items-end justify-between gap-3">
                   <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">{summary}</p>
-                  <StageArt kind={art} className="hidden h-24 w-20 shrink-0 sm:block" />
+                  <StageArt kind={art} className="hidden h-16 w-14 shrink-0 sm:block" />
                 </div>
                 <div>
                   <Button

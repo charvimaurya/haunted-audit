@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader /* , Chip */ } from '@heroui/react';
 import { ArrowRight, Keyboard, Mic, X } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
+import { DomainArt } from '../../components/layout/DomainArt';
 import { to } from '../../routes';
 import { SCENARIOS } from '../../runs/scenarios';
 
@@ -85,7 +86,7 @@ export default function Journeys() {
         </Chip>
       </div> */}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {SCENARIOS.map((scenario, idx) => {
           const tone = TILE_TONES[idx % TILE_TONES.length];
           return (
@@ -93,7 +94,7 @@ export default function Journeys() {
             key={scenario.id}
             className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors`}
           >
-            <CardHeader className="flex flex-col items-start gap-2 px-5 pt-5 pb-2">
+            <CardHeader className="flex flex-col items-start gap-1 px-3.5 pt-3 pb-0.5">
               <div className="flex w-full items-center justify-between gap-2">
                 <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wider">
                   {scenario.category}
@@ -104,17 +105,20 @@ export default function Journeys() {
                   <span>Key + Voice</span>
                 </span>
               </div>
-              <h2 id={`journey-${scenario.id}`} className="m-0 text-lg font-bold font-ui text-ink">
+              <h2 id={`journey-${scenario.id}`} className="m-0 text-base font-bold font-ui text-ink">
                 {scenario.name}
               </h2>
             </CardHeader>
 
-            <CardBody className="flex flex-1 flex-col justify-between gap-4 px-5 pt-1 pb-5">
-              <div className="space-y-2">
-                <p className="m-0 text-sm text-[#e6dfef]">{scenario.summary}</p>
-                <p className="m-0 text-xs text-[#d7c8ef]">
-                  Target action: <strong className="text-white">{scenario.submitLabel}</strong>
-                </p>
+            <CardBody className="flex flex-1 flex-col justify-between gap-2 px-3.5 pt-0.5 pb-3">
+              <div className="flex items-end justify-between gap-3">
+                <div className="space-y-2">
+                  <p className="m-0 text-sm text-[#e6dfef]">{scenario.summary}</p>
+                  <p className="m-0 text-xs text-[#d7c8ef]">
+                    Target action: <strong className="text-white">{scenario.submitLabel}</strong>
+                  </p>
+                </div>
+                <DomainArt kind={scenario.id} className="hidden h-12 w-10 shrink-0 sm:block" />
               </div>
               <div>
                 <Button
@@ -122,7 +126,7 @@ export default function Journeys() {
                   to={`${to('possession')}?scenario=${scenario.id}`}
                   size="sm"
                   endContent={<ArrowRight size={14} aria-hidden="true" />}
-                  className="ha-tone-btn h-8 w-full px-3 text-xs font-semibold"
+                  className="ha-tone-btn h-7 min-h-7 w-full px-2.5 text-[11px] font-semibold"
                 >
                   Experience the Journey
                 </Button>
@@ -170,7 +174,7 @@ export default function Journeys() {
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-[80] flex items-center justify-center p-4"
+            className="fixed inset-0 z-[80] flex items-center justify-center p-4 lg:justify-end lg:pr-10"
             role="dialog"
             aria-modal="true"
             aria-labelledby="roadmap-title"
@@ -183,7 +187,7 @@ export default function Journeys() {
             />
             <div
               id="roadmap-dialog"
-              className="relative z-[85] max-h-[calc(100vh-32px)] w-full max-w-[840px] overflow-auto rounded-[18px] border border-[#8973ad] bg-[#1c192d] p-4 sm:p-6 text-[#f5efff] shadow-[0_24px_70px_rgba(7,5,13,0.75)]"
+              className="relative z-[85] max-h-[calc(100vh-32px)] w-full max-w-[600px] overflow-auto rounded-[18px] border border-[#8973ad] bg-[#1c192d] p-4 sm:p-6 text-[#f5efff] shadow-[0_24px_70px_rgba(7,5,13,0.75)]"
             >
               <div className="flex items-start justify-between gap-3.5">
                 <div>

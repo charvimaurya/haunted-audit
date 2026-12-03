@@ -40,7 +40,8 @@ So we asked a different question. Not *"How many errors does this page have?"* b
 
 That question became **Haunted Audit**, built by our team: Shilpa, Emmanuel and Charvi.
 
-<!-- IMAGE 1: Possession Mode, broken fixture, red ghost beside Send Payment after Tab skips it. A GIF works best. -->
+![Possession Mode: Emma's details are typed, Tab skips the Send Payment control, and a red ghost marks the broken control](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/01-possession-mode-tab-skips-send-payment.gif?v=1)
+*Possession Mode: one more Tab skips Send Payment, and the red ghost marks the barrier.*
 
 ## 🧪 Six barriers. Three detected.
 
@@ -60,7 +61,8 @@ Most accessibility tools end with a list of errors. We wanted ours to end with a
 4. **Prove it.** The Verifier replays both journeys on the patched copy.
 5. **Keep it fixed.** Regression Guard runs a Playwright journey test that fails the moment the barrier comes back.
 
-<!-- IMAGE 2: Fix page, red BLOCKED turning green VERIFIED after "Replay both journeys". -->
+![Before and after: the red ghost shows BLOCKED on the original page, the green ghost shows VERIFIED on the patched copy](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/02-before-and-after-blocked-to-verified.png?v=1)
+*After a person approves the fix, both journeys are replayed: red BLOCKED becomes green VERIFIED.*
 
 ## 🎃 Spooky design that does a job
 
@@ -147,7 +149,8 @@ Fixes don't stay fixed on their own. **Night Watch** is our Kiro Crew app, desig
 
 And if it can't run a check, it says **"could not check"** instead of giving a false all-clear. An unchecked journey is not a verified journey.
 
-<!-- IMAGE 3: Regression Guard result, PASS → FAIL → PASS. -->
+![The Fixes page: the Exorcist's proposed fix, the Verifier confirming keyboard and voice journeys, and Regression Guard catching the bug when it is put back](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/03-fix-verify-and-returning-ghost.png?v=1)
+*Fix, verify, then put the bug back on purpose: "The ghost is back. But this time, we caught it."*
 
 ## 📊 Proof, not promises
 

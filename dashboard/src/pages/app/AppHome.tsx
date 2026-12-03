@@ -16,18 +16,19 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
+import { ModuleArt, type ModuleArtKind } from '../../components/layout/ModuleArt';
 import { APP_NAV, PAGES, to } from '../../routes';
 
-const TOOL_META: Record<string, { icon: LucideIcon; tag: string }> = {
-  Scans: { icon: ScanSearch, tag: 'Scanner' },
-  Journeys: { icon: Send, tag: 'Runner' },
-  Agents: { icon: Users, tag: 'AI Agent' },
+const TOOL_META: Record<string, { icon: LucideIcon; tag: string; art?: ModuleArtKind }> = {
+  Scans: { icon: ScanSearch, tag: 'Scanner', art: 'scans' },
+  Journeys: { icon: Send, tag: 'Runner', art: 'journeys' },
+  Agents: { icon: Users, tag: 'AI Agent', art: 'agents' },
   Findings: { icon: TriangleAlert, tag: 'Triage' },
-  Fixes: { icon: Wrench, tag: 'Exorcist' },
+  Fixes: { icon: Wrench, tag: 'Exorcist', art: 'fixes' },
   Verification: { icon: ShieldCheck, tag: 'Proof' },
   Regression: { icon: Shield, tag: 'Guardrail' },
-  Reports: { icon: ChartColumn, tag: 'Metrics' },
-  Settings: { icon: Settings, tag: 'Preferences' },
+  Reports: { icon: ChartColumn, tag: 'Metrics', art: 'reports' },
+  Settings: { icon: Settings, tag: 'Preferences', art: 'settings' },
 };
 
 export default function AppHome() {
@@ -37,14 +38,14 @@ export default function AppHome() {
     <Page id="app-home">
       {/* HeroUI Dashboard Command Banner */}
       <Card className="ha-tone-violet mb-4 text-white shadow-none">
-        <CardBody className="flex flex-col gap-3 p-3.5 sm:p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3.5">
-            <span className="ha-tone-icon grid h-12 w-12 shrink-0 place-items-center rounded-2xl">
-              <Ghost size={24} aria-hidden="true" />
+        <CardBody className="flex flex-col gap-2.5 p-3 sm:px-3.5 sm:py-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="ha-tone-icon grid h-9 w-9 shrink-0 place-items-center rounded-xl">
+              <Ghost size={18} aria-hidden="true" />
             </span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="m-0 text-lg sm:text-xl font-bold text-white">Start with Possession Mode</h2>
+                <h2 className="m-0 text-base sm:text-lg font-bold text-white">Start with Possession Mode</h2>
                 <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] text-xs font-semibold text-[#dcd0f0]">
                   Haunted Bank Fixture
                 </Chip>
@@ -110,8 +111,9 @@ export default function AppHome() {
                       {meta.tag}
                     </Chip>
                   </CardHeader>
-                  <CardBody className="px-3.5 py-0.5">
+                  <CardBody className="flex flex-row items-end justify-between gap-3 px-3.5 py-0.5">
                     {def && <span className="text-sm leading-snug text-[#e6dfef]">{def.shows}</span>}
+                    {meta.art && <ModuleArt kind={meta.art} className="hidden h-16 w-14 shrink-0 sm:block" />}
                   </CardBody>
                   <CardFooter className="ha-tone-eyebrow flex items-center justify-between px-3.5 py-1.5 text-xs font-semibold">
                     <span>Open {item.label}</span>

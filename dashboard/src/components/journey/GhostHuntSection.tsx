@@ -5,8 +5,9 @@
  * Three telemetry-backed agent cards + Live timeline strip + Crimson "Critical Ghost Detected" alert.
  * Every field, count, selector, latency, and step comes strictly from real runs / saved history / live SSE events.
  */
-import { Ban, Keyboard, Mic, Target } from 'lucide-react';
+import { Ban, Keyboard, Mic } from 'lucide-react';
 import { AgentCard, type AgentCardStatus, type AgentOutcome } from './AgentCard';
+import { AgentArt } from './AgentArt';
 import { GhostFigure } from '../ghost/GhostFigure';
 import { ResultState } from '../results/ResultState';
 import { findingText, humanizeReasonCode } from '../../lib/finding';
@@ -388,7 +389,7 @@ export function GhostHuntSection({
         <AgentCard
           name="Keyboard Agent"
           roleLabel="Focus & activation"
-          icon={<Keyboard size={20} />}
+          icon={<AgentArt kind="keyboard" className="h-8 w-8" />}
           status={kb.status}
           isRunning={isRunning}
           outcomes={kb.outcomes}
@@ -399,7 +400,7 @@ export function GhostHuntSection({
           name="Voice Agent"
           roleLabel="Accessible-name commands"
           ariaLabel="Voice Agent"
-          icon={<Mic size={20} />}
+          icon={<AgentArt kind="voice" className="h-8 w-8" />}
           status={vo.status}
           outcomes={vo.outcomes}
           meta={vo.meta}
@@ -409,7 +410,7 @@ export function GhostHuntSection({
         <AgentCard
           name="Ghost Hunter"
           roleLabel="DOM & root cause"
-          icon={<Target size={20} />}
+          icon={<AgentArt kind="hunter" className="h-8 w-8" />}
           status={hu.status}
           outcomes={hu.outcomes}
           meta={hu.meta}

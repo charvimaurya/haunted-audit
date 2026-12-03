@@ -20,6 +20,7 @@ export function RootLayout() {
   const { pathname } = useLocation();
   const { soundOn } = useImmersion();
   const isHome = pathname === '/';
+  const isApp = pathname.startsWith('/app');
 
   // Sync underground Halloween sound with user sound preference + gesture unlock
   useEffect(() => {
@@ -61,7 +62,7 @@ export function RootLayout() {
         <div
           className={[
             'flex flex-col bg-base font-ui text-ink transition-colors duration-200',
-            isHome ? 'min-h-dvh md:h-dvh md:overflow-hidden' : 'min-h-dvh',
+            isHome ? 'min-h-dvh md:h-dvh md:overflow-hidden' : isApp ? 'min-h-dvh' : 'min-h-0',
           ].join(' ')}
         >
           <CursorGhosts />
