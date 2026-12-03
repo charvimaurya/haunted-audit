@@ -4,7 +4,8 @@
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { halloweenAudio } from '../immersion/halloweenAudio';
 
 import { GhostMascot } from '../components/ghost/GhostMascot';
 import { MetricValueDisplay } from '../components/results/MetricValue';
@@ -134,5 +135,69 @@ describe('motion rules', () => {
     expect(localStorage.getItem('haunted-audit.sound')).toBe('off');
     expect(document.querySelector('audio')).toBeNull();
     expect(document.body.innerHTML.toLowerCase()).not.toContain('autoplay');
+  });
+
+  it('suspends playback immediately on stop and tab blur, resuming on focus only when unmuted', () => {
+    const suspend = vi.fn(async () => {
+      fakeCtx.state = 'suspended';
+    });
+    const resume = vi.fn(async () => {
+      fakeCtx.state = 'running';
+    });
+    const makeParam = () => ({
+      value: 0,
+      cancelScheduledValues: vi.fn(),
+      setTargetAtTime: vi.fn(),
+      setValueAtTime: vi.fn(),
+      linearRampToValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+    });
+    const fakeCtx = {
+      state: 'running' as AudioContextState,
+      currentTime: 0,
+      sampleRate: 44100,
+      destination: {},
+      suspend,
+      resume,
+      createGain: () => ({ gain: makeParam(), connect: vi.fn() }),
+      createOscillator: () => ({ type: 'sine', frequency: makeParam(), connect: vi.fn(), start: vi.fn(), stop: vi.fn() }),
+      createBiquadFilter: () => ({ type: 'lowpass', frequency: makeParam(), Q: makeParam(), connect: vi.fn() }),
+      createBuffer: () => ({ getChannelData: () => new Float32Array(128) }),
+      createBufferSource: () => ({ buffer: null, loop: false, connect: vi.fn(), start: vi.fn(), stop: vi.fn(), disconnect: vi.fn() }),
+    };
+
+    const origAudioCtx = window.AudioContext;
+    const origHasFocus = document.hasFocus;
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      value: function MockAudioContext() {
+        return fakeCtx;
+      },
+    });
+    document.hasFocus = () => true;
+
+    try {
+      localStorage.removeItem('haunted-audit.sound');
+      halloweenAudio.start();
+      expect(fakeCtx.state).toBe('running');
+
+      halloweenAudio.pauseForBlur();
+      expect(suspend).toHaveBeenCalledTimes(1);
+
+      halloweenAudio.resumeFromFocus();
+      expect(resume).toHaveBeenCalled();
+
+      localStorage.setItem('haunted-audit.sound', 'off');
+      halloweenAudio.stop();
+      expect(fakeCtx.state).toBe('suspended');
+
+      const resumeCountBefore = resume.mock.calls.length;
+      halloweenAudio.resumeFromFocus();
+      expect(resume.mock.calls.length).toBe(resumeCountBefore);
+    } finally {
+      halloweenAudio.stop();
+      Object.defineProperty(window, 'AudioContext', { configurable: true, value: origAudioCtx });
+      document.hasFocus = origHasFocus;
+    }
   });
 });

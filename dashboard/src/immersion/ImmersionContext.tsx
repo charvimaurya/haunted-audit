@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { halloweenAudio } from './halloweenAudio';
 import {
   CALM_STORAGE_KEY,
   SOUND_STORAGE_KEY,
@@ -119,11 +120,14 @@ export function ImmersionProvider({ children }: { children: ReactNode }) {
         });
       },
       toggleSound: () => {
-        setSoundOn((current) => {
-          const next = !current;
-          writeStoredSwitch(SOUND_STORAGE_KEY, next ? 'on' : 'off');
-          return next;
-        });
+        const next = !soundOn;
+        writeStoredSwitch(SOUND_STORAGE_KEY, next ? 'on' : 'off');
+        if (next) {
+          halloweenAudio.start();
+        } else {
+          halloweenAudio.stop();
+        }
+        setSoundOn(next);
       },
     }),
     [calm, motionAllowed, systemReduce, soundOn, quality],

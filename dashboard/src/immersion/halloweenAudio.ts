@@ -11,20 +11,40 @@ const BARRIER_FOUND_URL = '/sfx/ghost-barrier-found.mp3';
 const BARRIER_FIXED_URL = '/sfx/ghost-barrier-fixed.mp3';
 const SFX_COOLDOWN_MS = 650;
 
+const MASTER_GAIN = 0.44;
+const BG_LOOP_GAIN = 0.72;
+const BED_DUCKED_GAIN = 0.12;
+const CHIME_PEAK_GAIN = 0.11;
+const CLICK_KNOCK_GAIN = 0.12;
+const CLICK_CHIME_GAIN = 0.075;
+const BARRIER_FOUND_GAIN = 0.48;
+const BARRIER_FIXED_GAIN = 0.45;
+
 class HalloweenAudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private bedGain: GainNode | null = null;
   private bgGain: GainNode | null = null;
   private bgLoopSource: AudioBufferSourceNode | null = null;
+  private bgGeneration = 0;
   private bgLoading = false;
   private chimeTimer: number | null = null;
   private running = false;
+  private desiredOn = !this.isSoundMuted();
   private bufferCache = new Map<string, AudioBuffer>();
   private loadingClips = new Map<string, Promise<AudioBuffer | null>>();
   private lastPlayedAt = new Map<string, number>();
 
-  private ensureContext(): AudioContext | null {
+  private isPageFocused(): boolean {
+    if (typeof document === 'undefined') return true;
+    if (document.hidden) return false;
+    if (typeof document.hasFocus === 'function') {
+      return document.hasFocus();
+    }
+    return true;
+  }
+
+  private ensureContext(allowResume = true): AudioContext | null {
     if (typeof window === 'undefined') return null;
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
@@ -43,7 +63,7 @@ class HalloweenAudioEngine {
       this.buildBed();
     }
 
-    if (this.ctx.state === 'suspended') {
+    if (allowResume && this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => {});
     }
 
@@ -58,14 +78,57 @@ class HalloweenAudioEngine {
     }
   }
 
+  private silencePlayback(hardStop: boolean): void {
+    this.running = false;
+    this.bgGeneration += 1;
+    if (this.chimeTimer !== null) {
+      window.clearTimeout(this.chimeTimer);
+      this.chimeTimer = null;
+    }
+    if (hardStop && this.bgLoopSource) {
+      try {
+        this.bgLoopSource.stop();
+        this.bgLoopSource.disconnect();
+      } catch {
+        // Ignore already-stopped source
+      }
+      this.bgLoopSource = null;
+    }
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      if (this.master) {
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setValueAtTime(0, now);
+      }
+      if (hardStop && this.bgGain) {
+        this.bgGain.gain.cancelScheduledValues(now);
+        this.bgGain.gain.setValueAtTime(0, now);
+      }
+      if (this.ctx.state === 'running') {
+        void this.ctx.suspend().catch(() => {});
+      }
+    }
+  }
+
   start(): void {
-    const ctx = this.ensureContext();
+    if (this.isSoundMuted()) {
+      this.stop();
+      return;
+    }
+    this.desiredOn = true;
+
+    if (!this.isPageFocused()) {
+      this.pauseForBlur();
+      return;
+    }
+
+    const ctx = this.ensureContext(true);
     if (!ctx) return;
 
     if (this.master) {
       const now = ctx.currentTime;
       this.master.gain.cancelScheduledValues(now);
-      this.master.gain.setTargetAtTime(0.85, now, 0.45);
+      this.master.gain.setTargetAtTime(MASTER_GAIN, now, 0.35);
       if (this.bedGain && !this.bgLoopSource) {
         this.bedGain.gain.cancelScheduledValues(now);
         this.bedGain.gain.setTargetAtTime(1, now, 0.3);
@@ -80,40 +143,31 @@ class HalloweenAudioEngine {
   }
 
   stop(): void {
-    this.running = false;
-    if (this.chimeTimer !== null) {
-      window.clearTimeout(this.chimeTimer);
-      this.chimeTimer = null;
-    }
-    if (this.bgLoopSource) {
-      try {
-        this.bgLoopSource.stop();
-        this.bgLoopSource.disconnect();
-      } catch {
-        // Ignore already-stopped source
-      }
-      this.bgLoopSource = null;
-    }
-    if (this.master && this.ctx) {
-      const now = this.ctx.currentTime;
-      this.master.gain.cancelScheduledValues(now);
-      this.master.gain.setTargetAtTime(0.0001, now, 0.35);
-      if (this.bgGain) {
-        this.bgGain.gain.cancelScheduledValues(now);
-        this.bgGain.gain.setTargetAtTime(0.0001, now, 0.2);
-      }
-    }
+    this.desiredOn = false;
+    this.silencePlayback(true);
+  }
+
+  pauseForBlur(): void {
+    this.silencePlayback(false);
+  }
+
+  resumeFromFocus(): void {
+    if (!this.desiredOn || this.isSoundMuted() || !this.isPageFocused()) return;
+    this.start();
   }
 
   private async startBackgroundTrack(): Promise<void> {
-    if (!this.running || this.isSoundMuted() || this.bgLoopSource || this.bgLoading) return;
+    if (!this.running || !this.desiredOn || this.isSoundMuted() || !this.isPageFocused() || this.bgLoopSource || this.bgLoading) return;
     const ctx = this.ctx;
     if (!ctx || !this.bgGain) return;
 
+    const gen = this.bgGeneration;
     this.bgLoading = true;
     try {
       const buffer = await this.loadClip(ctx, AMBIENT_BG_URL);
-      if (!buffer || !this.running || this.isSoundMuted() || this.bgLoopSource) return;
+      if (!buffer || gen !== this.bgGeneration || !this.running || !this.desiredOn || this.isSoundMuted() || !this.isPageFocused() || this.bgLoopSource) {
+        return;
+      }
 
       const source = ctx.createBufferSource();
       source.buffer = buffer;
@@ -124,11 +178,11 @@ class HalloweenAudioEngine {
 
       const now = ctx.currentTime;
       this.bgGain.gain.cancelScheduledValues(now);
-      this.bgGain.gain.setTargetAtTime(1.0, now, 0.5);
+      this.bgGain.gain.setTargetAtTime(BG_LOOP_GAIN, now, 0.45);
       // Duck procedural drone gently once the downloaded haunted ambience loops.
       if (this.bedGain) {
         this.bedGain.gain.cancelScheduledValues(now);
-        this.bedGain.gain.setTargetAtTime(0.18, now, 0.6);
+        this.bedGain.gain.setTargetAtTime(BED_DUCKED_GAIN, now, 0.5);
       }
     } catch {
       // Fall back to the procedural cavern bed cleanly if offline or blocked.
@@ -200,7 +254,7 @@ class HalloweenAudioEngine {
   }
 
   private playGhostChime(): void {
-    if (!this.ctx || !this.master || !this.running || this.ctx.state !== 'running') return;
+    if (!this.ctx || !this.master || !this.running || !this.desiredOn || this.isSoundMuted() || !this.isPageFocused() || this.ctx.state !== 'running') return;
     const ctx = this.ctx;
     const notes = [440, 523.25, 587.33, 659.25, 783.99];
     const freq = notes[Math.floor(Math.random() * notes.length)];
@@ -211,7 +265,7 @@ class HalloweenAudioEngine {
     osc.frequency.setValueAtTime(freq, now);
     osc.frequency.exponentialRampToValueAtTime(freq * 0.985, now + 2.4);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.18, now + 0.12);
+    gain.gain.linearRampToValueAtTime(CHIME_PEAK_GAIN, now + 0.12);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
     osc.connect(gain);
     gain.connect(this.master);
@@ -221,8 +275,9 @@ class HalloweenAudioEngine {
 
   /** Play a short spooky tactile chime/knock when a user clicks a button or link. */
   playSpookyClick(): void {
+    if (!this.desiredOn || this.isSoundMuted() || !this.isPageFocused()) return;
     try {
-      const ctx = this.ensureContext();
+      const ctx = this.ensureContext(true);
       if (!ctx) return;
 
       const now = ctx.currentTime;
@@ -234,7 +289,7 @@ class HalloweenAudioEngine {
       knockOsc.frequency.setValueAtTime(210, now);
       knockOsc.frequency.exponentialRampToValueAtTime(68, now + 0.09);
       knockGain.gain.setValueAtTime(0.0001, now);
-      knockGain.gain.linearRampToValueAtTime(0.18, now + 0.008);
+      knockGain.gain.linearRampToValueAtTime(CLICK_KNOCK_GAIN, now + 0.008);
       knockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
       knockOsc.connect(knockGain);
       knockGain.connect(ctx.destination);
@@ -251,7 +306,7 @@ class HalloweenAudioEngine {
       chimeFilter.type = 'lowpass';
       chimeFilter.frequency.value = 1200;
       chimeGain.gain.setValueAtTime(0.0001, now);
-      chimeGain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+      chimeGain.gain.linearRampToValueAtTime(CLICK_CHIME_GAIN, now + 0.015);
       chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
       chimeOsc.connect(chimeFilter);
       chimeFilter.connect(chimeGain);
@@ -291,17 +346,17 @@ class HalloweenAudioEngine {
   }
 
   private async playAudioClip(url: string, gainValue: number): Promise<void> {
-    if (this.isSoundMuted()) return;
+    if (!this.desiredOn || this.isSoundMuted() || !this.isPageFocused()) return;
     const nowMs = Date.now();
     const prev = this.lastPlayedAt.get(url) ?? 0;
     if (nowMs - prev < SFX_COOLDOWN_MS) return;
     this.lastPlayedAt.set(url, nowMs);
 
     try {
-      const ctx = this.ensureContext();
+      const ctx = this.ensureContext(true);
       if (!ctx) return;
       const buffer = await this.loadClip(ctx, url);
-      if (!buffer) return;
+      if (!buffer || !this.desiredOn || this.isSoundMuted() || !this.isPageFocused()) return;
       if (ctx.state === 'suspended') {
         await ctx.resume().catch(() => {});
       }
@@ -319,12 +374,12 @@ class HalloweenAudioEngine {
 
   /** Play the downloaded ghost sound when an accessibility barrier is detected. */
   playBarrierFound(): void {
-    void this.playAudioClip(BARRIER_FOUND_URL, 0.78);
+    void this.playAudioClip(BARRIER_FOUND_URL, BARRIER_FOUND_GAIN);
   }
 
   /** Play the downloaded magic notification chime when a barrier is fixed or verified. */
   playBarrierFixed(): void {
-    void this.playAudioClip(BARRIER_FIXED_URL, 0.74);
+    void this.playAudioClip(BARRIER_FIXED_URL, BARRIER_FIXED_GAIN);
   }
 }
 
