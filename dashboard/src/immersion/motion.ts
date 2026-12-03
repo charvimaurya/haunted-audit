@@ -100,9 +100,9 @@ export function resolveCalm(stored: StoredSwitch, systemReduce: boolean): boolea
   return systemReduce;
 }
 
-/** Sound is off unless the visitor has explicitly switched it on. */
+/** Sound starts on unless the visitor explicitly switches it off. */
 export function resolveSoundOn(stored: StoredSwitch): boolean {
-  return stored === 'on';
+  return stored !== 'off';
 }
 
 /** A counter may move only toward a real finite measurement, and only when motion is allowed. */

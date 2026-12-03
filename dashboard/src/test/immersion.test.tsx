@@ -125,13 +125,13 @@ describe('motion rules', () => {
     expect(screen.getByTestId('ghost-mascot')).toBeInTheDocument();
   });
 
-  it('leaves sound off and never mounts an audio element', () => {
+  it('starts sound on initially, lets visitors mute it, and never mounts an audio element', () => {
     render(<Harness />);
-    const sound = screen.getByRole('button', { name: 'Sound off' });
-    expect(sound).toHaveAttribute('aria-pressed', 'false');
+    const sound = screen.getByRole('button', { name: 'Sound on' });
+    expect(sound).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(sound);
-    expect(screen.getByRole('button', { name: 'Sound on' })).toBeInTheDocument();
-    expect(localStorage.getItem('haunted-audit.sound')).toBe('on');
+    expect(screen.getByRole('button', { name: 'Sound off' })).toBeInTheDocument();
+    expect(localStorage.getItem('haunted-audit.sound')).toBe('off');
     expect(document.querySelector('audio')).toBeNull();
     expect(document.body.innerHTML.toLowerCase()).not.toContain('autoplay');
   });
