@@ -2,14 +2,14 @@
 title: "Every User Matters: Hunting the Invisible Ghosts of the Web with Kiro"
 published: false
 tags: kiro, accessibility, hackathon, ai
-cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover.png
+cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover.png?v=2
 ---
 
 *This post was written for the Kiroween 2026 hackathon (Costume Contest). It's the story of why we built Haunted Audit, and how Kiro changed the way we built it.*
 
-## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-logo-56.png" alt="" width="28" height="28"> The button that was never there
+## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-logo-56.png?v=2" alt="" width="28" height="28"> The button that was never there
 
-Meet Emma. He wants to pay a €75 electricity bill using only his keyboard.
+Meet Emma. He wants to pay a €50 electricity bill using only his keyboard.
 
 He presses Tab. Recipient. Amount. Reference.
 
@@ -40,7 +40,8 @@ So we asked a different question. Not *"How many errors does this page have?"* b
 
 That question became **Haunted Audit**, built by our team: Shilpa, Emmanuel and Charvi.
 
-<!-- IMAGE 1: Possession Mode, broken fixture, red ghost beside Send Payment after Tab skips it. A GIF works best. -->
+![Possession Mode in Haunted Bank: Tab skips the Send Payment control and a red ghost marks the broken control](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/blog-01-possession-mode.png)
+*Possession Mode: one more Tab skips Send Payment, and the red ghost marks the barrier.*
 
 ## 🧪 Six barriers. Three detected.
 
@@ -60,7 +61,8 @@ Most accessibility tools end with a list of errors. We wanted ours to end with a
 4. **Prove it.** The Verifier replays both journeys on the patched copy.
 5. **Keep it fixed.** Regression Guard runs a Playwright journey test that fails the moment the barrier comes back.
 
-<!-- IMAGE 2: Fix page, red BLOCKED turning green VERIFIED after "Replay both journeys". -->
+![The Fixes page: the Exorcist's proposed fix, the Verifier confirming keyboard and voice journeys, and Regression Guard catching the bug when it is put back](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/blog-02-fix-verify-regression-guard.png)
+*Fix, verify, then put the bug back on purpose: "The ghost is back. But this time, we caught it."*
 
 ## 🎃 Spooky design that does a job
 
@@ -77,11 +79,16 @@ And because this is an accessibility tool, the haunting had to be accessible too
 - **Nothing flashes faster than 3 times a second**, following WCAG 2.3.1.
 - **Every ghost state is also written in text**, so meaning never depends on colour alone.
 
+![Settings page: Calm mode and an off-by-default Halloween audio switch, so the spooky effects stay optional](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/blog-03-settings-accessible-haunting.png)
+*Calm mode and sound are visitor choices, never forced.*
+
 A spooky interface that excludes people would defeat the point. Ours is meant to be unforgettable *and* usable by everyone.
 
 ## 🛠️ How Kiro changed the way we built
 
 The most valuable thing Kiro gave us wasn't speed. It was **structure, limits and evidence** in an AI-assisted workflow.
+
+![Kiro in practice: the IDE builds, the CLI verifies, Crew monitors, and Web is our next step](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/blog-04-kiro-in-practice.png)
 
 ### 1. Specs: define "working" before writing code
 
@@ -147,8 +154,6 @@ Fixes don't stay fixed on their own. **Night Watch** is our Kiro Crew app, desig
 
 And if it can't run a check, it says **"could not check"** instead of giving a false all-clear. An unchecked journey is not a verified journey.
 
-<!-- IMAGE 3: Regression Guard result, PASS → FAIL → PASS. -->
-
 ## 📊 Proof, not promises
 
 These come from controlled tests on our synthetic bank, not real customers:
@@ -175,9 +180,9 @@ These come from controlled tests on our synthetic bank, not real customers:
 - **Evidence beats impressive numbers.** Deleting 13 unmeasured results made us stronger.
 - **Accessibility is a measure of quality, not a feature.** One unreachable button can stand between someone and their independence.
 
-## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-logo-56.png" alt="" width="28" height="28"> Try Haunted Audit
+## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-logo-56.png?v=2" alt="" width="28" height="28"> Try Haunted Audit
 
-[![Haunted Audit: every user matters. Open the live demo.](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover.png)](https://haunted-audit.vercel.app)
+[![Haunted Audit: every user matters. Open the live demo.](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover.png?v=2)](https://haunted-audit.vercel.app)
 
 **👉 [haunted-audit.vercel.app](https://haunted-audit.vercel.app)**: open Haunted Bank in Possession Mode and try to pay Emma's bill with only your keyboard.
 
