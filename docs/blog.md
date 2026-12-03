@@ -9,7 +9,7 @@ cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/d
 
 ## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-logo-56.png?v=2" alt="" width="28" height="28"> The button that was never there
 
-Meet Emma. He wants to pay a €75 electricity bill using only his keyboard.
+Meet Emma. He wants to pay a €50 electricity bill using only his keyboard.
 
 He presses Tab. Recipient. Amount. Reference.
 
@@ -79,11 +79,16 @@ And because this is an accessibility tool, the haunting had to be accessible too
 - **Nothing flashes faster than 3 times a second**, following WCAG 2.3.1.
 - **Every ghost state is also written in text**, so meaning never depends on colour alone.
 
+![Settings page: Calm mode and an off-by-default Halloween audio switch, so the spooky effects stay optional](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/blog-03-settings-accessible-haunting.png)
+*Calm mode and sound are visitor choices, never forced.*
+
 A spooky interface that excludes people would defeat the point. Ours is meant to be unforgettable *and* usable by everyone.
 
 ## 🛠️ How Kiro changed the way we built
 
 The most valuable thing Kiro gave us wasn't speed. It was **structure, limits and evidence** in an AI-assisted workflow.
+
+![Kiro in practice: the IDE builds, the CLI verifies, Crew monitors, and Web is our next step](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/blog-04-kiro-in-practice.png)
 
 ### 1. Specs: define "working" before writing code
 
