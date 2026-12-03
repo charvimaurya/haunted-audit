@@ -151,16 +151,17 @@ The dashboard has its own optional file, `dashboard/.env.example`. Leave `VITE_A
 Set up and launch Haunted Audit from this folder. Do not invent credentials and do not commit anything. Use .venv/bin/python on macOS or Linux, and .venv\Scripts\python.exe on Windows, wherever the steps below name the venv Python.
 
 1. Confirm Python is 3.11 or newer and Node.js is installed. If Python 3.11 is missing, stop and tell me how to install it.
-2. Create a virtual environment at .venv with that Python. Install packages from requirements.txt into .venv. Then install Chromium for Playwright with: .venv/bin/python -m playwright install chromium
+2. Create a virtual environment at .venv with that Python. Install packages from requirements.txt into .venv. Then install Chromium for Playwright with the venv Python: .venv/bin/python -m playwright install chromium (Windows: .venv\Scripts\python.exe -m playwright install chromium)
 3. If .env does not exist, copy .env.example to .env. Leave the placeholder values as they are. Do not open, print, or edit any real secrets. Scripted mode must work with those placeholders.
 4. If dashboard/.env does not exist, copy dashboard/.env.example to dashboard/.env and leave VITE_API_URL blank.
 5. In one terminal, from the repo root, start the API and leave it running:
    .venv/bin/python -m uvicorn agent.api.main:app --host 127.0.0.1 --port 8000
+   (Windows: .venv\Scripts\python.exe -m uvicorn agent.api.main:app --host 127.0.0.1 --port 8000)
    The app object is create_app() in agent/api/main.py. It loads .env itself.
 6. In a second terminal, start the dashboard and leave it running:
    cd dashboard && npm install && npm run dev -- --host 127.0.0.1 --port 5173
    Vite is configured in dashboard/vite.config.ts. It proxies /runs and /health to http://127.0.0.1:8000.
-7. When both are up, tell me to open http://127.0.0.1:5173 and that the API health check is http://127.0.0.1:8000/health.
+7. When both are up, tell the user to open http://127.0.0.1:5173 and that the API health check is http://127.0.0.1:8000/health.
 8. On the landing page, click Possess This App -> open Haunted Bank in Possession Mode, keep Fixture on broken, type a made-up Recipient and Amount (e.g. 10.00), then press Tab past Reference toward Send Payment to see the keyboard barrier and Go to Fixes Page button.
 ```
 
@@ -209,6 +210,28 @@ Then open:
 On the dashboard, click **Possess This App** -> open **Haunted Bank** in **Possession Mode** (`/app/journeys/possession`). Leave **Fixture** on `broken`, type a made-up **Recipient** and **Amount** (`10.00`), and press `Tab` through **Reference** toward **Send Payment** (nothing pre-fills for you). `Tab` skips the non-focusable `div` button and reveals **Broken Control: Send Payment** plus **Go to Fixes Page**. Switch **Fixture** to `fixed` and repeat to complete the payment cleanly.
 
 Stop either server with Ctrl+C in its terminal.
+
+### Windows: restart both servers from PowerShell
+
+If the servers were started in the background or in another window, stop whatever holds ports 8000 and 5173, then start them again from the repository folder:
+
+```powershell
+# Stop anything listening on the API (8000) and dashboard (5173) ports
+Get-NetTCPConnection -LocalPort 8000,5173 -State Listen -ErrorAction SilentlyContinue |
+  ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+
+# Start the API
+cd e:\Hacathon\haunted-audit\haunted-audit
+Start-Process -FilePath .\.venv\Scripts\python.exe -ArgumentList '-m','uvicorn','agent.api.main:app','--host','127.0.0.1','--port','8000' -WindowStyle Hidden
+
+# Start the dashboard
+Start-Process -FilePath npm.cmd -ArgumentList 'run','dev','--','--host','127.0.0.1','--port','5173' -WorkingDirectory .\dashboard -WindowStyle Hidden
+
+# Check both are up
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+Replace the `cd` path with your own clone location.
 
 ### Optional commands
 
