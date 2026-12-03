@@ -9,7 +9,7 @@ Scanners find violations. Haunted Audit tests whether critical journeys can actu
 
 *Every critical journey. Every industry. Every user.*
 
-🌐 [**Live Application**](https://haunted-audit.vercel.app/) · 📊 [**Explore Our Vision**](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2Fcharvimaurya%2Fhaunted-audit%2Frefs%2Fheads%2Fmain%2Fdocs%2FHaunted_Audit_Deck_V1.pptx)
+🌐 [**Live Application**](https://haunted-audit.vercel.app/) · 📊 [**Explore Our Vision**](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2Fcharvimaurya%2Fhaunted-audit%2Frefs%2Fheads%2Fmain%2Fdocs%2FHaunted_Audit_Deck_V1.pptx%3Fv%3Dfinal)
 
 💻 [**Source Code — Haunted Audit**](https://github.com/charvimaurya/haunted-audit) · 🌙 [**Night Watch — Kiro Crew App**](https://github.com/charvimaurya/haunted-audit-crew)
 
