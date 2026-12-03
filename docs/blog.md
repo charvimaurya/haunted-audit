@@ -2,12 +2,12 @@
 title: "Every User Matters: Hunting the Invisible Ghosts of the Web with Kiro"
 published: false
 tags: kiro, accessibility, hackathon, ai
-cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/haunted-audit-banner.png
+cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover.png
 ---
 
 *This post was written for the Kiroween 2026 hackathon (Costume Contest). It's the story of why we built Haunted Audit, and how Kiro changed the way we built it.*
 
-## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/dashboard/src/assets/brand-logo.png" alt="" width="32" height="32"> The button that was never there
+## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-logo-56.png" alt="" width="28" height="28"> The button that was never there
 
 Meet Emma. He wants to pay a €75 electricity bill using only his keyboard.
 
@@ -175,9 +175,9 @@ These come from controlled tests on our synthetic bank, not real customers:
 - **Evidence beats impressive numbers.** Deleting 13 unmeasured results made us stronger.
 - **Accessibility is a measure of quality, not a feature.** One unreachable button can stand between someone and their independence.
 
-## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/dashboard/src/assets/brand-logo.png" alt="" width="32" height="32"> Try Haunted Audit
+## <img src="https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-logo-56.png" alt="" width="28" height="28"> Try Haunted Audit
 
-[![Try Haunted Audit live: feel the barrier, fix the cause, prove the journey](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/haunted-audit-banner.png)](https://haunted-audit.vercel.app)
+[![Haunted Audit: every user matters. Open the live demo.](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover.png)](https://haunted-audit.vercel.app)
 
 **👉 [haunted-audit.vercel.app](https://haunted-audit.vercel.app)**: open Haunted Bank in Possession Mode and try to pay Emma's bill with only your keyboard.
 
