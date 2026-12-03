@@ -1,4 +1,3 @@
-![Haunted Audit](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/haunted-audit-banner.png?v=2)
 
 ### The accessibility guardrail for every web application.
 
@@ -232,9 +231,9 @@ Kiro didn't just change what we built. It changed how we approached engineering 
 
 ### Our Kiro Engineering Toolkit
 
-| **26** | **9** | **7** | **4** | **2** |
+| **26** | **9** | **7** | **4 + 4** | **2** |
 |---|---|---|---|---|
-| Specs | Steering files | Custom agents | Skills + Workflow guides| Hooks |
+| Specs | Steering files | Custom agents | Skills + workflow guides | Hooks |
 
 **Plus MCP integration, Kiro Power and a dedicated Kiro Crew application.**
 
@@ -409,9 +408,9 @@ Our ambition is to make accessibility protection an integral part of how softwar
 
 ### Explore Our Kiro Journey
 
-📝 [**Bonus Blog — Our Kiro Development Journey**](INSERT_BLOG_URL)
+📝 [**Bonus Blog — Our Kiro Development Journey**](https://dev.to/shilpa_agarwal_d49a69d6a3/every-user-matters-hunting-the-invisible-ghosts-of-the-web-with-kiro-280g)
 
-📣 [**Social Blitz — How Kiro Changed the Way We Build**](INSERT_SOCIAL_POST_URL)
+📣 [**Social Blitz — Hunting the Invisible Ghosts of the Web**](https://lnkd.in/p/eSf43Tm4)
 
 ---
 

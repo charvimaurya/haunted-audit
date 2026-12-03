@@ -1,8 +1,8 @@
 ---
 title: "Every User Matters: Hunting the Invisible Ghosts of the Web with Kiro"
 published: false
-tags: kiro, accessibility, hackathon, ai
-cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover.png?v=2
+tags: kiro, kirodotdev, kiroween, accessibility
+cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover-hero.png
 ---
 
 *This post was written for the Kiroween 2026 hackathon (Costume Contest). It's the story of why we built Haunted Audit, and how Kiro changed the way we built it.*
@@ -40,7 +40,7 @@ So we asked a different question. Not *"How many errors does this page have?"* b
 
 That question became **Haunted Audit**, built by our team: Shilpa, Emmanuel and Charvi.
 
-![Possession Mode: Emma's details are typed, Tab skips the Send Payment control, and a red ghost marks the broken control](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/01-possession-mode-tab-skips-send-payment.gif?v=1)
+![Possession Mode in Haunted Bank: Tab skips the Send Payment control and a red ghost marks the broken control](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/blog-01-possession-mode.png)
 *Possession Mode: one more Tab skips Send Payment, and the red ghost marks the barrier.*
 
 ## 🧪 Six barriers. Three detected.
@@ -61,8 +61,8 @@ Most accessibility tools end with a list of errors. We wanted ours to end with a
 4. **Prove it.** The Verifier replays both journeys on the patched copy.
 5. **Keep it fixed.** Regression Guard runs a Playwright journey test that fails the moment the barrier comes back.
 
-![Before and after: the red ghost shows BLOCKED on the original page, the green ghost shows VERIFIED on the patched copy](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/02-before-and-after-blocked-to-verified.png?v=1)
-*After a person approves the fix, both journeys are replayed: red BLOCKED becomes green VERIFIED.*
+![The Fixes page: the Exorcist's proposed fix, the Verifier confirming keyboard and voice journeys, and Regression Guard catching the bug when it is put back](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/blog-02-fix-verify-regression-guard.png)
+*Fix, verify, then put the bug back on purpose: "The ghost is back. But this time, we caught it."*
 
 ## 🎃 Spooky design that does a job
 
@@ -153,9 +153,6 @@ Our MCP server lets Kiro chat scan a page or run a journey without leaving the e
 Fixes don't stay fixed on their own. **Night Watch** is our Kiro Crew app, designed to revisit protected journeys every night and report any barrier that comes back. In a recorded check, it caught the returning ghost: the bug we had fixed, put back on purpose, detected and reported.
 
 And if it can't run a check, it says **"could not check"** instead of giving a false all-clear. An unchecked journey is not a verified journey.
-
-![The Fixes page: the Exorcist's proposed fix, the Verifier confirming keyboard and voice journeys, and Regression Guard catching the bug when it is put back](https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/03-fix-verify-and-returning-ghost.png?v=1)
-*Fix, verify, then put the bug back on purpose: "The ghost is back. But this time, we caught it."*
 
 ## 📊 Proof, not promises
 

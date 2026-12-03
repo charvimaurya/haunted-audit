@@ -19,3 +19,7 @@ budget-notifications.json
 team-private/
 Claude outputs/
 tmp_*.png
+
+# Office temp files and internal team plans (keep out of the public repo)
+~$*
+docs/content-review/
