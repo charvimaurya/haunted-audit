@@ -34,6 +34,8 @@ interface AgentCardProps {
   ariaLabel?: string;
   /** Optional harmonised tone class (e.g. "ha-tone-blue"). */
   toneClass?: string;
+  /** Decorative artwork shown beside the outcome list on medium screens and up. */
+  art?: ReactNode;
 }
 
 const STATUS_BADGE: Record<AgentCardStatus, { label: string; color: 'default' | 'warning' | 'success' | 'danger' }> = {
@@ -54,6 +56,7 @@ export function AgentCard({
   meta = null,
   ariaLabel,
   toneClass = '',
+  art,
 }: AgentCardProps) {
   const effectiveStatus: AgentCardStatus = isRunning ? 'running' : status;
   const badge = STATUS_BADGE[effectiveStatus];
@@ -64,7 +67,7 @@ export function AgentCard({
       aria-label={ariaLabel ?? `${name} results`}
     >
       <div>
-        <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="mb-2 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <span className={toneClass ? 'ha-tone-icon flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px]' : 'v9-agent-neon'} aria-hidden="true">
               {icon}
@@ -79,6 +82,11 @@ export function AgentCard({
             {effectiveStatus === 'running' && (
               <Loader2 size={14} className="text-amber-300 motion-safe:animate-spin" aria-label="running" />
             )}
+            {art && (
+              <span className="hidden -my-2 shrink-0 md:block" aria-hidden="true">
+                {art}
+              </span>
+            )}
             <Chip size="sm" variant="flat" color={badge.color} className="text-[11px] font-semibold">
               {badge.label}
             </Chip>
@@ -86,14 +94,14 @@ export function AgentCard({
         </div>
 
         {outcomes.length === 0 ? (
-          <div className="flex items-center gap-3 rounded-xl border border-[#51466d] bg-[#171b31] px-3.5 py-3 text-sm text-[#d0c8e0]">
+          <div className="flex items-center gap-3 rounded-xl border border-[#51466d] bg-[#171b31] px-3 py-2 text-sm text-[#d0c8e0]">
             <span className="v9-fix-dot v9-fix-dot-wait" aria-hidden="true" />
             <span>{isRunning ? 'Listening for agent steps…' : emptyText}</span>
           </div>
         ) : (
-          <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label={`${name} outcome list`}>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label={`${name} outcome list`}>
             {outcomes.map((o, i) => (
-              <li key={i} className="flex items-start gap-3 text-[15px] leading-snug">
+              <li key={i} className="flex items-start gap-2.5 text-sm leading-snug">
                 {o.passed ? (
                   <span className="v9-fix-dot v9-fix-dot-ok mt-0.5" role="img" aria-label="passed">
                     <Check size={13} strokeWidth={3} aria-hidden="true" />
@@ -122,7 +130,7 @@ export function AgentCard({
         )}
       </div>
 
-      <div className="border-t border-[#23284a] pt-3 text-xs font-mono text-[#9aa3c7]">
+      <div className="border-t border-[#23284a] pt-2 text-xs font-mono text-[#9aa3c7]">
         {meta ?? '-- · not yet measured'}
       </div>
     </article>

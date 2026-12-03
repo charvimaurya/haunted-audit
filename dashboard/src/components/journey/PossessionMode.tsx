@@ -668,7 +668,7 @@ export function PossessionMode({
   return (
     <div className="w-full">
       {/* Compact single-strip sandbox configuration toolbar */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#615478] bg-[#191b32]/95 px-3.5 py-2 text-xs">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#615478] bg-[#191b32]/95 px-3.5 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           {/* Automated Agent vs Manual User E2E mode switcher commented out — Manual E2E only
           <div
@@ -753,7 +753,7 @@ export function PossessionMode({
       <section
         id="journeys"
         aria-labelledby="possession-heading"
-        className="rounded-2xl border border-[#655478] bg-[#151225] p-3.5 sm:p-5 shadow-[0_5px_30px_rgba(0,0,0,0.35)]"
+        className="rounded-2xl border border-[#655478] bg-[#151225] p-3 sm:p-3.5 shadow-[0_5px_30px_rgba(0,0,0,0.35)]"
       >
         <h2 id="possession-heading" className="sr-only">
           Possession Mode — {modality === 'voice' ? 'Voice-command' : 'Keyboard-only'} demonstration
@@ -771,10 +771,10 @@ export function PossessionMode({
             <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] h-full">
               {/* Inner Bank Sidebar */}
               <aside
-                className="border-b md:border-b-0 md:border-r border-[#393951] bg-[#14182b] p-4 rounded-t-xl md:rounded-l-xl md:rounded-tr-none"
+                className="border-b md:border-b-0 md:border-r border-[#393951] bg-[#14182b] p-3 rounded-t-xl md:rounded-l-xl md:rounded-tr-none"
                 aria-label="Bank internal navigation"
               >
-                <div className="mb-5 flex items-center gap-2.5 px-1">
+                <div className="mb-3.5 flex items-center gap-2.5 px-1">
                   <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#273b58] text-[#a4d5ff] border border-[#465071]">
                     <Landmark size={17} aria-hidden="true" />
                   </div>
@@ -813,7 +813,7 @@ export function PossessionMode({
               </aside>
 
               {/* Inner Bank Main Area: Send Payment Form */}
-              <div className="flex flex-col gap-4 p-5 sm:p-7 min-w-0">
+              <div className="flex flex-col gap-3 p-4 sm:p-5 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="m-0 text-xl sm:text-2xl font-bold text-white font-ui">
                     {activeScenario.submitLabel}
@@ -1137,12 +1137,12 @@ export function PossessionMode({
           {/* RIGHT PANEL: Possession Mode Controller                   */}
           {/* ========================================================= */}
           <aside
-            className="rounded-xl border border-[#766797] bg-[linear-gradient(145deg,#29243f,#1b2036_62%,#17192e)] p-4 sm:p-5 shadow-[0_8px_24px_rgba(12,9,29,0.4)] flex flex-col justify-between gap-4"
+            className="rounded-xl border border-[#766797] bg-[linear-gradient(145deg,#29243f,#1b2036_62%,#17192e)] p-3.5 sm:p-4 shadow-[0_8px_24px_rgba(12,9,29,0.4)] flex flex-col justify-between gap-4"
             aria-label="Possession Mode tab step results"
           >
             <div>
               {/* Header */}
-              <div className="mb-4 flex items-center gap-3">
+              <div className="mb-3 flex items-center gap-3">
                 <div
                   className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#9b82d3]/60 bg-[#382956] text-[#c4a5ff]"
                   aria-hidden="true"
@@ -1160,7 +1160,7 @@ export function PossessionMode({
               </div>
 
               {/* Single Keyboard | Voice Pill Toggle */}
-              <div className="mb-3 rounded-xl border border-[#54466e] bg-[#131326] p-1 flex items-center gap-1">
+              <div className="mb-2.5 rounded-xl border border-[#54466e] bg-[#131326] p-1 flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => handleModalityChange('keyboard')}
@@ -1210,7 +1210,7 @@ export function PossessionMode({
               )}
 
               {!isManual && modality === 'voice' && editingVoice && onVoiceCommandTextChange ? (
-                <div className="mb-4 flex flex-col gap-1.5">
+                <div className="mb-3 flex flex-col gap-1.5">
                   <label htmlFor="pm-voice-commands-edit" className="text-xs font-semibold text-[#e0d7ef]">
                     Commands (one per line)
                   </label>

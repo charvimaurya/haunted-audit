@@ -173,12 +173,12 @@ export function TopNav() {
 
   return (
     <Navbar
-      maxWidth="xl"
+      maxWidth="full"
       height="auto"
       aria-label="Primary navigation"
       className="sticky top-0 z-50 bg-[linear-gradient(100deg,#100b20,#191331)] py-1.5 sm:py-2 backdrop-blur-xl text-[#faf7ff] border-b border-[#655478]/70"
       classNames={{
-        wrapper: 'px-4 sm:px-6',
+        wrapper: 'px-3 sm:px-4',
       }}
     >
       <NavbarBrand className="grow-0">

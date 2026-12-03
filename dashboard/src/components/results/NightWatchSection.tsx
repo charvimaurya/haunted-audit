@@ -170,7 +170,7 @@ export function NightWatchSection() {
               <tbody className="divide-y divide-base-line/70 text-[#eef2ff]">
                 {state.count === 0 || state.rows.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="px-4 py-8 text-center text-sm text-[#cbd5e1]">
+                    <td colSpan={9} className="px-4 py-3 text-center text-sm text-[#cbd5e1]">
                       No runs yet
                     </td>
                   </tr>

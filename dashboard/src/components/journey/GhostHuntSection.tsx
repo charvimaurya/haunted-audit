@@ -5,7 +5,7 @@
  * Three telemetry-backed agent cards + Live timeline strip + Crimson "Critical Ghost Detected" alert.
  * Every field, count, selector, latency, and step comes strictly from real runs / saved history / live SSE events.
  */
-import { Ban, Keyboard, Mic } from 'lucide-react';
+import { Ban, Keyboard, Mic, Target } from 'lucide-react';
 import { AgentCard, type AgentCardStatus, type AgentOutcome } from './AgentCard';
 import { AgentArt } from './AgentArt';
 import { GhostFigure } from '../ghost/GhostFigure';
@@ -370,7 +370,7 @@ export function GhostHuntSection({
 
   return (
     <section id="agents-investigation" aria-labelledby="ghost-hunt-heading" className="flex flex-col">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="ghost-hunt-heading" className="m-0 text-[22px] sm:text-[24px] font-extrabold text-white">
           The Ghost Hunt — Agent Investigation
         </h2>
@@ -385,11 +385,12 @@ export function GhostHuntSection({
       </div>
 
       {/* 3 Equal Real-Telemetry Cards */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <AgentCard
           name="Keyboard Agent"
           roleLabel="Focus & activation"
-          icon={<AgentArt kind="keyboard" className="h-8 w-8" />}
+          icon={<Keyboard size={20} />}
+          art={<AgentArt kind="keyboard" className="h-16 w-16" />}
           status={kb.status}
           isRunning={isRunning}
           outcomes={kb.outcomes}
@@ -400,7 +401,8 @@ export function GhostHuntSection({
           name="Voice Agent"
           roleLabel="Accessible-name commands"
           ariaLabel="Voice Agent"
-          icon={<AgentArt kind="voice" className="h-8 w-8" />}
+          icon={<Mic size={20} />}
+          art={<AgentArt kind="voice" className="h-16 w-16" />}
           status={vo.status}
           outcomes={vo.outcomes}
           meta={vo.meta}
@@ -410,7 +412,8 @@ export function GhostHuntSection({
         <AgentCard
           name="Ghost Hunter"
           roleLabel="DOM & root cause"
-          icon={<AgentArt kind="hunter" className="h-8 w-8" />}
+          icon={<Target size={20} />}
+          art={<AgentArt kind="hunter" className="h-16 w-16" />}
           status={hu.status}
           outcomes={hu.outcomes}
           meta={hu.meta}
@@ -422,7 +425,7 @@ export function GhostHuntSection({
       {/* Horizontal Real Step Timeline */}
       {pills.length > 0 && (
         <div
-          className="mt-5 flex flex-wrap items-center gap-2 text-sm text-[#d0c8e0]"
+          className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#d0c8e0]"
           aria-label="Live timeline"
           aria-live="polite"
         >
@@ -449,11 +452,11 @@ export function GhostHuntSection({
       {finding && blockedRun?.blocked_element && (
         <div className="v9-agent-crit" role="alert" aria-live="assertive">
           <div className="shrink-0" aria-hidden="true">
-            <GhostFigure tone="red" face="worried" size={92} />
+            <GhostFigure tone="red" face="worried" size={72} />
           </div>
 
           <div className="min-w-[220px] flex-1">
-            <h3 className="m-0 mb-2 text-[22px] font-extrabold text-[#ff6b6b] drop-shadow-[0_0_12px_rgba(239,68,68,0.47)]">
+            <h3 className="m-0 mb-1 text-[19px] font-extrabold text-[#ff6b6b] drop-shadow-[0_0_12px_rgba(239,68,68,0.47)]">
               Critical Ghost Detected
             </h3>
             <p className="m-0 my-0.5 text-[15px] text-[#f1e6ee]">Barrier: {finding.barrier}</p>

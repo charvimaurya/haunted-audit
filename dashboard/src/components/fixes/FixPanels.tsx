@@ -10,6 +10,7 @@ import { GhostFigure } from '../ghost/GhostFigure';
 import type { FixValue } from '../../fixes/fixContext';
 import type { ApiStatus } from '../../runs/runContext';
 import type { JourneyResult } from '../../types/index';
+import { ExorcistArt } from './ExorcistArt';
 
 interface DiffLine {
   type: '+' | '-' | ' ';
@@ -63,15 +64,15 @@ export function ProposedFixPanel({ result, apiStatus, isRunning, flow, focused =
       </h3>
 
       {!result || isRunning ? (
-        <div className="px-[22px] pt-4">
+        <div className="px-4 pt-4">
           <ResultState result={result} apiStatus={apiStatus} isRunning={isRunning} hint="Start one in Possession Mode." />
         </div>
       ) : !blocked ? (
-        <p className="m-0 px-[22px] pt-4 text-sm text-[#cfd3ee]">
+        <p className="m-0 px-4 pt-4 text-sm text-[#cfd3ee]">
           No fix needed: this run <span className="font-semibold text-[#6ee7a0]">PASSED</span> cleanly with no accessibility barrier.
         </p>
       ) : accessibleButtonValidation && (!fix || fix.status === 'exorcist_failed') ? (
-        <div className="px-[22px] pt-4 pb-2 flex flex-col gap-2.5">
+        <div className="px-4 pt-4 pb-2 flex flex-col gap-2.5">
           <div className="rounded-xl border border-[#22c55e44] bg-[#0f2a1b]/70 p-3.5 text-sm text-[#dff7e8]">
             <p className="m-0 font-semibold text-[#6ee7a0]">
               No accessibility patch needed ({result.variant} page)
@@ -91,7 +92,7 @@ export function ProposedFixPanel({ result, apiStatus, isRunning, flow, focused =
         </div>
       ) : !fix ? (
         <>
-          <div className="px-[22px] pt-4 flex flex-col gap-2">
+          <div className="px-4 pt-4 flex flex-col gap-2">
             {result.blocked_element && (
               <p className="m-0 text-sm text-[#cfd3ee]">
                 Finding ({result.agent_kind ?? 'keyboard'}):{' '}
@@ -115,7 +116,7 @@ export function ProposedFixPanel({ result, apiStatus, isRunning, flow, focused =
           </div>
         </>
       ) : fix.status === 'exorcist_failed' ? (
-        <div className="px-[22px] pt-4">
+        <div className="px-4 pt-4">
           <p className="m-0 flex items-start gap-2 text-sm text-white">
             <XCircle size={16} className="mt-0.5 shrink-0 text-[#ff6b6b]" aria-hidden="true" />
             <span>The Exorcist could not propose a fix: {fix.error}</span>
@@ -148,13 +149,16 @@ export function ProposedFixPanel({ result, apiStatus, isRunning, flow, focused =
             </div>
           )}
 
-          <div className="px-[22px] pt-3.5 pb-4 flex flex-col gap-1.5">
-            {fix.reason && <p className="m-0 text-sm text-[#dfe3ff]">{fix.reason}</p>}
-            <p className="m-0 text-xs text-[#9aa3c7]">
-              {fix.exorcist_mode} Exorcist · {fix.changed_lines ?? '--'} lines changed · tokens{' '}
-              {fix.input_tokens ?? '--'} in, {fix.output_tokens ?? '--'} out · cost {fix.cost_usd ?? '--'} USD ·{' '}
-              {Math.round(fix.latency_ms)} ms
-            </p>
+          <div className="flex items-end justify-between gap-4 px-4 pt-3.5 pb-4">
+            <div className="flex min-w-0 flex-col gap-1.5">
+              {fix.reason && <p className="m-0 text-sm text-[#dfe3ff]">{fix.reason}</p>}
+              <p className="m-0 text-xs text-[#9aa3c7]">
+                {fix.exorcist_mode} Exorcist · {fix.changed_lines ?? '--'} lines changed · tokens{' '}
+                {fix.input_tokens ?? '--'} in, {fix.output_tokens ?? '--'} out · cost {fix.cost_usd ?? '--'} USD ·{' '}
+                {Math.round(fix.latency_ms)} ms
+              </p>
+            </div>
+            <ExorcistArt className="hidden h-24 w-24 shrink-0 sm:block" />
           </div>
 
           <div className="v9-fix-fbtns">
@@ -210,7 +214,7 @@ export function ProposedFixPanel({ result, apiStatus, isRunning, flow, focused =
       )}
 
       {flow.error && !accessibleButtonValidation && (
-        <p className="m-0 px-[22px] pt-3 text-sm text-[#ff8a8a]" role="alert">
+        <p className="m-0 px-4 pt-3 text-sm text-[#ff8a8a]" role="alert">
           {flow.error}
         </p>
       )}
@@ -295,7 +299,7 @@ export function VerificationPanel({ flow, focused = false }: { flow: FixValue; f
         Verification <span>(by Verifier Agent)</span>
       </h3>
 
-      <ul className="m-0 flex list-none flex-col gap-3 px-[22px] pt-4 pb-5" aria-label="Verification steps" aria-live="polite">
+      <ul className="m-0 flex list-none flex-col gap-3 px-4 pt-4 pb-5" aria-label="Verification steps" aria-live="polite">
         <MarkRow mark={marks[0].mark}>{marks[0].label}</MarkRow>
         <MarkRow mark={marks[1].mark}>{marks[1].label}</MarkRow>
         <MarkRow mark={marks[2].mark}>{marks[2].label}</MarkRow>
@@ -308,7 +312,7 @@ export function VerificationPanel({ flow, focused = false }: { flow: FixValue; f
         <MarkRow mark={marks[3].mark}>{marks[3].label}</MarkRow>
       </ul>
 
-      <div className="px-[22px] pt-1 flex flex-col gap-3">
+      <div className="px-4 pt-1 flex flex-col gap-3">
         {!fix || fix.status === 'proposed' ? (
           <p className="m-0 text-sm text-[#9aa3c7]">Approve the fix first.</p>
         ) : fix.status !== 'approved' ? (
@@ -375,7 +379,7 @@ export function RegressionPanel({ flow, focused = false }: { flow: FixValue; foc
         Regression Guard <span>(The Returning Ghost)</span>
       </h3>
 
-      <div className="relative px-[22px] pt-4 flex flex-1 flex-col gap-3">
+      <div className="relative px-4 pt-4 flex flex-1 flex-col gap-3">
         {caught && (
           <div className="pointer-events-none absolute right-3 top-1 hidden sm:block" aria-hidden="true">
             <GhostFigure tone="red" face="angry" size={84} />

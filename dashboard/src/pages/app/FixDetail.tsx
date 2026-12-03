@@ -136,7 +136,7 @@ export default function FixDetail() {
     const isActive = index === stepIndex;
     const isLocked = index > stepIndex;
     return [
-      'flex h-full min-w-0 w-full flex-col overflow-hidden scroll-mt-6 rounded-[18px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
+      'flex min-w-0 w-full flex-col overflow-hidden scroll-mt-6 rounded-[18px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-neon',
       '[&>*]:h-full [&>*]:w-full [&>*]:min-w-0',
       isActive ? 'ring-1 ring-[#a78bfa]/75 shadow-[0_0_24px_rgba(139,92,246,0.25)]' : '',
       isLocked ? 'pointer-events-none select-none opacity-50' : '',

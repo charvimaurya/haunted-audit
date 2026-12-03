@@ -114,3 +114,46 @@ export function DomainArt({ kind, className = '' }: { kind: DomainArtKind; class
     </svg>
   );
 }
+
+/**
+ * A small framed scene for each Journeys card, in the same castle style as the sidebar art:
+ * dark silhouettes, glowing amber windows and a violet glow, with the domain icon on top.
+ * Static SVG. Purely visual: aria-hidden, never focusable, ignores pointer events.
+ */
+export function DomainScene({ kind, className = '' }: { kind: DomainArtKind; className?: string }) {
+  const tone = TONES[kind];
+  return (
+    <div
+      className={`pointer-events-none relative overflow-hidden rounded-lg border border-[#4b3f66] bg-[#17132a] select-none ${className}`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 120 96" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" focusable="false">
+        <defs>
+          <linearGradient id={`scene-sky-${kind}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2a1d4a" />
+            <stop offset="100%" stopColor="#17132a" />
+          </linearGradient>
+          <radialGradient id={`scene-glow-${kind}`} cx="50%" cy="80%" r="60%">
+            <stop offset="0%" stopColor="#8a4fd0" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#8a4fd0" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="120" height="96" fill={`url(#scene-sky-${kind})`} />
+        <rect width="120" height="96" fill={`url(#scene-glow-${kind})`} />
+        <circle cx="104" cy="14" r="5" fill={tone} opacity="0.35" />
+        <path d="M10 96 V58 Q10 50 16 46 V30 H22 V46 Q28 50 28 58 V96 Z" fill="#0f0b1c" />
+        <path d="M40 96 V62 H46 V40 H54 V62 H60 V96 Z" fill="#0f0b1c" />
+        <path d="M66 96 V66 H72 V50 H80 V66 H86 V96 Z" fill="#0f0b1c" />
+        <path d="M96 96 V60 Q96 52 102 48 V34 H108 V48 Q114 52 114 60 V96 Z" fill="#0f0b1c" />
+        <path d="M45 46 L50 34 L55 46 Z" fill="#0f0b1c" />
+        <path d="M100 34 L105 22 L110 34 Z" fill="#0f0b1c" />
+        <rect x="12" y="40" width="2.2" height="3" rx="0.5" fill="#ffc978" />
+        <rect x="99" y="42" width="2.2" height="3" rx="0.5" fill="#ffc978" />
+        <rect x="43" y="52" width="2.4" height="3.4" rx="0.5" fill="#ffc978" />
+        <rect x="56" y="70" width="3" height="4" rx="1" fill="#ffc978" />
+        <path d="M0 96 V84 Q6 80 12 84 V96 Z" fill="#0f0b1c" opacity="0.8" />
+      </svg>
+      <DomainArt kind={kind} className="absolute left-1/2 top-1 h-9 w-9 -translate-x-1/2" />
+    </div>
+  );
+}

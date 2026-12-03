@@ -7,6 +7,7 @@ import { Page } from '../../components/layout/Page';
 import { NightWatchSection } from '../../components/results/NightWatchSection';
 import { OutcomeCard } from '../../components/results/OutcomeCard';
 import { ResultState } from '../../components/results/ResultState';
+import { ReportArt, type ReportArtKind } from '../../components/results/ReportArt';
 import { useFix } from '../../fixes/fixContext';
 import { verifiedPct } from '../../fixes/verifiedPct';
 import { useImmersion } from '../../immersion/ImmersionContext';
@@ -63,6 +64,7 @@ export default function Reports() {
       pctFill: completionRate ?? 0,
       barColor: 'bg-ghost-verified',
       icon: CheckCircle2,
+      art: 'completion' as ReportArtKind,
       tone: 'ha-tone-green',
       iconTone: 'text-[#9ce0ba]',
     },
@@ -73,6 +75,7 @@ export default function Reports() {
       pctFill: latestBlocked !== null && totalPlanted ? Math.round((latestBlocked / totalPlanted) * 100) : 0,
       barColor: 'bg-ghost-blocked',
       icon: Target,
+      art: 'barriers' as ReportArtKind,
       tone: 'ha-tone-blue',
       iconTone: 'text-[#a0c2e9]',
     },
@@ -83,6 +86,7 @@ export default function Reports() {
       pctFill: pct ?? 0,
       barColor: 'bg-violet-400',
       icon: ShieldCheck,
+      art: 'remediation' as ReportArtKind,
       tone: 'ha-tone-violet',
       iconTone: 'text-[#d2b5f2]',
     }
@@ -105,7 +109,7 @@ export default function Reports() {
       </div>
 
       {/* HeroUI Metric Cards with Live Fill Meters */}
-      <section aria-labelledby="results-heading" className="mb-6">
+      <section aria-labelledby="results-heading" className="mb-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="results-heading" className="m-0 flex items-center gap-2 text-base font-bold font-ui text-white">
             <BarChart3 size={18} className="text-violet-neon" aria-hidden="true" />
@@ -116,9 +120,8 @@ export default function Reports() {
           </Chip>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Audit metrics">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Audit metrics">
           {metricCards.map((card) => {
-            const Icon = card.icon;
             return (
               <Card key={card.label} className={`${card.tone} text-white shadow-none`}>
                 <CardBody className="flex flex-col justify-between gap-3 p-4">
@@ -126,9 +129,7 @@ export default function Reports() {
                     <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wide">
                       {card.label}
                     </span>
-                    <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
-                      <Icon size={16} className={card.iconTone} aria-hidden="true" data-icon-role="step" />
-                    </span>
+                    <ReportArt kind={card.art} className="h-10 w-10 shrink-0" />
                   </div>
                   <div>
                     <div className="text-2xl font-bold font-mono text-[#eee5ff]">{card.value}</div>
@@ -150,12 +151,12 @@ export default function Reports() {
       </section>
 
       {/* Prominent Night Watch Section (Continuous Regression Guard) */}
-      <div className="mb-6">
+      <div className="mb-4">
         <NightWatchSection />
       </div>
 
       {/* HeroUI Bar Charts Grid */}
-      <section aria-labelledby="charts-heading" className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <section aria-labelledby="charts-heading" className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
         <h2 id="charts-heading" className="sr-only">Audit Bar Charts</h2>
 
         {/* Vertical Breakdown Bar Chart */}
@@ -173,12 +174,12 @@ export default function Reports() {
           </CardHeader>
           <CardBody className="px-3.5 pt-2 pb-4 sm:px-5 sm:pb-5">
             {history.length === 0 ? (
-              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-[#131020]/50 p-4 text-center">
+              <div className="flex h-28 flex-col items-center justify-center rounded-xl bg-[#131020]/50 p-4 text-center">
                 <span className="text-xl font-bold font-mono text-white">--</span>
                 <span className="mt-1 text-xs text-ink-muted">No recorded runs yet. Run Possession Mode to populate chart bars.</span>
               </div>
             ) : (
-              <div className="flex h-48 items-end justify-around gap-3 rounded-xl bg-[#131020]/50 px-4 pt-6 pb-3">
+              <div className="flex h-36 items-end justify-around gap-3 rounded-xl bg-[#131020]/50 px-4 pt-6 pb-3">
                 {breakdownBars.map((bar) => {
                   const pctH = bar.count > 0 ? Math.max(12, Math.round((bar.count / maxBreakdown) * 100)) : 4;
                   return (
@@ -217,7 +218,7 @@ export default function Reports() {
           </CardHeader>
           <CardBody className="px-3.5 pt-2 pb-4 sm:px-5 sm:pb-5">
             {recentRuns.length === 0 ? (
-              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-[#131020]/50 p-4 text-center">
+              <div className="flex h-28 flex-col items-center justify-center rounded-xl bg-[#131020]/50 p-4 text-center">
                 <span className="text-xl font-bold font-mono text-white">--</span>
                 <span className="mt-1 text-xs text-ink-muted">Wall-clock latency bars appear after each recorded run.</span>
               </div>
@@ -253,7 +254,7 @@ export default function Reports() {
       </section>
 
       {/* Outcome + Verifier Evidence */}
-      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="mb-4 grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         <OutcomeCard result={result} apiStatus={apiStatus} />
         <Card className="ha-tone-violet text-white shadow-none" aria-labelledby="verifier-evidence-heading">
           <CardHeader className="flex items-center gap-2 px-5 pt-5 pb-2">
@@ -261,6 +262,7 @@ export default function Reports() {
             <h2 id="verifier-evidence-heading" className="m-0 text-base font-bold text-white">
               Verifier evidence (patched copy)
             </h2>
+            <ReportArt kind="verifier" className="ml-auto hidden h-10 w-10 shrink-0 sm:block" />
           </CardHeader>
           <CardBody className="px-5 pt-1 pb-5">
             <VerifierEvidence fix={fix} voiceResult={flow?.voiceVerifyResult} />

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader /* , Chip */ } from '@heroui/react';
 import { ArrowRight, Keyboard, Mic, X } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
-import { DomainArt } from '../../components/layout/DomainArt';
+import { DomainScene } from '../../components/layout/DomainArt';
 import { to } from '../../routes';
 import { SCENARIOS } from '../../runs/scenarios';
 
@@ -118,7 +118,7 @@ export default function Journeys() {
                     Target action: <strong className="text-white">{scenario.submitLabel}</strong>
                   </p>
                 </div>
-                <DomainArt kind={scenario.id} className="hidden h-12 w-10 shrink-0 sm:block" />
+                <DomainScene kind={scenario.id} className="hidden h-12 w-10 shrink-0 sm:block" />
               </div>
               <div>
                 <Button
@@ -140,7 +140,7 @@ export default function Journeys() {
       {/* Beyond the current journeys footer (matches Haunted-Audit-Final-Polished_1.html#journeys) */}
       <section
         aria-labelledby="roadmap-footer-heading"
-        className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#7c819e] bg-[linear-gradient(105deg,#22343e,#302741_72%,#292039)] shadow-[inset_3px_0_#9dcbd0] px-4 py-3.5 sm:px-5 sm:py-4"
+        className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#7c819e] bg-[linear-gradient(105deg,#22343e,#302741_72%,#292039)] shadow-[inset_3px_0_#9dcbd0] px-4 py-3"
       >
         <div className="grid gap-0.5">
           <small className="text-[11px] font-bold uppercase tracking-wider text-[#b3dedf]">

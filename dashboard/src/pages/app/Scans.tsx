@@ -133,20 +133,20 @@ export default function Scans() {
   return (
     <Page id="app-scans">
       <Card className="ha-tone-blue text-ink shadow-none">
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6 sm:pt-6">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4 pt-2.5 pb-1 sm:px-6 sm:pt-3">
           <div className="flex items-center gap-2.5">
             <ScanSearch size={22} className="ha-tone-eyebrow" aria-hidden="true" />
-            <h2 className="m-0 text-xl font-bold">Ghost Hunter Scanner · axe-core + Hidden Barrier Probes</h2>
+            <h2 className="m-0 text-lg font-bold">Ghost Hunter Scanner · axe-core + Hidden Barrier Probes</h2>
           </div>
           <Chip size="sm" variant="flat" className="border border-[#625080] bg-[#211a34] text-xs text-[#dcd0f0]">Read-only</Chip>
         </CardHeader>
-        <CardBody className="flex flex-col gap-4 px-4 pb-4 sm:px-6 sm:pb-6">
-          <p className="m-0 text-base text-[#e6dfef]">
+        <CardBody className="flex flex-col gap-2 px-4 pb-2 sm:px-6 sm:pb-2">
+          <p className="m-0 text-sm text-[#e6dfef]">
             Scan any website or click Scan Haunted Bank to compare static axe-core findings with hidden keyboard, focus, and status barriers.
           </p>
 
           <form
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               const trimmed = urlInput.trim();
@@ -163,7 +163,7 @@ export default function Scans() {
           >
             <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
               <div>
-                <label htmlFor="scan-url-input" className="mb-1 block text-sm font-semibold text-[#e0d7ef]">
+                <label htmlFor="scan-url-input" className="mb-0.5 block text-sm font-semibold text-[#e0d7ef]">
                   URL
                 </label>
                 <input
@@ -172,18 +172,18 @@ export default function Scans() {
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   placeholder="https://www.w3.org/WAI/demos/bad/before/home.html"
-                  className="min-h-11 w-full rounded-lg border border-[#74638e] bg-[#141123] px-3 text-base text-white placeholder:text-[#c9bddc]"
+                  className="min-h-10 w-full rounded-lg border border-[#74638e] bg-[#141123] px-3 text-base text-white placeholder:text-[#c9bddc]"
                 />
               </div>
               <div>
-                <label htmlFor="scan-audit-type" className="mb-1 block text-sm font-semibold text-[#e0d7ef]">
+                <label htmlFor="scan-audit-type" className="mb-0.5 block text-sm font-semibold text-[#e0d7ef]">
                   Accessibility check
                 </label>
                 <select
                   id="scan-audit-type"
                   value={auditType}
                   onChange={(e) => setAuditType(e.target.value as AuditType)}
-                  className="min-h-11 w-full rounded-lg border border-[#74638e] bg-[#141123] px-3 text-base text-white"
+                  className="min-h-10 w-full rounded-lg border border-[#74638e] bg-[#141123] px-3 text-base text-white"
                 >
                   <option value="all">{AUDIT_LABELS.all}</option>
                   <option value="labels">{AUDIT_LABELS.labels}</option>
@@ -199,7 +199,7 @@ export default function Scans() {
                 size="sm"
                 isDisabled={loading}
                 startContent={<Globe size={15} aria-hidden="true" />}
-                className="ha-tone-btn min-h-11 px-4 font-semibold text-white"
+                className="ha-tone-btn min-h-10 px-4 font-semibold text-white"
               >
                 {loading ? 'Scanning…' : 'Scan URL'}
               </Button>
@@ -212,7 +212,7 @@ export default function Scans() {
                   setUrlInput(hauntedBankUrl);
                   void runScan({ variant: 'broken' });
                 }}
-                className="min-h-11 border border-[#8e7ca7] bg-[#211c32] px-4 font-semibold text-white hover:bg-[#31294a]"
+                className="min-h-10 border border-[#8e7ca7] bg-[#211c32] px-4 font-semibold text-white hover:bg-[#31294a]"
               >
                 Scan Haunted Bank
               </Button>
@@ -234,7 +234,7 @@ export default function Scans() {
                   setUrlInput(sample.url);
                   void runScan({ url: sample.url });
                 }}
-                className="rounded-full border border-[#78658e] bg-[#251d38] px-3 py-1 text-xs font-semibold text-[#e3d6fc] hover:bg-[#403052] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c] disabled:opacity-50"
+                className="rounded-full border border-[#78658e] bg-[#251d38] px-3 py-0.5 text-xs font-semibold text-[#e3d6fc] hover:bg-[#403052] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c] disabled:opacity-50"
               >
                 {sample.label}
               </button>
@@ -248,8 +248,8 @@ export default function Scans() {
           )}
 
           {/* Live Scanned Website Summary Cards (defaults to Haunted Bank 6/3/3 until a website is scanned) */}
-          <div className="ha-tone-gold p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="ha-tone-gold p-2.5 sm:p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wider">
                 {isDefaultBankBaseline
                   ? 'Controlled experiment · recorded (Haunted Bank)'
@@ -265,28 +265,28 @@ export default function Scans() {
                     : `${hiddenCount} hidden barrier${hiddenCount === 1 ? '' : 's'} missed by axe-core`}
               </Chip>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-3">
-              <div className="rounded-xl border border-[#51466d] bg-[#191b32]/90 p-3 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-white">{totalFound}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 my-2">
+              <div className="rounded-xl border border-[#51466d] bg-[#191b32]/90 p-2 text-center">
+                <div className="text-xl sm:text-2xl font-black text-white">{totalFound}</div>
                 <div className="text-xs font-semibold text-ink-muted mt-0.5">
                   {isDefaultBankBaseline ? 'Known barriers' : 'Total barriers found'}
                 </div>
               </div>
-              <div className="rounded-xl border border-[#8f735d] bg-[#392e36]/85 p-3 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-[#f2cf91]">{axeCount}</div>
+              <div className="rounded-xl border border-[#8f735d] bg-[#392e36]/85 p-2 text-center">
+                <div className="text-xl sm:text-2xl font-black text-[#f2cf91]">{axeCount}</div>
                 <div className="text-xs font-semibold text-[#ffe2ac] mt-0.5">Detected by axe-core</div>
               </div>
-              <div className="rounded-xl border border-[#bf687c]/70 bg-[#3b202e]/85 p-3 text-center">
-                <div className="text-2xl sm:text-3xl font-black text-[#ff9c9c]">{hiddenCount}</div>
+              <div className="rounded-xl border border-[#bf687c]/70 bg-[#3b202e]/85 p-2 text-center">
+                <div className="text-xl sm:text-2xl font-black text-[#ff9c9c]">{hiddenCount}</div>
                 <div className="text-xs font-semibold text-[#ffd2d7] mt-0.5">Hidden from scanner</div>
               </div>
             </div>
-            <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">
+            <p className="m-0 text-sm leading-snug text-[#e6dfef]">
               {isDefaultBankBaseline
                 ? 'The critical payment control was not among the reported findings. This is not a general scanner accuracy measure.'
                 : `Measured directly from ${scanResult.target}. Static rules catch DOM violations, while keyboard/focus/status probes reveal barriers axe-core skips.`}
             </p>
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-[#d0c8e0]">
                 {isDefaultBankBaseline
                   ? 'Haunted Bank broken variant · axe-core vs journey verification'
@@ -366,7 +366,7 @@ export default function Scans() {
               )}
 
               {hiddenFindings.length > 0 && (
-                <div className="mt-4 border-t border-[#4b3a66] pt-3">
+                <div className="mt-3 border-t border-[#4b3a66] pt-3">
                   <p className="m-0 mb-2 text-xs font-bold uppercase tracking-wider text-[#ff9c9c]">
                     Hidden from axe-core ({hiddenFindings.length} detected by live keyboard / focus / status probes)
                   </p>
@@ -385,7 +385,7 @@ export default function Scans() {
             </div>
           )}
 
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#584176] bg-[#211a34] p-4 text-sm text-[#d8c9f0]">
+          <div className="flex items-start gap-2 rounded-xl border border-[#584176] bg-[#211a34] px-3 py-2 text-sm text-[#d8c9f0]">
             <ShieldAlert size={18} className="mt-0.5 shrink-0 text-[#d8b8ff]" aria-hidden="true" />
             <span>
               Built-in network protection blocks loopback, private networks, and cloud metadata addresses before loading any external URL.
