@@ -19,6 +19,7 @@ import { GhostMascot } from '../../components/ghost/GhostMascot';
 import { Page } from '../../components/layout/Page';
 import { ResultState } from '../../components/results/ResultState';
 import { useFix } from '../../fixes/fixContext';
+import { halloweenAudio } from '../../immersion/halloweenAudio';
 import { FIX_STEPS, FIX_STEP_LABEL, to, type FixStep } from '../../routes';
 import { scenarioDisplayName } from '../../runs/possessionHistory';
 import type { JourneyResult } from '../../types';
@@ -82,6 +83,40 @@ export default function FixDetail() {
 
     setStepIndex((prev) => Math.max(prev, targetStepIndex));
   }, [runId, targetStepIndex]);
+
+  const prevVerifyStatusRef = useRef<string | undefined>(flow?.fix?.verify?.status);
+  const prevRegStatusRef = useRef<string | undefined>(flow?.fix?.regression?.status);
+  const fixActionActiveRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const isFixActive =
+      Boolean(flow?.busy) ||
+      flow?.fix?.verify?.status === 'running' ||
+      flow?.fix?.regression?.status === 'running';
+    if (isFixActive) {
+      fixActionActiveRef.current = true;
+    }
+  }, [flow?.busy, flow?.fix?.verify?.status, flow?.fix?.regression?.status]);
+
+  useEffect(() => {
+    const v = flow?.fix?.verify;
+    const prev = prevVerifyStatusRef.current;
+    prevVerifyStatusRef.current = v?.status;
+    if (fixActionActiveRef.current && v?.status === 'complete' && prev !== 'complete' && v.verdict === 'PASSED') {
+      halloweenAudio.playBarrierFixed();
+      fixActionActiveRef.current = false;
+    }
+  }, [flow?.fix?.verify]);
+
+  useEffect(() => {
+    const r = flow?.fix?.regression;
+    const prev = prevRegStatusRef.current;
+    prevRegStatusRef.current = r?.status;
+    if (fixActionActiveRef.current && r?.status === 'complete' && prev !== 'complete' && r.verdict === 'BLOCKED') {
+      halloweenAudio.playBarrierFound();
+      fixActionActiveRef.current = false;
+    }
+  }, [flow?.fix?.regression]);
 
   const activeTab: FixStep = FIX_STEPS[stepIndex] ?? 'find';
 

@@ -118,7 +118,7 @@ export default function Journeys() {
                     Target action: <strong className="text-white">{scenario.submitLabel}</strong>
                   </p>
                 </div>
-                <DomainScene kind={scenario.id} className="hidden h-12 w-10 shrink-0 sm:block" />
+                <DomainScene kind={scenario.id} className="hidden h-14 w-14 shrink-0 sm:block" />
               </div>
               <div>
                 <Button

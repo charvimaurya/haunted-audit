@@ -113,7 +113,7 @@ export default function AppHome() {
                   </CardHeader>
                   <CardBody className="flex flex-row items-end justify-between gap-3 px-3.5 py-0.5">
                     {def && <span className="text-sm leading-snug text-[#e6dfef]">{def.shows}</span>}
-                    {meta.art && <ModuleArt kind={meta.art} className="hidden h-16 w-14 shrink-0 sm:block" />}
+                    {meta.art && <ModuleArt kind={meta.art} className="hidden h-[68px] w-[68px] shrink-0 sm:block" />}
                   </CardBody>
                   <CardFooter className="ha-tone-eyebrow flex items-center justify-between px-3.5 py-1.5 text-xs font-semibold">
                     <span>Open {item.label}</span>

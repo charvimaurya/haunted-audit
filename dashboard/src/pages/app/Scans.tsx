@@ -4,6 +4,7 @@ import { Button, Card, CardBody, CardHeader, Chip } from '@heroui/react';
 import { ArrowRight, Download, FileDown, Globe, ScanSearch, ShieldAlert } from 'lucide-react';
 import { GhostMascot } from '../../components/ghost/GhostMascot';
 import { Page } from '../../components/layout/Page';
+import { halloweenAudio } from '../../immersion/halloweenAudio';
 import { API_BASE } from '../../runs/api';
 import { to } from '../../routes';
 
@@ -115,7 +116,14 @@ export default function Scans() {
         setError(typeof body?.detail === 'string' ? body.detail : `Scan refused (HTTP ${res.status}).`);
         return;
       }
-      setScanResult(body as ScanResponse);
+      const scanData = body as ScanResponse;
+      setScanResult(scanData);
+      const hidden = scanData.hidden_count ?? scanData.hidden_findings?.length ?? 0;
+      if (scanData.count + hidden > 0) {
+        halloweenAudio.playBarrierFound();
+      } else {
+        halloweenAudio.playBarrierFixed();
+      }
     } catch {
       setError('Could not reach the audit scanner service.');
     } finally {

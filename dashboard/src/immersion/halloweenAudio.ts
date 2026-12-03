@@ -1,18 +1,27 @@
 /**
- * Procedural underground Halloween ambient audio via Web Audio API.
+ * Procedural underground Halloween ambient audio via Web Audio API,
+ * plus cached Mixkit ghost & repair chimes decoded without mounting <audio> tags.
  * Never autoplays without user interaction or when Sound is off.
  */
+import { SOUND_STORAGE_KEY } from './motion';
+
+const BARRIER_FOUND_URL = '/sfx/ghost-barrier-found.mp3';
+const BARRIER_FIXED_URL = '/sfx/ghost-barrier-fixed.mp3';
+const SFX_COOLDOWN_MS = 650;
 
 class HalloweenAudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private chimeTimer: number | null = null;
   private running = false;
+  private bufferCache = new Map<string, AudioBuffer>();
+  private loadingClips = new Map<string, Promise<AudioBuffer | null>>();
+  private lastPlayedAt = new Map<string, number>();
 
-  start(): void {
-    if (typeof window === 'undefined') return;
+  private ensureContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
+    if (!AudioCtx) return null;
 
     if (!this.ctx) {
       this.ctx = new AudioCtx();
@@ -26,8 +35,23 @@ class HalloweenAudioEngine {
       void this.ctx.resume().catch(() => {});
     }
 
-    if (this.master && this.ctx) {
-      const now = this.ctx.currentTime;
+    return this.ctx;
+  }
+
+  private isSoundMuted(): boolean {
+    try {
+      return typeof window !== 'undefined' && window.localStorage.getItem(SOUND_STORAGE_KEY) === 'off';
+    } catch {
+      return false;
+    }
+  }
+
+  start(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    if (this.master) {
+      const now = ctx.currentTime;
       this.master.gain.cancelScheduledValues(now);
       this.master.gain.setTargetAtTime(0.36, now, 0.7);
     }
@@ -135,23 +159,10 @@ class HalloweenAudioEngine {
 
   /** Play a short spooky tactile chime/knock when a user clicks a button or link. */
   playSpookyClick(): void {
-    if (typeof window === 'undefined') return;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-
     try {
-      if (!this.ctx) {
-        this.ctx = new AudioCtx();
-        this.master = this.ctx.createGain();
-        this.master.gain.value = 0.0001;
-        this.master.connect(this.ctx.destination);
-        this.buildBed();
-      }
-      if (this.ctx.state === 'suspended') {
-        void this.ctx.resume().catch(() => {});
-      }
+      const ctx = this.ensureContext();
+      if (!ctx) return;
 
-      const ctx = this.ctx;
       const now = ctx.currentTime;
 
       // Low hollow spectral knock
@@ -188,6 +199,70 @@ class HalloweenAudioEngine {
     } catch {
       // Ignore Web Audio blocks when autoplay/audio context is unavailable
     }
+  }
+
+  private async loadClip(ctx: AudioContext, url: string): Promise<AudioBuffer | null> {
+    const cached = this.bufferCache.get(url);
+    if (cached) return cached;
+
+    const inflight = this.loadingClips.get(url);
+    if (inflight) return inflight;
+
+    const promise = (async () => {
+      try {
+        if (typeof fetch !== 'function') return null;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const arr = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr);
+        this.bufferCache.set(url, decoded);
+        return decoded;
+      } catch {
+        return null;
+      } finally {
+        this.loadingClips.delete(url);
+      }
+    })();
+
+    this.loadingClips.set(url, promise);
+    return promise;
+  }
+
+  private async playAudioClip(url: string, gainValue: number): Promise<void> {
+    if (this.isSoundMuted()) return;
+    const nowMs = Date.now();
+    const prev = this.lastPlayedAt.get(url) ?? 0;
+    if (nowMs - prev < SFX_COOLDOWN_MS) return;
+    this.lastPlayedAt.set(url, nowMs);
+
+    try {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const buffer = await this.loadClip(ctx, url);
+      if (!buffer) return;
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      gain.gain.value = gainValue;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.start(0);
+    } catch {
+      // Ignore audio failures in headless/restricted environments
+    }
+  }
+
+  /** Play the downloaded ghost sound when an accessibility barrier is detected. */
+  playBarrierFound(): void {
+    void this.playAudioClip(BARRIER_FOUND_URL, 0.38);
+  }
+
+  /** Play the downloaded magic notification chime when a barrier is fixed or verified. */
+  playBarrierFixed(): void {
+    void this.playAudioClip(BARRIER_FIXED_URL, 0.36);
   }
 }
 

@@ -2,7 +2,6 @@ import { Fragment, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   Button,
-  ScrollShadow,
   Tooltip,
 } from '@heroui/react';
 import {
@@ -45,7 +44,7 @@ export function AppLayout() {
 
   const linkClass = (isActive: boolean) =>
     [
-      'flex min-h-10 w-full items-center rounded-xl px-3 text-sm font-ui transition-colors',
+      'flex min-h-9 w-full items-center rounded-xl px-3 text-sm font-ui transition-colors',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
       isActive
         ? 'bg-[#4b385f] font-semibold text-white shadow-[inset_0_0_0_1px_#9275ae]'
@@ -53,15 +52,15 @@ export function AppLayout() {
     ].join(' ');
 
   const renderGroups = () => (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {SIDEBAR_GROUPS.map((group) => {
         const items = APP_NAV.filter((i) => group.labels.includes(i.label));
         return (
           <div key={group.title}>
-            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+            <p className="mb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
               {group.title}
             </p>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0" role="list">
+            <ul className="m-0 flex list-none flex-col gap-0.5 p-0" role="list">
               {items.map((item) => {
                 const Icon = ICONS[item.label];
                 const active = item.isCurrent(pathname);
@@ -98,12 +97,12 @@ export function AppLayout() {
         className="hidden w-52 shrink-0 bg-[linear-gradient(180deg,#211b32_0%,#211b32_55%,#2d2144_100%)] lg:block border-r border-[#655478]"
         aria-label="App"
       >
-        <div className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col p-3">
-          <ScrollShadow className="flex-1 pr-0.5">
-            <nav aria-label="App">{renderGroups()}</nav>
-          </ScrollShadow>
+        <div className="sticky top-[61px] flex h-[calc(100dvh-61px)] flex-col justify-between overflow-hidden p-3">
+          <nav aria-label="App" className="shrink-0">
+            {renderGroups()}
+          </nav>
           <div
-            className="pointer-events-none -mx-3 -mb-3 mt-2 hidden h-[200px] shrink-0 overflow-hidden [@media(min-height:560px)]:block"
+            className="pointer-events-none -mx-3 -mb-3 mt-auto hidden min-h-0 flex-1 max-h-[200px] overflow-hidden [@media(min-height:600px)]:block"
             aria-hidden="true"
           >
             <SidebarArt />
@@ -116,48 +115,46 @@ export function AppLayout() {
         className="hidden w-16 shrink-0 bg-[linear-gradient(180deg,#211b32_0%,#211b32_55%,#2d2144_100%)] md:flex lg:hidden flex-col items-center border-r border-[#655478]"
         aria-label="Tablet workspace rail"
       >
-        <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] w-full flex-col items-center py-3 px-1">
-          <ScrollShadow className="w-full flex-1">
-            <nav aria-label="Workspace quick rail">
-              <ul className="m-0 flex list-none flex-col items-center gap-1.5 p-0" role="list">
-                {APP_NAV.map((item) => {
-                  const Icon = ICONS[item.label];
-                  const active = item.isCurrent(pathname);
-                  return (
-                    <li key={item.label} className="w-full flex justify-center">
-                      <Tooltip content={item.label} placement="right" delay={150}>
-                        <Link
-                          to={item.to}
-                          aria-label={item.label}
-                          aria-current={active ? 'page' : undefined}
-                          className={[
-                            'flex h-11 w-11 items-center justify-center rounded-xl transition-all',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
-                            active
-                              ? 'bg-[#4b385f] text-white shadow-[inset_0_0_0_1px_#9275ae]'
-                              : 'text-[#d0c8e0] hover:bg-[#4b385f]/55 hover:text-white',
-                          ].join(' ')}
-                        >
-                          {Icon && (
-                            <Icon
-                              size={18}
-                              className={active ? 'text-[#d8b8ff]' : 'text-[#d0c8e0]'}
-                              aria-hidden="true"
-                            />
-                          )}
-                        </Link>
-                      </Tooltip>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          </ScrollShadow>
+        <div className="sticky top-[61px] flex h-[calc(100dvh-61px)] w-full flex-col items-center overflow-hidden py-3 px-1">
+          <nav aria-label="Workspace quick rail" className="w-full shrink-0">
+            <ul className="m-0 flex list-none flex-col items-center gap-1.5 p-0" role="list">
+              {APP_NAV.map((item) => {
+                const Icon = ICONS[item.label];
+                const active = item.isCurrent(pathname);
+                return (
+                  <li key={item.label} className="w-full flex justify-center">
+                    <Tooltip content={item.label} placement="right" delay={150}>
+                      <Link
+                        to={item.to}
+                        aria-label={item.label}
+                        aria-current={active ? 'page' : undefined}
+                        className={[
+                          'flex h-10 w-10 items-center justify-center rounded-xl transition-all',
+                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]',
+                          active
+                            ? 'bg-[#4b385f] text-white shadow-[inset_0_0_0_1px_#9275ae]'
+                            : 'text-[#d0c8e0] hover:bg-[#4b385f]/55 hover:text-white',
+                        ].join(' ')}
+                      >
+                        {Icon && (
+                          <Icon
+                            size={18}
+                            className={active ? 'text-[#d8b8ff]' : 'text-[#d0c8e0]'}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </Link>
+                    </Tooltip>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col bg-[#151225]/60">
-        <div className="sticky top-14 z-30 border-b border-[#655478]/50 bg-[#1a142d]/85 backdrop-blur-md">
+        <div className="sticky top-[61px] z-30 border-b border-[#655478]/50 bg-[#1a142d]/85 backdrop-blur-md">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
             <nav aria-label="Breadcrumb" className="text-sm font-ui text-[#c9bbdf]">
               <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">

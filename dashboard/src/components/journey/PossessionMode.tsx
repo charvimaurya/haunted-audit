@@ -32,6 +32,7 @@ import {
 import { PossessionGhost } from '../ghost/PossessionGhost';
 // import { FocusTrailReplay } from './FocusTrailReplay';
 import { detailsProblems, formatAmount, type DetailErrors, type DetailField } from './TestDetailsForm';
+import { halloweenAudio } from '../../immersion/halloweenAudio';
 import type { ApiStatus } from '../../runs/runContext';
 // import { to } from '../../routes';
 import { getScenarioDef, type ScenarioId } from '../../runs/scenarios';
@@ -431,6 +432,7 @@ export function PossessionMode({
     };
     setLocalBlocked(true);
     setE2eBlocker(blocker);
+    halloweenAudio.playBarrierFound();
     onManualOutcome?.({ modality: via, verdict: 'BLOCKED', blocker, confirmation: null });
   };
 
@@ -446,6 +448,7 @@ export function PossessionMode({
     };
     setLocalBlocked(true);
     setE2eBlocker(blocker);
+    halloweenAudio.playBarrierFound();
     onManualOutcome?.({ modality: 'voice', verdict: 'BLOCKED', blocker, confirmation: null });
   };
 
@@ -464,6 +467,7 @@ export function PossessionMode({
     setLocalBlocked(false);
     setE2eStep(3);
     setE2eConfirmation(msg);
+    halloweenAudio.playBarrierFixed();
     onManualOutcome?.({ modality, verdict: 'PASSED', blocker: null, confirmation: msg });
   };
 
@@ -501,6 +505,7 @@ export function PossessionMode({
       setLocalBlocked(false);
       setE2eStep(3);
       setE2eConfirmation(`Sent EUR ${nextAmt} to ${nextRec}.`);
+      halloweenAudio.playBarrierFixed();
     }
   };
 
