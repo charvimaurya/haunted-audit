@@ -1,0 +1,17 @@
+| Screen Name | Recommended Devpost Caption |
+|---|---|
+| 01. Haunted Audit — Homepage | **Haunted Audit — The Accessibility Guardrail for Every Web Application** |
+| 02. The Accessibility Gap | **The Invisible Accessibility Crisis — Why Scanning Alone Is Not Enough** |
+| 03. How It Works — Accessibility Lifecycle | **Six Stages. One Accountability Loop.** |
+| 04. Dashboard — Accessibility Command Centre | **One Command Centre. Complete Accessibility Workflow.** |
+| 05. Ghost Hunter — Accessibility Scanner | **Beyond the Scan — Uncovering Hidden Accessibility Barriers** |
+| 06. Haunted Journeys — Cross-Industry Sandboxes | **One Workflow. Many Industries. Every Critical Journey.** |
+| 07. Possession Mode — Experience the Barrier | **Don't Just See the Barrier. Experience It.** |
+| 08. The Ghost Hunt — Agent Investigation | **Uncover the Cause. Understand the Human Impact.** |
+| 09. Haunted Audit — Regression Guard | **Fix It. Prove It. Catch It If It Returns.** |
+| 10. Accessibility Reports — Evidence & Outcomes | **Measured, Not Promised — From Findings to Verified Outcomes** |
+| 11. Settings — Accessibility by Design | **Accessibility by Design — User Control, Safety and Transparency** |
+| 12. Roadmap & Go-to-Market | **From One Haunted Payment to Every Critical Digital Journey** |
+| 13. Kiro in Practice — Built with Kiro | **Powered by Kiro — Define. Build. Prove. Protect.** |
+| 14. System Architecture — From Request to Evidence | **AI Assists. Humans Approve. Deterministic Checks Verify.** |
+| 15. Every User Matters — Our Mission | **Every Critical Journey. Every Industry. Every User.** |
