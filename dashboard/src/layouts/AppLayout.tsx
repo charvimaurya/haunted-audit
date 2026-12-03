@@ -95,15 +95,15 @@ export function AppLayout() {
     <div className="flex flex-1 flex-col md:flex-row">
       {/* Desktop HeroUI Sidebar (lg+) */}
       <aside
-        className="hidden w-64 shrink-0 bg-[linear-gradient(180deg,#211b32_0%,#211b32_55%,#2d2144_100%)] lg:block border-r border-[#655478]"
+        className="hidden w-52 shrink-0 bg-[linear-gradient(180deg,#211b32_0%,#211b32_55%,#2d2144_100%)] lg:block border-r border-[#655478]"
         aria-label="App"
       >
-        <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] flex-col p-3.5">
+        <div className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col p-3">
           <ScrollShadow className="flex-1 pr-0.5">
             <nav aria-label="App">{renderGroups()}</nav>
           </ScrollShadow>
           <div
-            className="pointer-events-none -mx-3.5 -mb-3.5 mt-3 hidden h-[200px] shrink-0 overflow-hidden [@media(min-height:760px)]:block"
+            className="pointer-events-none -mx-3 -mb-3 mt-2 hidden h-[200px] shrink-0 overflow-hidden [@media(min-height:560px)]:block"
             aria-hidden="true"
           >
             <SidebarArt />
@@ -220,9 +220,9 @@ export function AppLayout() {
           id="main-content"
           tabIndex={-1}
           aria-label="Haunted Audit app"
-          className="relative z-[1] flex-1 px-4 py-5 sm:px-6 pb-24 md:pb-12 focus-visible:outline-none"
+          className="relative z-[1] flex-1 px-4 py-4 sm:px-6 pb-24 md:pb-6 focus-visible:outline-none"
         >
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-[1280px]">
             <Outlet />
           </div>
         </main>

@@ -13,7 +13,7 @@ export function NextStep({ page }: NextStepProps) {
   return (
     <nav
       aria-label="What happens next"
-      className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#75618d] bg-[linear-gradient(105deg,#24203a,#302741_65%,#292039)] shadow-[inset_3px_0_#ad92d4] p-4 sm:p-5"
+      className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#75618d] bg-[linear-gradient(105deg,#24203a,#302741_65%,#292039)] shadow-[inset_3px_0_#ad92d4] px-4 py-3 sm:px-4 sm:py-3"
     >
       <div>
         <p className="m-0 text-xs font-bold uppercase tracking-wider text-[#c6b2e3]">Next step</p>

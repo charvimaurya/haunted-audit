@@ -36,8 +36,8 @@ export default function AppHome() {
   return (
     <Page id="app-home">
       {/* HeroUI Dashboard Command Banner */}
-      <Card className="ha-tone-violet mb-6 text-white shadow-none">
-        <CardBody className="flex flex-col gap-4 p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="ha-tone-violet mb-4 text-white shadow-none">
+        <CardBody className="flex flex-col gap-3 p-3.5 sm:p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3.5">
             <span className="ha-tone-icon grid h-12 w-12 shrink-0 place-items-center rounded-2xl">
               <Ghost size={24} aria-hidden="true" />
@@ -79,13 +79,13 @@ export default function AppHome() {
 
       {/* HeroUI Bento Workspace Grid */}
       <section aria-labelledby="app-tools-heading">
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <h2 id="app-tools-heading" className="m-0 text-lg sm:text-xl font-bold font-ui text-white">
             Workspace Modules
           </h2>
           <span className="text-xs text-ink-muted">{tools.length} modules</span>
         </div>
-        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3" role="list">
+        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3" role="list">
           {tools.map((item, idx) => {
             const def = PAGES.find((p) => p.path === item.to);
             const meta = TOOL_META[item.label] ?? { icon: LayoutGrid, tag: 'Module' };
@@ -99,9 +99,9 @@ export default function AppHome() {
                   isPressable
                   className={`${modTones[idx % modTones.length]} h-full w-full text-left text-white shadow-none transition-transform hover:-translate-y-0.5`}
                 >
-                  <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
+                  <CardHeader className="flex items-center justify-between gap-2 px-3.5 pt-2.5 pb-0.5">
                     <div className="flex items-center gap-2.5">
-                      <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
+                      <span className="ha-tone-icon grid h-7 w-7 shrink-0 place-items-center rounded-lg">
                         <Icon size={16} aria-hidden="true" />
                       </span>
                       <span className="text-base font-bold text-white">{item.label}</span>
@@ -110,10 +110,10 @@ export default function AppHome() {
                       {meta.tag}
                     </Chip>
                   </CardHeader>
-                  <CardBody className="px-4 py-1.5">
-                    {def && <span className="text-sm leading-relaxed text-[#e6dfef]">{def.shows}</span>}
+                  <CardBody className="px-3.5 py-0.5">
+                    {def && <span className="text-sm leading-snug text-[#e6dfef]">{def.shows}</span>}
                   </CardBody>
-                  <CardFooter className="ha-tone-eyebrow flex items-center justify-between px-4 py-3 text-xs font-semibold">
+                  <CardFooter className="ha-tone-eyebrow flex items-center justify-between px-3.5 py-1.5 text-xs font-semibold">
                     <span>Open {item.label}</span>
                     <ArrowRight size={14} aria-hidden="true" />
                   </CardFooter>
