@@ -24,16 +24,18 @@ const getGhostColor = (role: RoleType): string => {
 function BaseRoleGhost({ role, children }: { role: RoleType; children: React.ReactNode }) {
   const bodyColor = getGhostColor(role);
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <g opacity="0.65">
+    <svg viewBox="0 0 100 110" width="100%" height="100%" aria-hidden="true" role="presentation">
+      <g opacity="0.9">
+        {/* Ghost body: round head, wavy hem, no legs */}
         <path
-          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          d="M50 6 C26 6 12 24 12 46 V94 Q20 104 29 94 Q38 84 46 94 Q50 99 54 94 Q62 84 71 94 Q80 104 88 94 V46 C88 24 74 6 50 6 Z"
           fill={bodyColor}
           stroke="var(--color-line-soft, #9aa3c7)"
           strokeWidth="1.5"
         />
-        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
-        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Eyes */}
+        <circle cx="38" cy="40" r="5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="62" cy="40" r="5" fill="var(--color-ink, #2d2641)" />
         {children}
       </g>
     </svg>
@@ -43,10 +45,10 @@ function BaseRoleGhost({ role, children }: { role: RoleType; children: React.Rea
 function DiscoverGhost() {
   return (
     <BaseRoleGhost role="discover">
-      {/* Accessibility laptop */}
-      <rect x="22" y="50" width="24" height="18" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" rx="2" />
-      <line x1="22" y1="60" x2="46" y2="60" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
-      <text x="34" y="58" fontSize="7" fontWeight="bold" textAnchor="middle" fill="var(--color-ink, #2d2641)">A</text>
+      {/* Accessibility laptop - lower right */}
+      <rect x="52" y="62" width="30" height="22" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" rx="2" />
+      <line x1="52" y1="74" x2="82" y2="74" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      <text x="67" y="71" fontSize="8" fontWeight="bold" textAnchor="middle" fill="var(--color-ink, #2d2641)">A</text>
     </BaseRoleGhost>
   );
 }
@@ -54,9 +56,9 @@ function DiscoverGhost() {
 function InvestigateGhost() {
   return (
     <BaseRoleGhost role="investigate">
-      {/* Magnifying glass */}
-      <circle cx="50" cy="62" r="14" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
-      <line x1="62" y1="74" x2="72" y2="84" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Magnifying glass - lower right */}
+      <circle cx="70" cy="75" r="17" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="3" />
+      <line x1="85" y1="90" x2="95" y2="100" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="3" strokeLinecap="round" />
     </BaseRoleGhost>
   );
 }
@@ -64,11 +66,11 @@ function InvestigateGhost() {
 function RemediateGhost() {
   return (
     <BaseRoleGhost role="remediate">
-      {/* Code window */}
-      <rect x="28" y="50" width="28" height="20" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
-      <line x1="28" y1="58" x2="56" y2="58" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
-      <line x1="30" y1="62" x2="54" y2="62" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
-      <line x1="30" y1="66" x2="54" y2="66" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+      {/* Code window - lower right */}
+      <rect x="52" y="62" width="36" height="28" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
+      <line x1="52" y1="74" x2="88" y2="74" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      <line x1="55" y1="80" x2="85" y2="80" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" opacity="0.7" />
+      <line x1="55" y1="86" x2="85" y2="86" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" opacity="0.7" />
     </BaseRoleGhost>
   );
 }
@@ -76,9 +78,9 @@ function RemediateGhost() {
 function VerifyGhost() {
   return (
     <BaseRoleGhost role="verify">
-      {/* Checkmark */}
-      <circle cx="50" cy="60" r="12" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
-      <path d="M 44 60 L 48 68 L 60 54" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Checkmark circle - lower right */}
+      <circle cx="68" cy="72" r="16" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      <path d="M 60 72 L 66 80 L 78 64" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </BaseRoleGhost>
   );
 }
@@ -86,11 +88,11 @@ function VerifyGhost() {
 function ProtectGhost() {
   return (
     <BaseRoleGhost role="protect">
-      {/* Shield */}
-      <path d="M 50 50 L 40 56 L 40 70 Q 50 76 50 76 Q 50 76 60 70 L 60 56 Z" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      {/* Shield - lower right */}
+      <path d="M 68 60 L 55 68 L 55 85 Q 68 92 68 92 Q 68 92 81 85 L 81 68 Z" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
       {/* Bug symbol on shield */}
-      <circle cx="50" cy="62" r="2" fill="var(--color-line-soft, #9aa3c7)" />
-      <line x1="50" y1="58" x2="50" y2="66" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" />
+      <circle cx="68" cy="77" r="2.5" fill="var(--color-line-soft, #9aa3c7)" />
+      <line x1="68" y1="72" x2="68" y2="82" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
     </BaseRoleGhost>
   );
 }
@@ -98,10 +100,10 @@ function ProtectGhost() {
 function MonitorGhost() {
   return (
     <BaseRoleGhost role="monitor">
-      {/* Binoculars */}
-      <circle cx="40" cy="62" r="7" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
-      <circle cx="60" cy="62" r="7" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
-      <line x1="47" y1="62" x2="53" y2="62" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+      {/* Binoculars - lower right */}
+      <circle cx="55" cy="72" r="10" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
+      <circle cx="80" cy="72" r="10" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
+      <line x1="65" y1="72" x2="70" y2="72" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
     </BaseRoleGhost>
   );
 }
