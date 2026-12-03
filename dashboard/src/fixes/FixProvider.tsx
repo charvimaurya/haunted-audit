@@ -14,12 +14,22 @@ import { useRun } from '../runs/runContext';
 import { FixContext, type Fix, type FixValue } from './fixContext';
 import type { JourneyResult } from '../types';
 
-async function call(path: string, body?: unknown): Promise<{ ok: boolean; data: unknown }> {
+async function call(path: string, body?: unknown): Promise<{ ok: boolean; status: number; data: unknown }> {
   const res = await fetch(`${API_BASE}${path}`, body === undefined
     ? undefined
     : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
-  return { ok: res.ok, data };
+  return { ok: res.ok, status: res.status, data };
+}
+
+function refusalCode(data: unknown): string | null {
+  const d = (data as { detail?: unknown })?.detail;
+  const code = (d as { code?: unknown })?.code;
+  return typeof code === 'string' ? code : null;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
 function refusal(data: unknown): string {
@@ -85,7 +95,9 @@ export function FixProvider({ children }: { children: ReactNode }) {
         const rec = r.data as { status?: string; result?: JourneyResult | null } | null;
         if (!live) return;
         if (r.ok) {
-          setLoadedRunResult(rec?.result ?? null);
+          setLoadedRunResult(
+            rec?.result ?? (localSaved && localSaved.run_id === effectiveRunId ? localSaved : null),
+          );
           if (rec?.status === 'error' && rec.result?.error) {
             setError(rec.result.error);
           }
@@ -218,8 +230,40 @@ export function FixProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const propose = useCallback(async () => {
-    if (effectiveRunId) await act(`/runs/${effectiveRunId}/fixes`, { exorcist_mode: 'scripted' });
-  }, [act, effectiveRunId]);
+    if (!effectiveRunId) return;
+    setBusy(true);
+    setError(null);
+    try {
+      let r = await call(`/runs/${effectiveRunId}/fixes`, { exorcist_mode: 'scripted' });
+      // Manual E2E hands off the background Playwright run_id before it finishes; wait briefly for completion.
+      if (!r.ok && r.status === 409 && refusalCode(r.data) === 'RUN_NOT_FINISHED') {
+        for (let attempt = 0; attempt < 30; attempt += 1) {
+          await sleep(500);
+          const statusRes = await call(`/runs/${effectiveRunId}`);
+          const rec = statusRes.data as { status?: string; result?: JourneyResult | null } | null;
+          if (!statusRes.ok) break;
+          if (rec?.status === 'complete') {
+            if (rec.result) setLoadedRunResult(rec.result);
+            r = await call(`/runs/${effectiveRunId}/fixes`, { exorcist_mode: 'scripted' });
+            break;
+          }
+          if (rec?.status === 'error') {
+            setError(rec.result?.error ?? refusal(r.data));
+            return;
+          }
+        }
+      }
+      if (!r.ok) {
+        setError(refusal(r.data));
+        return;
+      }
+      setFix(r.data as Fix);
+    } catch {
+      setError('The audit service did not answer.');
+    } finally {
+      setBusy(false);
+    }
+  }, [effectiveRunId]);
   const approve = useCallback(async () => {
     const f = fixRef.current;
     if (f?.diff_sha256) await act(`/fixes/${f.fix_id}/approve`, { diff_sha256: f.diff_sha256 });

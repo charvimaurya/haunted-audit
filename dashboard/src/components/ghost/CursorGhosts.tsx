@@ -19,16 +19,23 @@ export function CursorGhosts() {
 
     const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     const positions = Array.from({ length: TRAIL_COUNT }, () => ({ x: target.x, y: target.y }));
+    const lastMoveAtRef = { current: 0 };
     let raf = 0;
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       target.x = e.clientX;
       target.y = e.clientY;
+      lastMoveAtRef.current = performance.now();
       activeRef.current = true;
     };
 
     const tick = () => {
+      const now = performance.now();
+      const idleMs = activeRef.current ? now - lastMoveAtRef.current : Number.POSITIVE_INFINITY;
+      // Fade out once pointer rests so stacked trail ghosts never obscure card text.
+      const idleFade = idleMs <= 300 ? 1 : Math.max(0, 1 - (idleMs - 300) / 300);
+
       let leadX = target.x;
       let leadY = target.y;
       for (let i = 0; i < TRAIL_COUNT; i += 1) {
@@ -40,10 +47,11 @@ export function CursorGhosts() {
 
         const el = nodesRef.current[i];
         if (el) {
-          const offsetY = Math.sin(performance.now() * 0.004 + i) * 3;
+          const offsetY = Math.sin(now * 0.004 + i) * 3;
           const scale = 1 - i * 0.13;
-          const opacity = activeRef.current ? Math.max(0.18, 0.72 - i * 0.12) : 0;
-          el.style.transform = `translate3d(${positions[i].x + 12}px, ${positions[i].y + 12 + offsetY}px, 0) scale(${scale})`;
+          const baseOpacity = Math.max(0.1, 0.42 - i * 0.075);
+          const opacity = activeRef.current ? baseOpacity * idleFade : 0;
+          el.style.transform = `translate3d(${positions[i].x + 22}px, ${positions[i].y + 22 + offsetY}px, 0) scale(${scale})`;
           el.style.opacity = String(opacity);
         }
       }

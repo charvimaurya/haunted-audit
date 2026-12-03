@@ -121,4 +121,32 @@ describe('fix panels', () => {
     await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted)' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('no stub'));
   });
+
+  it('waits and retries propose when a background manual run returns RUN_NOT_FINISHED', async () => {
+    let postCalls = 0;
+    let statusCalls = 0;
+    vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
+      const path = url.replace(/^https?:\/\/[^/]+/, '');
+      if (init?.method === 'POST' && path === '/runs/r1/fixes') {
+        postCalls += 1;
+        if (postCalls === 1) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ detail: { code: 'RUN_NOT_FINISHED', message: 'The run has not finished.' } }), { status: 409 }),
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify(base), { status: 201 }));
+      }
+      if (!init?.method && path === '/runs/r1') {
+        statusCalls += 1;
+        return Promise.resolve(new Response(JSON.stringify({ status: statusCalls === 1 ? 'running' : 'complete', result }), { status: 200 }));
+      }
+      return Promise.resolve(new Response(JSON.stringify({ detail: 'unexpected' }), { status: 500 }));
+    }));
+    const ctx = { result, isRunning: false, apiStatus: 'online' } as unknown as RunValue;
+    render(<RunContext.Provider value={ctx}><FixProvider><Page /></FixProvider></RunContext.Provider>);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Propose a fix (scripted)' }));
+    expect(await screen.findByRole('button', { name: 'Approve Fix' }, { timeout: 4000 })).toBeTruthy();
+    expect(screen.queryByText('The run has not finished.')).toBeNull();
+  });
 });
