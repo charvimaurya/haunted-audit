@@ -124,15 +124,21 @@ export default function Reports() {
           {metricCards.map((card) => {
             const Icon = card.icon;
             return (
-              <Card key={card.label} className={`${card.tone} text-white shadow-none relative`}>
+              <Card key={card.label} className={`${card.tone} text-white shadow-none`}>
                 <CardBody className="flex flex-col justify-between gap-3 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wide">
+                  <div className="flex items-start justify-between gap-2 min-h-0">
+                    <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wide flex-1 leading-tight">
                       {card.label}
                     </span>
-                    <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
-                      <Icon size={16} className={card.iconTone} aria-hidden="true" data-icon-role="step" />
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
+                        <Icon size={16} className={card.iconTone} aria-hidden="true" data-icon-role="step" />
+                      </span>
+                      {/* Ghost - hidden below lg (1024px) */}
+                      <div className="hidden lg:flex h-12 w-12 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                        <ReportsSettingsGhost type={card.ghostType} />
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <div className="text-2xl font-bold font-mono text-[#eee5ff]">{card.value}</div>
@@ -147,9 +153,6 @@ export default function Reports() {
                     />
                   </div>
                 </CardBody>
-                <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
-                  <ReportsSettingsGhost type={card.ghostType} />
-                </div>
               </Card>
             );
           })}
@@ -166,21 +169,24 @@ export default function Reports() {
         <h2 id="charts-heading" className="sr-only">Audit Bar Charts</h2>
 
         {/* Vertical Breakdown Bar Chart */}
-        <Card className="ha-tone-neutral text-white shadow-none relative">
+        <Card className="ha-tone-neutral text-white shadow-none">
           <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
-            <div>
-              <h3 className="m-0 text-base font-bold text-white">Variant & Agent Breakdown</h3>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h3 className="m-0 text-base font-bold text-white">Variant & Agent Breakdown</h3>
+                {/* Ghost - hidden below lg */}
+                <div className="hidden lg:flex h-12 w-12 shrink-0 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                  <ReportsSettingsGhost type="breakdown" />
+                </div>
+              </div>
               <p className="m-0 text-xs text-ink-muted">
                 Counts from your saved Possession runs {avgLatency !== null ? `· avg ${avgLatency} ms` : ''}
               </p>
             </div>
-            <Chip size="sm" variant="flat" color="secondary" className="text-xs">
+            <Chip size="sm" variant="flat" color="secondary" className="text-xs shrink-0">
               {runsCount ?? 0} total
             </Chip>
           </CardHeader>
-          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
-            <ReportsSettingsGhost type="breakdown" />
-          </div>
           <CardBody className="px-3.5 pt-2 pb-4 sm:px-5 sm:pb-5">
             {history.length === 0 ? (
               <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-[#131020]/50 p-4 text-center">
@@ -264,25 +270,29 @@ export default function Reports() {
 
       {/* Outcome + Verifier Evidence */}
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="relative">
+        <div>
           <OutcomeCard result={result} apiStatus={apiStatus} />
-          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
+          {/* Ghost below lg */}
+          <div className="hidden lg:flex mt-2 h-14 w-14 items-center justify-center ml-auto mr-2" style={{ pointerEvents: 'none' }}>
             <ReportsSettingsGhost type="outcomes" />
           </div>
         </div>
-        <Card className="ha-tone-violet text-white shadow-none relative" aria-labelledby="verifier-evidence-heading">
-          <CardHeader className="flex items-center gap-2 px-5 pt-5 pb-2">
-            <ShieldCheck size={18} className="ha-tone-eyebrow" aria-hidden="true" />
-            <h2 id="verifier-evidence-heading" className="m-0 text-base font-bold text-white">
-              Verifier evidence (patched copy)
-            </h2>
+        <Card className="ha-tone-violet text-white shadow-none" aria-labelledby="verifier-evidence-heading">
+          <CardHeader className="flex items-center justify-between gap-2 px-5 pt-5 pb-2">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <ShieldCheck size={18} className="ha-tone-eyebrow shrink-0" aria-hidden="true" />
+              <h2 id="verifier-evidence-heading" className="m-0 text-base font-bold text-white truncate">
+                Verifier evidence (patched copy)
+              </h2>
+            </div>
+            {/* Ghost - hidden below lg */}
+            <div className="hidden lg:flex h-12 w-12 shrink-0 items-center justify-center" style={{ pointerEvents: 'none' }}>
+              <ReportsSettingsGhost type="investigator" />
+            </div>
           </CardHeader>
           <CardBody className="px-5 pt-1 pb-5">
             <VerifierEvidence fix={fix} voiceResult={flow?.voiceVerifyResult} />
           </CardBody>
-          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
-            <ReportsSettingsGhost type="investigator" />
-          </div>
         </Card>
       </div>
 

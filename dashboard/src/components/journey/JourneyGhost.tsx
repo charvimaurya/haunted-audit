@@ -1,7 +1,6 @@
 /**
  * JourneyGhost: decorative SVG ghosts for each domain-specific journey card.
- * Muted colours from theme tokens. No animations or neon effects.
- * Non-interactive (aria-hidden, pointer-events: none).
+ * Soft lavender/white shapes with low opacity. No animations.
  */
 
 type JourneyDomain = 'haunted-bank' | 'phantom-checkout' | 'cursed-clinic' | 'ghost-hr' | 'crypt-cloud' | 'specter-gov' | 'haunted-uni' | 'hex-pay' | 'necro-stream';
@@ -10,223 +9,135 @@ interface JourneyGhostProps {
   scenario: JourneyDomain;
 }
 
+const BaseGhost = ({ children }: { children: React.ReactNode }) => (
+  <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
+    <g opacity="0.6">
+      <path
+        d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+        fill="var(--color-ghost-verified, #e6f3ff)"
+        stroke="var(--color-line-soft, #9aa3c7)"
+        strokeWidth="1.5"
+      />
+      <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+      <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+      {children}
+    </g>
+  </svg>
+);
+
 function HauntedBankGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="bank-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#bank-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
+    <BaseGhost>
       {/* Bank building */}
-      <rect x="30" y="52" width="40" height="22" fill="var(--color-panel)" stroke="var(--color-line)" strokeWidth="1" rx="2" />
-      {/* Windows grid */}
-      <rect x="34" y="58" width="6" height="6" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
-      <rect x="44" y="58" width="6" height="6" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
-      <rect x="54" y="58" width="6" height="6" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
-      <rect x="34" y="68" width="6" height="6" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
-      <rect x="44" y="68" width="6" height="6" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
-      <rect x="54" y="68" width="6" height="6" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
+      <rect x="28" y="50" width="30" height="22" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      <line x1="43" y1="50" x2="43" y2="72" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" />
+      <line x1="28" y1="61" x2="58" y2="61" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" />
+      {/* Windows */}
+      <circle cx="33" cy="56" r="2" fill="var(--color-line-soft, #9aa3c7)" opacity="0.7" />
+      <circle cx="40" cy="56" r="2" fill="var(--color-line-soft, #9aa3c7)" opacity="0.7" />
+      <circle cx="47" cy="56" r="2" fill="var(--color-line-soft, #9aa3c7)" opacity="0.7" />
+      <circle cx="54" cy="56" r="2" fill="var(--color-line-soft, #9aa3c7)" opacity="0.7" />
       {/* Door */}
-      <rect x="43" y="72" width="4" height="6" fill="var(--color-line)" opacity="0.6" />
-    </svg>
+      <rect x="40" y="66" width="6" height="6" fill="var(--color-line-soft, #9aa3c7)" opacity="0.6" />
+    </BaseGhost>
   );
 }
 
 function PhantomCheckoutGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="checkout-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#checkout-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
+    <BaseGhost>
       {/* Shopping cart */}
-      <path d="M 32 55 L 68 55 L 60 70 L 40 70 Z" fill="none" stroke="var(--color-line)" strokeWidth="1.5" />
-      {/* Handle */}
-      <path d="M 40 55 Q 50 48 60 55" fill="none" stroke="var(--color-line)" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Items in cart */}
-      <circle cx="45" cy="62" r="2" fill="var(--color-line-soft)" opacity="0.7" />
-      <circle cx="55" cy="62" r="2" fill="var(--color-line-soft)" opacity="0.7" />
-    </svg>
+      <path d="M 32 55 L 35 50 L 65 50 L 60 68 L 40 68 Z" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      <circle cx="40" cy="72" r="2.5" fill="var(--color-line-soft, #9aa3c7)" />
+      <circle cx="58" cy="72" r="2.5" fill="var(--color-line-soft, #9aa3c7)" />
+    </BaseGhost>
   );
 }
 
 function CursedClinicGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="clinic-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#clinic-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
+    <BaseGhost>
       {/* Healthcare cross */}
-      <line x1="50" y1="55" x2="50" y2="75" stroke="var(--color-line)" strokeWidth="2.5" />
-      <line x1="40" y1="65" x2="60" y2="65" stroke="var(--color-line)" strokeWidth="2.5" />
-    </svg>
+      <line x1="50" y1="48" x2="50" y2="68" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
+      <line x1="40" y1="58" x2="60" y2="58" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
+      <circle cx="50" cy="58" r="12" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+    </BaseGhost>
   );
 }
 
 function GhostHRGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="hr-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#hr-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
+    <BaseGhost>
       {/* Employee ID card */}
-      <rect x="35" y="55" width="30" height="18" fill="var(--color-base)" stroke="var(--color-line)" strokeWidth="1" rx="1" />
-      {/* ID details */}
-      <circle cx="42" cy="62" r="2.5" fill="var(--color-line-soft)" opacity="0.7" />
-      <line x1="47" y1="61" x2="62" y2="61" stroke="var(--color-line-soft)" strokeWidth="1" opacity="0.6" />
-      <line x1="47" y1="67" x2="62" y2="67" stroke="var(--color-line-soft)" strokeWidth="1" opacity="0.6" />
-    </svg>
+      <rect x="30" y="48" width="20" height="28" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" rx="2" />
+      <circle cx="40" cy="56" r="4" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+      <line x1="30" y1="65" x2="50" y2="65" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+      <line x1="30" y1="70" x2="50" y2="70" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+    </BaseGhost>
   );
 }
 
 function CryptCloudGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="cloud-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#cloud-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
-      {/* Terminal */}
-      <rect x="30" y="55" width="40" height="20" fill="var(--color-base)" stroke="var(--color-line)" strokeWidth="1" rx="1" />
-      {/* Terminal lines */}
-      <line x1="34" y1="62" x2="66" y2="62" stroke="var(--color-ink-muted)" strokeWidth="1" opacity="0.6" />
-      <line x1="34" y1="68" x2="58" y2="68" stroke="var(--color-ink-muted)" strokeWidth="1" opacity="0.5" />
-    </svg>
+    <BaseGhost>
+      {/* Terminal window */}
+      <rect x="28" y="48" width="30" height="22" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      <line x1="28" y1="54" x2="58" y2="54" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" />
+      <line x1="30" y1="58" x2="56" y2="58" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+      <line x1="30" y1="62" x2="56" y2="62" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+      <line x1="30" y1="66" x2="56" y2="66" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+    </BaseGhost>
   );
 }
 
 function SpecterGovGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="gov-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#gov-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
-      {/* Civic building/Capitol */}
-      <rect x="30" y="58" width="40" height="18" fill="var(--color-panel)" stroke="var(--color-line)" strokeWidth="1" />
-      {/* Roof/Dome */}
-      <polygon points="50,55 35,58 65,58" fill="var(--color-line-soft)" opacity="0.5" stroke="var(--color-line)" strokeWidth="1" />
-      {/* Door */}
-      <rect x="47" y="68" width="6" height="8" fill="var(--color-base)" stroke="var(--color-line)" strokeWidth="0.5" />
-    </svg>
+    <BaseGhost>
+      {/* Government building */}
+      <polygon points="50,48 65,55 65,70 35,70 35,55" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      <line x1="50" y1="55" x2="50" y2="70" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" />
+      {/* Columns */}
+      <line x1="40" y1="62" x2="40" y2="70" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+      <line x1="60" y1="62" x2="60" y2="70" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+    </BaseGhost>
   );
 }
 
 function HauntedUniGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="uni-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#uni-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
+    <BaseGhost>
       {/* Graduation cap */}
-      <polygon points="50,52 38,58 62,58" fill="var(--color-line)" opacity="0.7" stroke="var(--color-line)" strokeWidth="1" />
-      {/* Cap board */}
-      <line x1="36" y1="58" x2="64" y2="58" stroke="var(--color-line)" strokeWidth="2" />
+      <rect x="38" y="48" width="24" height="2" fill="var(--color-line-soft, #9aa3c7)" />
+      <polygon points="50,50 42,56 58,56" fill="var(--color-line-soft, #9aa3c7)" opacity="0.7" />
       {/* Books stack */}
-      <rect x="40" y="65" width="20" height="12" fill="var(--color-panel)" stroke="var(--color-line)" strokeWidth="1" rx="1" />
-      <line x1="40" y1="69" x2="60" y2="69" stroke="var(--color-line-soft)" strokeWidth="0.5" opacity="0.5" />
-    </svg>
+      <rect x="32" y="62" width="12" height="10" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+      <rect x="46" y="64" width="12" height="10" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+    </BaseGhost>
   );
 }
 
 function HexPayGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="pay-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#pay-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
+    <BaseGhost>
       {/* Payment card */}
-      <rect x="30" y="58" width="40" height="18" fill="var(--color-panel)" stroke="var(--color-line)" strokeWidth="1" rx="2" />
-      {/* Card chip */}
-      <circle cx="38" cy="66" r="3" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
-      {/* Card stripe */}
-      <line x1="30" y1="72" x2="70" y2="72" stroke="var(--color-line-soft)" strokeWidth="2" opacity="0.6" />
-    </svg>
+      <rect x="30" y="52" width="28" height="18" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" rx="2" />
+      <line x1="30" y1="62" x2="58" y2="62" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" />
+      <circle cx="34" cy="68" r="1.5" fill="var(--color-line-soft, #9aa3c7)" />
+      <circle cx="40" cy="68" r="1.5" fill="var(--color-line-soft, #9aa3c7)" />
+      <circle cx="46" cy="68" r="1.5" fill="var(--color-line-soft, #9aa3c7)" />
+    </BaseGhost>
   );
 }
 
 function NecroStreamGhost() {
   return (
-    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="stream-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path d="M 30 20 Q 20 20 20 32 L 20 70 Q 20 80 30 80 L 70 80 Q 80 80 80 70 L 80 32 Q 80 20 70 20 Z" fill="url(#stream-ghost)" stroke="var(--color-line-soft)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="38" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="62" cy="40" r="3" fill="var(--color-base)" />
-      {/* Subscription invoice */}
-      <rect x="32" y="55" width="36" height="20" fill="var(--color-base)" stroke="var(--color-line)" strokeWidth="1" rx="1" />
-      {/* Invoice lines */}
-      <line x1="36" y1="62" x2="64" y2="62" stroke="var(--color-ink-muted)" strokeWidth="1" opacity="0.6" />
-      <line x1="36" y1="68" x2="56" y2="68" stroke="var(--color-ink-muted)" strokeWidth="1" opacity="0.5" />
-      {/* Total amount */}
-      <line x1="36" y1="74" x2="64" y2="74" stroke="var(--color-line-soft)" strokeWidth="1.5" opacity="0.7" />
-    </svg>
+    <BaseGhost>
+      {/* Invoice/subscription */}
+      <rect x="32" y="50" width="24" height="20" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+      <line x1="32" y1="57" x2="56" y2="57" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" />
+      <line x1="32" y1="61" x2="56" y2="61" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+      <line x1="32" y1="65" x2="56" y2="65" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+    </BaseGhost>
   );
 }
 

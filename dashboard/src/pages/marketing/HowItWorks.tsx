@@ -87,43 +87,46 @@ export default function HowItWorks() {
               key={step}
               className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors overflow-hidden`}
             >
-              <div className="flex flex-1 flex-col md:flex-row">
-                {/* Left content */}
-                <div className="flex flex-1 flex-col min-w-0">
-                  <CardHeader className="flex items-start justify-between gap-3 px-5 pt-5 pb-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="ha-tone-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl">
-                        <Icon size={20} aria-hidden="true" />
-                      </span>
-                      <h2 className="m-0 text-lg font-bold leading-snug text-ink">{title}</h2>
-                    </div>
-                    <Chip size="sm" variant="flat" className="ha-tone-eyebrow shrink-0 bg-[#201c30]/80 font-semibold">
-                      {step}
-                    </Chip>
-                  </CardHeader>
-                  <CardBody className="flex flex-1 flex-col justify-between gap-4 px-5 pb-5">
-                    <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">{summary}</p>
-                    <div>
-                      <Button
-                        as={Link}
-                        to={to(target)}
-                        size="sm"
-                        endContent={<ArrowRight size={15} aria-hidden="true" />}
-                        className="ha-tone-btn w-full sm:w-auto font-semibold"
-                      >
-                        {action}
-                      </Button>
-                    </div>
-                  </CardBody>
+              <div className="flex flex-col h-full">
+                {/* Header with icon and title */}
+                <CardHeader className="flex items-center gap-2.5 px-5 pt-5 pb-3">
+                  <span className="ha-tone-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h2 className="m-0 text-lg font-bold leading-tight text-ink">{title}</h2>
+                  </div>
+                </CardHeader>
+
+                {/* Badge and ghost slot */}
+                <div className="flex items-start justify-between gap-3 px-5 pb-2">
+                  <Chip size="sm" variant="flat" className="ha-tone-eyebrow shrink-0 bg-[#201c30]/80 font-semibold">
+                    {step}
+                  </Chip>
+                  {/* Illustration - hidden below lg (1024px) */}
+                  <div
+                    className="hidden lg:flex h-20 w-20 shrink-0 items-center justify-center"
+                    style={{ pointerEvents: 'none' }}
+                  >
+                    <RoleGhost role={role} />
+                  </div>
                 </div>
 
-                {/* Right illustration slot - hidden on small screens, visible on md+ */}
-                <div
-                  className="hidden md:flex h-32 w-32 shrink-0 items-center justify-center p-3"
-                  style={{ pointerEvents: 'none' }}
-                >
-                  <RoleGhost role={role} />
-                </div>
+                {/* Body content */}
+                <CardBody className="flex flex-1 flex-col justify-between gap-4 px-5 pb-5">
+                  <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">{summary}</p>
+                  <div>
+                    <Button
+                      as={Link}
+                      to={to(target)}
+                      size="sm"
+                      endContent={<ArrowRight size={15} aria-hidden="true" />}
+                      className="ha-tone-btn w-full sm:w-auto font-semibold"
+                    >
+                      {action}
+                    </Button>
+                  </div>
+                </CardBody>
               </div>
             </Card>
           ))}

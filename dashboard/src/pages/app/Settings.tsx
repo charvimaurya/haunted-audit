@@ -63,19 +63,22 @@ export default function Settings() {
     <Page id="app-settings">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* 1. Default Agent Runner & Target Variant */}
-        <Card className="ha-tone-blue text-white shadow-none relative">
+        <Card className="ha-tone-blue text-white shadow-none">
           <CardHeader className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
-            <div className="flex items-center gap-2.5">
-              <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
                 <Bot size={18} aria-hidden="true" />
               </span>
-              <h2 className="m-0 text-lg font-bold">Default Runner &amp; Variant</h2>
+              <h2 className="m-0 text-lg font-bold truncate">Default Runner &amp; Variant</h2>
             </div>
-            <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{defaults.mode}</Chip>
+            <div className="flex items-center gap-2 shrink-0">
+              <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff] text-xs">{defaults.mode}</Chip>
+              {/* Ghost - hidden below lg */}
+              <div className="hidden lg:flex h-12 w-12 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                <ReportsSettingsGhost type="runner" />
+              </div>
+            </div>
           </CardHeader>
-          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
-            <ReportsSettingsGhost type="runner" />
-          </div>
           <CardBody className="flex flex-col gap-3 px-4 pb-4 sm:px-5 sm:pb-5">
             <p className="m-0 text-sm text-[#ded5ed]">
               Choose the initial sandbox variant and runner loaded in Possession Mode.
@@ -133,19 +136,22 @@ export default function Settings() {
         </Card>
 
         {/* 2. Underground Halloween Audio */}
-        <Card className="ha-tone-violet text-white shadow-none relative">
+        <Card className="ha-tone-violet text-white shadow-none">
           <CardHeader className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
-            <div className="flex items-center gap-2.5">
-              <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
                 {soundOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
               </span>
-              <h2 className="m-0 text-lg font-bold">Underground Halloween Audio</h2>
+              <h2 className="m-0 text-lg font-bold truncate">Audio</h2>
             </div>
-            <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{soundOn ? 'On' : 'Off'}</Chip>
+            <div className="flex items-center gap-2 shrink-0">
+              <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff] text-xs">{soundOn ? 'On' : 'Off'}</Chip>
+              {/* Ghost - hidden below lg */}
+              <div className="hidden lg:flex h-12 w-12 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                <ReportsSettingsGhost type="audio" />
+              </div>
+            </div>
           </CardHeader>
-          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
-            <ReportsSettingsGhost type="audio" />
-          </div>
           <CardBody className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
             <p className="m-0 text-sm text-[#ded5ed]">
               Play eerie ambient chimes, cavern drones and haunted sound effects.
@@ -164,19 +170,22 @@ export default function Settings() {
         </Card>
 
         {/* 3. Calm Mode (Motion Guard) */}
-        <Card className="ha-tone-green text-white shadow-none relative">
+        <Card className="ha-tone-green text-white shadow-none">
           <CardHeader className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
-            <div className="flex items-center gap-2.5">
-              <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
                 <Sparkles size={18} aria-hidden="true" />
               </span>
-              <h2 className="m-0 text-lg font-bold">Calm Mode</h2>
+              <h2 className="m-0 text-lg font-bold truncate">Calm Mode</h2>
             </div>
-            <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{calm ? 'On' : 'Off'}</Chip>
+            <div className="flex items-center gap-2 shrink-0">
+              <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff] text-xs">{calm ? 'On' : 'Off'}</Chip>
+              {/* Ghost - hidden below lg */}
+              <div className="hidden lg:flex h-12 w-12 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                <ReportsSettingsGhost type="calm" />
+              </div>
+            </div>
           </CardHeader>
-          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
-            <ReportsSettingsGhost type="calm" />
-          </div>
           <CardBody className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
             <p className="m-0 text-sm text-[#ded5ed]">
               Stop decorative ghost animations and transitions for a calmer experience.
@@ -197,21 +206,24 @@ export default function Settings() {
         </Card>
 
         {/* 4. Local Run Storage & Fix Tracking */}
-        <Card className="ha-tone-rose text-white shadow-none relative">
+        <Card className="ha-tone-rose text-white shadow-none">
           <CardHeader className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
-            <div className="flex items-center gap-2.5">
-              <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
                 <Database size={18} aria-hidden="true" />
               </span>
-              <h2 className="m-0 text-lg font-bold">Possession Storage &amp; Reset</h2>
+              <h2 className="m-0 text-lg font-bold truncate">Storage &amp; Reset</h2>
             </div>
-            <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] font-mono text-xs text-[#e3d6ff]">
-              {history.length} runs · {trackedFixCount} fixes
-            </Chip>
+            <div className="flex items-center gap-2 shrink-0">
+              <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] font-mono text-xs text-[#e3d6ff] whitespace-nowrap">
+                {history.length}r · {trackedFixCount}f
+              </Chip>
+              {/* Ghost - hidden below lg */}
+              <div className="hidden lg:flex h-12 w-12 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                <ReportsSettingsGhost type="storage" />
+              </div>
+            </div>
           </CardHeader>
-          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
-            <ReportsSettingsGhost type="storage" />
-          </div>
           <CardBody className="flex flex-col gap-3 px-4 pb-4 sm:px-5 sm:pb-5">
             <div className="flex items-center justify-between gap-3">
               <p className="m-0 text-sm text-[#ded5ed]">
@@ -244,29 +256,32 @@ export default function Settings() {
         </Card>
 
         {/* 5. API Diagnostics & Safety Guardrails */}
-        <Card className="ha-tone-gold text-white shadow-none md:col-span-2 relative">
+        <Card className="ha-tone-gold text-white shadow-none md:col-span-2">
           <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
-            <div className="flex items-center gap-2.5">
-              <span className="ha-tone-icon grid h-8 w-8 place-items-center rounded-lg">
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
                 <Activity size={18} aria-hidden="true" />
               </span>
-              <h2 className="m-0 text-lg font-bold">Backend Diagnostics &amp; Guardrails</h2>
+              <h2 className="m-0 text-lg font-bold truncate">Diagnostics</h2>
             </div>
-            <Chip
-              size="sm"
-              variant="flat"
-              className={
-                apiStatus === 'online'
-                  ? 'border border-[#65ae92] bg-[#183b33] font-semibold text-[#b9f3d6]'
-                  : 'border border-[#8f735d] bg-[#392e36] font-semibold text-[#ffe2ac]'
-              }
-            >
-              API: {apiStatus}
-            </Chip>
+            <div className="flex items-center gap-2 shrink-0">
+              <Chip
+                size="sm"
+                variant="flat"
+                className={
+                  apiStatus === 'online'
+                    ? 'border border-[#65ae92] bg-[#183b33] font-semibold text-[#b9f3d6] text-xs'
+                    : 'border border-[#8f735d] bg-[#392e36] font-semibold text-[#ffe2ac] text-xs'
+                }
+              >
+                API: {apiStatus}
+              </Chip>
+              {/* Ghost - hidden below lg */}
+              <div className="hidden lg:flex h-12 w-12 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                <ReportsSettingsGhost type="diagnostics" />
+              </div>
+            </div>
           </CardHeader>
-          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
-            <ReportsSettingsGhost type="diagnostics" />
-          </div>
           <CardBody className="flex flex-col gap-3 px-4 pb-4 sm:px-5 sm:pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-1 text-sm text-[#ded5ed]">
               <span className="flex items-center gap-1.5 text-white">

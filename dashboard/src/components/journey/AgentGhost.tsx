@@ -1,7 +1,6 @@
 /**
  * AgentGhost: decorative SVG ghosts for each agent investigation card.
- * Muted colours from theme tokens. No animations or neon effects.
- * Non-interactive (aria-hidden, pointer-events: none).
+ * Soft lavender/white shapes with low opacity. No animations.
  */
 
 type AgentType = 'keyboard' | 'voice' | 'hunter';
@@ -13,28 +12,21 @@ interface AgentGhostProps {
 function KeyboardAgentGhost() {
   return (
     <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="kb-agent-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path
-        d="M 32 18 Q 23 18 23 30 L 23 70 Q 23 80 32 80 L 68 80 Q 77 80 77 70 L 77 30 Q 77 18 68 18 Z"
-        fill="url(#kb-agent-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Ghost eyes */}
-      <circle cx="40" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="60" cy="40" r="3" fill="var(--color-base)" />
-      {/* Keyboard/Laptop in hands */}
-      <rect x="28" y="58" width="44" height="16" fill="var(--color-panel)" stroke="var(--color-line)" strokeWidth="1" rx="2" />
-      {/* Screen area */}
-      <rect x="31" y="61" width="38" height="10" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
-      {/* Keyboard keys indicator */}
-      <line x1="31" y1="72" x2="69" y2="72" stroke="var(--color-line-soft)" strokeWidth="1" opacity="0.6" />
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-verified, #e6f3ff)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Keyboard/Laptop */}
+        <rect x="22" y="50" width="28" height="20" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" rx="2" />
+        <line x1="22" y1="60" x2="50" y2="60" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+        <line x1="24" y1="62" x2="48" y2="62" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+        <line x1="24" y1="65" x2="48" y2="65" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+      </g>
     </svg>
   );
 }
@@ -42,33 +34,24 @@ function KeyboardAgentGhost() {
 function VoiceAgentGhost() {
   return (
     <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="voice-agent-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path
-        d="M 32 18 Q 23 18 23 30 L 23 70 Q 23 80 32 80 L 68 80 Q 77 80 77 70 L 77 30 Q 77 18 68 18 Z"
-        fill="url(#voice-agent-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Ghost eyes */}
-      <circle cx="40" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="60" cy="40" r="3" fill="var(--color-base)" />
-      {/* Headset left ear cup */}
-      <circle cx="35" cy="50" r="6" fill="none" stroke="var(--color-line)" strokeWidth="1.5" />
-      {/* Headset right ear cup */}
-      <circle cx="65" cy="50" r="6" fill="none" stroke="var(--color-line)" strokeWidth="1.5" />
-      {/* Headset band */}
-      <path d="M 41 48 Q 50 42 59 48" fill="none" stroke="var(--color-line)" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Microphone boom */}
-      <line x1="35" y1="56" x2="35" y2="68" stroke="var(--color-line)" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Sound waves around headset */}
-      <path d="M 25 50 Q 30 45 35 50" fill="none" stroke="var(--color-line-soft)" strokeWidth="1" opacity="0.6" />
-      <path d="M 65 50 Q 70 45 75 50" fill="none" stroke="var(--color-line-soft)" strokeWidth="1" opacity="0.6" />
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-verified, #e6f3ff)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Headset ear cups */}
+        <circle cx="38" cy="55" r="6" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+        <circle cx="62" cy="55" r="6" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+        {/* Headband */}
+        <path d="M 44 50 Q 50 46 56 50" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" strokeLinecap="round" />
+        {/* Microphone boom */}
+        <line x1="38" y1="61" x2="38" y2="72" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="38" cy="74" r="1.5" fill="var(--color-line-soft, #9aa3c7)" />
+      </g>
     </svg>
   );
 }
@@ -76,31 +59,23 @@ function VoiceAgentGhost() {
 function GhostHunterGhost() {
   return (
     <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="hunter-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ghost-ready)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ghost-ready)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body - amber/detective tone */}
-      <path
-        d="M 32 18 Q 23 18 23 30 L 23 70 Q 23 80 32 80 L 68 80 Q 77 80 77 70 L 77 30 Q 77 18 68 18 Z"
-        fill="url(#hunter-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Detective hat */}
-      <ellipse cx="50" cy="15" rx="22" ry="4" fill="var(--color-panel)" stroke="var(--color-line)" strokeWidth="1" />
-      <path d="M 25 15 Q 50 12 75 15" fill="none" stroke="var(--color-line)" strokeWidth="1" />
-      {/* Ghost eyes */}
-      <circle cx="40" cy="40" r="3" fill="var(--color-base)" />
-      <circle cx="60" cy="40" r="3" fill="var(--color-base)" />
-      {/* Magnifying glass */}
-      <circle cx="58" cy="62" r="12" fill="none" stroke="var(--color-ghost-ready)" strokeWidth="1.5" opacity="0.8" />
-      {/* Handle */}
-      <line x1="68" y1="72" x2="76" y2="80" stroke="var(--color-ghost-ready)" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
-      {/* Lens detail */}
-      <circle cx="58" cy="62" r="3" fill="var(--color-panel)" opacity="0.5" />
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-ready, #d4a574)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        {/* Detective hat */}
+        <ellipse cx="50" cy="22" rx="16" ry="3.5" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+        <path d="M 36 22 Q 50 18 64 22" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Magnifying glass */}
+        <circle cx="58" cy="65" r="13" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
+        {/* Handle */}
+        <line x1="70" y1="77" x2="78" y2="85" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" strokeLinecap="round" />
+      </g>
     </svg>
   );
 }

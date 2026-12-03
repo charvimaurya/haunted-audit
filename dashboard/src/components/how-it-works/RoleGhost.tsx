@@ -1,7 +1,6 @@
 /**
- * RoleGhost: decorative SVG ghosts for each stage of the accessibility audit workflow.
- * No animations, neon effects. Muted colours from theme tokens.
- * Placed on card right side, non-interactive (aria-hidden, pointer-events: none).
+ * RoleGhost: decorative stage-specific ghosts for How It Works page.
+ * Soft lavender/white shapes with low opacity. No animations.
  */
 
 type RoleType = 'discover' | 'investigate' | 'remediate' | 'verify' | 'protect' | 'monitor';
@@ -12,190 +11,126 @@ interface RoleGhostProps {
 
 function DiscoverGhost() {
   return (
-    <svg viewBox="0 0 120 140" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="discover-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path
-        d="M 40 20 Q 30 20 30 35 L 30 85 Q 30 95 40 95 L 80 95 Q 90 95 90 85 L 90 35 Q 90 20 80 20 Z"
-        fill="url(#discover-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Ghost eyes */}
-      <circle cx="50" cy="45" r="4" fill="var(--color-base)" />
-      <circle cx="70" cy="45" r="4" fill="var(--color-base)" />
-      {/* Laptop in ghost's hand */}
-      <rect x="35" y="75" width="30" height="18" fill="var(--color-panel)" stroke="var(--color-line)" strokeWidth="1" rx="2" />
-      {/* Screen */}
-      <rect x="38" y="78" width="24" height="12" fill="var(--color-base)" stroke="var(--color-line-soft)" strokeWidth="0.5" />
-      {/* Accessibility symbol (A) on screen */}
-      <text x="50" y="87" fontSize="6" fontWeight="bold" textAnchor="middle" fill="var(--color-ink-muted)">
-        A
-      </text>
-      {/* Keyboard edge */}
-      <line x1="37" y1="93" x2="63" y2="93" stroke="var(--color-line-soft)" strokeWidth="1" />
+    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-verified, #e6f3ff)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Accessibility laptop */}
+        <rect x="22" y="50" width="24" height="18" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" rx="2" />
+        <line x1="22" y1="60" x2="46" y2="60" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+        <text x="34" y="58" fontSize="7" fontWeight="bold" textAnchor="middle" fill="var(--color-ink, #2d2641)">A</text>
+      </g>
     </svg>
   );
 }
 
 function InvestigateGhost() {
   return (
-    <svg viewBox="0 0 120 140" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="investigate-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path
-        d="M 40 20 Q 30 20 30 35 L 30 85 Q 30 95 40 95 L 80 95 Q 90 95 90 85 L 90 35 Q 90 20 80 20 Z"
-        fill="url(#investigate-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Ghost eyes */}
-      <circle cx="50" cy="45" r="4" fill="var(--color-base)" />
-      <circle cx="70" cy="45" r="4" fill="var(--color-base)" />
-      {/* Magnifying glass */}
-      <circle cx="70" cy="75" r="15" fill="none" stroke="var(--color-line)" strokeWidth="2" />
-      {/* Handle */}
-      <line x1="82" y1="87" x2="92" y2="97" stroke="var(--color-line)" strokeWidth="2" strokeLinecap="round" />
+    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-verified, #e6f3ff)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Magnifying glass */}
+        <circle cx="50" cy="62" r="14" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
+        <line x1="62" y1="74" x2="72" y2="84" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" strokeLinecap="round" />
+      </g>
     </svg>
   );
 }
 
 function RemediateGhost() {
   return (
-    <svg viewBox="0 0 120 140" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="remediate-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path
-        d="M 40 20 Q 30 20 30 35 L 30 85 Q 30 95 40 95 L 80 95 Q 90 95 90 85 L 90 35 Q 90 20 80 20 Z"
-        fill="url(#remediate-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Ghost eyes */}
-      <circle cx="50" cy="45" r="4" fill="var(--color-base)" />
-      <circle cx="70" cy="45" r="4" fill="var(--color-base)" />
-      {/* Code window */}
-      <rect x="50" y="65" width="35" height="25" fill="var(--color-base)" stroke="var(--color-line)" strokeWidth="1" rx="2" />
-      {/* Title bar */}
-      <rect x="50" y="65" width="35" height="5" fill="var(--color-panel)" stroke="var(--color-line)" strokeWidth="0.5" rx="2" />
-      {/* Code lines */}
-      <line x1="54" y1="75" x2="78" y2="75" stroke="var(--color-ink-muted)" strokeWidth="1" opacity="0.6" />
-      <line x1="54" y1="81" x2="72" y2="81" stroke="var(--color-ink-muted)" strokeWidth="1" opacity="0.5" />
-      <line x1="54" y1="87" x2="75" y2="87" stroke="var(--color-ink-muted)" strokeWidth="1" opacity="0.4" />
+    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-verified, #e6f3ff)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Code window */}
+        <rect x="28" y="50" width="28" height="20" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+        <line x1="28" y1="58" x2="56" y2="58" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+        <line x1="30" y1="62" x2="54" y2="62" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+        <line x1="30" y1="66" x2="54" y2="66" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" opacity="0.7" />
+      </g>
     </svg>
   );
 }
 
 function VerifyGhost() {
   return (
-    <svg viewBox="0 0 120 140" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="verify-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path
-        d="M 40 20 Q 30 20 30 35 L 30 85 Q 30 95 40 95 L 80 95 Q 90 95 90 85 L 90 35 Q 90 20 80 20 Z"
-        fill="url(#verify-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Ghost eyes */}
-      <circle cx="50" cy="45" r="4" fill="var(--color-base)" />
-      <circle cx="70" cy="45" r="4" fill="var(--color-base)" />
-      {/* Checkmark */}
-      <circle cx="70" cy="75" r="13" fill="none" stroke="var(--color-ghost-verified)" strokeWidth="2" opacity="0.7" />
-      <path
-        d="M 64 75 L 68 79 L 76 71"
-        fill="none"
-        stroke="var(--color-ghost-verified)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity="0.7"
-      />
+    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-verified, #e6f3ff)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Checkmark */}
+        <circle cx="50" cy="60" r="12" fill="none" stroke="var(--color-ghost-verified, #e6f3ff)" strokeWidth="2" />
+        <path d="M 44 60 L 48 66 L 60 52" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </svg>
   );
 }
 
 function ProtectGhost() {
   return (
-    <svg viewBox="0 0 120 140" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="protect-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path
-        d="M 40 20 Q 30 20 30 35 L 30 85 Q 30 95 40 95 L 80 95 Q 90 95 90 85 L 90 35 Q 90 20 80 20 Z"
-        fill="url(#protect-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Ghost eyes */}
-      <circle cx="50" cy="45" r="4" fill="var(--color-base)" />
-      <circle cx="70" cy="45" r="4" fill="var(--color-base)" />
-      {/* Shield */}
-      <path
-        d="M 65 65 L 65 65 L 75 65 L 75 77 Q 75 85 70 88 Q 65 85 65 77 Z"
-        fill="none"
-        stroke="var(--color-line)"
-        strokeWidth="1.5"
-      />
-      {/* Bug inside shield (small X cross) */}
-      <line x1="68" y1="72" x2="72" y2="78" stroke="var(--color-ghost-blocked)" strokeWidth="1.5" opacity="0.7" />
-      <line x1="72" y1="72" x2="68" y2="78" stroke="var(--color-ghost-blocked)" strokeWidth="1.5" opacity="0.7" />
+    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-verified, #e6f3ff)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Shield */}
+        <path d="M 50 50 L 40 56 L 40 70 Q 50 76 50 76 Q 50 76 60 70 L 60 56 Z" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+        {/* Bug symbol on shield */}
+        <circle cx="50" cy="62" r="2" fill="var(--color-line-soft, #9aa3c7)" />
+        <line x1="50" y1="58" x2="50" y2="66" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1" />
+      </g>
     </svg>
   );
 }
 
 function MonitorGhost() {
   return (
-    <svg viewBox="0 0 120 140" width="100%" height="100%" aria-hidden="true" role="presentation">
-      <defs>
-        <linearGradient id="monitor-ghost" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0.2" />
-        </linearGradient>
-      </defs>
-      {/* Ghost body */}
-      <path
-        d="M 40 20 Q 30 20 30 35 L 30 85 Q 30 95 40 95 L 80 95 Q 90 95 90 85 L 90 35 Q 90 20 80 20 Z"
-        fill="url(#monitor-ghost)"
-        stroke="var(--color-line-soft)"
-        strokeWidth="1"
-      />
-      {/* Ghost eyes */}
-      <circle cx="50" cy="45" r="4" fill="var(--color-base)" />
-      <circle cx="70" cy="45" r="4" fill="var(--color-base)" />
-      {/* Binoculars - left barrel */}
-      <circle cx="58" cy="72" r="6" fill="none" stroke="var(--color-line)" strokeWidth="1.5" />
-      {/* Binoculars - right barrel */}
-      <circle cx="78" cy="72" r="6" fill="none" stroke="var(--color-line)" strokeWidth="1.5" />
-      {/* Bridge */}
-      <line x1="64" y1="72" x2="72" y2="72" stroke="var(--color-line)" strokeWidth="1.5" />
-      {/* Lenses (inner) */}
-      <circle cx="58" cy="72" r="3" fill="var(--color-panel)" opacity="0.6" />
-      <circle cx="78" cy="72" r="3" fill="var(--color-panel)" opacity="0.6" />
+    <svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" role="presentation">
+      <g opacity="0.6">
+        <path
+          d="M 50 15 C 65 15 75 25 75 40 L 75 65 C 75 70 73 75 68 78 L 68 85 Q 70 90 65 92 Q 60 90 60 85 L 60 78 Q 50 82 40 78 L 40 85 Q 40 90 35 92 Q 30 90 32 85 L 32 78 C 27 75 25 70 25 65 L 25 40 C 25 25 35 15 50 15 Z"
+          fill="var(--color-ghost-verified, #e6f3ff)"
+          stroke="var(--color-line-soft, #9aa3c7)"
+          strokeWidth="1.5"
+        />
+        <circle cx="42" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        <circle cx="58" cy="35" r="2.5" fill="var(--color-ink, #2d2641)" />
+        {/* Binoculars */}
+        <circle cx="40" cy="62" r="7" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+        <circle cx="60" cy="62" r="7" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
+        <line x1="47" y1="62" x2="53" y2="62" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="1.5" />
+      </g>
     </svg>
   );
 }
