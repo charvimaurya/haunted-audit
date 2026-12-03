@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader, Chip } from '@heroui/react';
 import { ArrowRight, Bot, Keyboard, Moon, Search, ShieldCheck, Wrench } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
+import { StageArt, type StageArtKind } from '../../components/layout/StageArt';
 import { to, type PageId } from '../../routes';
 
 const STAGES: {
@@ -12,6 +13,7 @@ const STAGES: {
   target: PageId;
   action: string;
   tone: string;
+  art: StageArtKind;
 }[] = [
   {
     step: 'Stage 01 · Discover',
@@ -21,6 +23,7 @@ const STAGES: {
     target: 'possession',
     action: 'Experience a Journey',
     tone: 'ha-tone-teal',
+    art: 'discover',
   },
   {
     step: 'Stage 02 · Investigate',
@@ -30,6 +33,7 @@ const STAGES: {
     target: 'app-agents',
     action: 'Explore Agent Evidence',
     tone: 'ha-tone-blue',
+    art: 'investigate',
   },
   {
     step: 'Stage 03 · Remediate',
@@ -39,6 +43,7 @@ const STAGES: {
     target: 'app-fixes',
     action: 'Review Proposed Fix',
     tone: 'ha-tone-gold',
+    art: 'remediate',
   },
   {
     step: 'Stage 04 · Verify',
@@ -48,6 +53,7 @@ const STAGES: {
     target: 'app-fixes',
     action: 'View Verification',
     tone: 'ha-tone-green',
+    art: 'verify',
   },
   {
     step: 'Stage 05 · Protect',
@@ -57,6 +63,7 @@ const STAGES: {
     target: 'app-fixes',
     action: 'Test Regression Guard',
     tone: 'ha-tone-rose',
+    art: 'protect',
   },
   {
     step: 'Stage 06 · Monitor',
@@ -66,6 +73,7 @@ const STAGES: {
     target: 'app-reports',
     action: 'View Night Watch',
     tone: 'ha-tone-violet',
+    art: 'monitor',
   },
 ];
 
@@ -74,7 +82,7 @@ export default function HowItWorks() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Page id="how-it-works">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {STAGES.map(({ step, title, icon: Icon, summary, target, action, tone }) => (
+          {STAGES.map(({ step, title, icon: Icon, summary, target, action, tone, art }) => (
             <Card
               key={step}
               className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors`}
@@ -91,7 +99,10 @@ export default function HowItWorks() {
                 </Chip>
               </CardHeader>
               <CardBody className="flex flex-1 flex-col justify-between gap-4 px-5 pb-5">
-                <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">{summary}</p>
+                <div className="flex items-end justify-between gap-3">
+                  <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">{summary}</p>
+                  <StageArt kind={art} className="hidden h-24 w-20 shrink-0 sm:block" />
+                </div>
                 <div>
                   <Button
                     as={Link}
