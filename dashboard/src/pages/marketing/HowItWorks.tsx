@@ -119,7 +119,7 @@ export default function HowItWorks() {
                 <CardBody className="flex flex-1 flex-col justify-between gap-2 px-3.5 pb-3">
                   <div className="flex items-end justify-between gap-3">
                     <p className="m-0 text-sm leading-snug text-[#e6dfef]">{summary}</p>
-                    <StageArt kind={art} className="hidden h-12 w-10 shrink-0 sm:block" />
+                    <StageArt kind={art} className="hidden h-14 w-14 shrink-0 sm:block" />
                   </div>
                   <div>
                     <Button
