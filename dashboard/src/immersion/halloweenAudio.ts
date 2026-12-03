@@ -1,10 +1,12 @@
 /**
- * Procedural underground Halloween ambient audio via Web Audio API,
- * plus cached Mixkit ghost & repair chimes decoded without mounting <audio> tags.
+ * Underground Halloween ambient audio via Web Audio API using a looping
+ * Mixkit haunted ambient bed (`/sfx/haunted-ambient-bg.mp3`) with procedural
+ * fallback, plus cached Mixkit ghost & repair chimes decoded without <audio> tags.
  * Never autoplays without user interaction or when Sound is off.
  */
 import { SOUND_STORAGE_KEY } from './motion';
 
+const AMBIENT_BG_URL = '/sfx/haunted-ambient-bg.mp3';
 const BARRIER_FOUND_URL = '/sfx/ghost-barrier-found.mp3';
 const BARRIER_FIXED_URL = '/sfx/ghost-barrier-fixed.mp3';
 const SFX_COOLDOWN_MS = 650;
@@ -12,6 +14,10 @@ const SFX_COOLDOWN_MS = 650;
 class HalloweenAudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private bedGain: GainNode | null = null;
+  private bgGain: GainNode | null = null;
+  private bgLoopSource: AudioBufferSourceNode | null = null;
+  private bgLoading = false;
   private chimeTimer: number | null = null;
   private running = false;
   private bufferCache = new Map<string, AudioBuffer>();
@@ -28,6 +34,12 @@ class HalloweenAudioEngine {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.0001;
       this.master.connect(this.ctx.destination);
+      this.bedGain = this.ctx.createGain();
+      this.bedGain.gain.value = 1;
+      this.bedGain.connect(this.master);
+      this.bgGain = this.ctx.createGain();
+      this.bgGain.gain.value = 0.0001;
+      this.bgGain.connect(this.master);
       this.buildBed();
     }
 
@@ -54,12 +66,17 @@ class HalloweenAudioEngine {
       const now = ctx.currentTime;
       this.master.gain.cancelScheduledValues(now);
       this.master.gain.setTargetAtTime(0.36, now, 0.7);
+      if (this.bedGain && !this.bgLoopSource) {
+        this.bedGain.gain.cancelScheduledValues(now);
+        this.bedGain.gain.setTargetAtTime(1, now, 0.3);
+      }
     }
 
     if (!this.running) {
       this.running = true;
       this.scheduleChime();
     }
+    void this.startBackgroundTrack();
   }
 
   stop(): void {
@@ -68,15 +85,60 @@ class HalloweenAudioEngine {
       window.clearTimeout(this.chimeTimer);
       this.chimeTimer = null;
     }
+    if (this.bgLoopSource) {
+      try {
+        this.bgLoopSource.stop();
+        this.bgLoopSource.disconnect();
+      } catch {
+        // Ignore already-stopped source
+      }
+      this.bgLoopSource = null;
+    }
     if (this.master && this.ctx) {
       const now = this.ctx.currentTime;
       this.master.gain.cancelScheduledValues(now);
       this.master.gain.setTargetAtTime(0.0001, now, 0.35);
+      if (this.bgGain) {
+        this.bgGain.gain.cancelScheduledValues(now);
+        this.bgGain.gain.setTargetAtTime(0.0001, now, 0.2);
+      }
+    }
+  }
+
+  private async startBackgroundTrack(): Promise<void> {
+    if (!this.running || this.isSoundMuted() || this.bgLoopSource || this.bgLoading) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.bgGain) return;
+
+    this.bgLoading = true;
+    try {
+      const buffer = await this.loadClip(ctx, AMBIENT_BG_URL);
+      if (!buffer || !this.running || this.isSoundMuted() || this.bgLoopSource) return;
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(this.bgGain);
+      source.start(0);
+      this.bgLoopSource = source;
+
+      const now = ctx.currentTime;
+      this.bgGain.gain.cancelScheduledValues(now);
+      this.bgGain.gain.setTargetAtTime(0.75, now, 0.8);
+      // Duck procedural drone gently once the downloaded haunted ambience loops.
+      if (this.bedGain) {
+        this.bedGain.gain.cancelScheduledValues(now);
+        this.bedGain.gain.setTargetAtTime(0.18, now, 0.8);
+      }
+    } catch {
+      // Fall back to the procedural cavern bed cleanly if offline or blocked.
+    } finally {
+      this.bgLoading = false;
     }
   }
 
   private buildBed(): void {
-    if (!this.ctx || !this.master) return;
+    if (!this.ctx || !this.bedGain) return;
     const ctx = this.ctx;
 
     // Deep underground cavern drone (D2 + A2 minor-fifth shimmer)
@@ -92,7 +154,7 @@ class HalloweenAudioEngine {
       gain.gain.value = idx === 0 ? 0.52 : 0.18;
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(this.master!);
+      gain.connect(this.bedGain!);
       osc.start();
     });
 
@@ -124,7 +186,7 @@ class HalloweenAudioEngine {
     windGain.gain.value = 0.11;
     noise.connect(windFilter);
     windFilter.connect(windGain);
-    windGain.connect(this.master);
+    windGain.connect(this.bedGain);
     noise.start();
   }
 
