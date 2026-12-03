@@ -71,9 +71,11 @@ export default function Settings() {
                   <Bot size={18} aria-hidden="true" />
                 </span>
                 <h2 className="m-0 text-base font-bold">Default Runner &amp; Variant</h2>
-                <SettingsArt kind="runner" className="hidden h-7 w-7 shrink-0 sm:block" />
               </div>
-              <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{defaults.mode}</Chip>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <SettingsArt kind="runner" className="hidden h-10 w-10 shrink-0 sm:block" />
+                <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{defaults.mode}</Chip>
+              </div>
             </CardHeader>
             <CardBody className="flex flex-col gap-2 px-3.5 pb-3 sm:px-4 sm:pb-3.5">
               <p className="m-0 text-sm text-[#ded5ed]">
@@ -138,9 +140,11 @@ export default function Settings() {
                   {soundOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
                 </span>
                 <h2 className="m-0 text-base font-bold">Underground Halloween Audio</h2>
-                <SettingsArt kind="audio" className="hidden h-7 w-7 shrink-0 sm:block" />
               </div>
-              <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{soundOn ? 'On' : 'Off'}</Chip>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <SettingsArt kind="audio" className="hidden h-10 w-10 shrink-0 sm:block" />
+                <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{soundOn ? 'On' : 'Off'}</Chip>
+              </div>
             </CardHeader>
             <CardBody className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-3.5 pb-3 sm:px-4 sm:pb-3.5">
               <p className="m-0 text-sm text-[#ded5ed]">
@@ -168,9 +172,11 @@ export default function Settings() {
                   <Sparkles size={18} aria-hidden="true" />
                 </span>
                 <h2 className="m-0 text-base font-bold">Calm Mode</h2>
-                <SettingsArt kind="calm" className="hidden h-7 w-7 shrink-0 sm:block" />
               </div>
-              <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{calm ? 'On' : 'Off'}</Chip>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <SettingsArt kind="calm" className="hidden h-10 w-10 shrink-0 sm:block" />
+                <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] text-[#e3d6ff]">{calm ? 'On' : 'Off'}</Chip>
+              </div>
             </CardHeader>
             <CardBody className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-3.5 pb-3 sm:px-4 sm:pb-3.5">
               <p className="m-0 text-sm text-[#ded5ed]">
@@ -198,11 +204,13 @@ export default function Settings() {
                   <Database size={18} aria-hidden="true" />
                 </span>
                 <h2 className="m-0 text-base font-bold">Possession Storage &amp; Reset</h2>
-                <SettingsArt kind="storage" className="hidden h-7 w-7 shrink-0 sm:block" />
               </div>
-              <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] font-mono text-xs text-[#e3d6ff]">
-                {history.length} runs · {trackedFixCount} fixes
-              </Chip>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <SettingsArt kind="storage" className="hidden h-10 w-10 shrink-0 sm:block" />
+                <Chip size="sm" variant="flat" className="border border-[#62517f] bg-[#27213d] font-mono text-xs text-[#e3d6ff]">
+                  {history.length} runs · {trackedFixCount} fixes
+                </Chip>
+              </div>
             </CardHeader>
             <CardBody className="flex flex-col gap-2 px-3.5 pb-3 sm:px-4 sm:pb-3.5">
               <div className="flex items-center justify-between gap-3">
@@ -243,9 +251,10 @@ export default function Settings() {
                   <Activity size={18} aria-hidden="true" />
                 </span>
                 <h2 className="m-0 text-base font-bold">Backend Diagnostics &amp; Guardrails</h2>
-                <SettingsArt kind="diagnostics" className="hidden h-7 w-7 shrink-0 sm:block" />
               </div>
-              <Chip
+              <div className="flex shrink-0 items-center gap-2.5">
+                <SettingsArt kind="diagnostics" className="hidden h-10 w-10 shrink-0 sm:block" />
+                <Chip
                 size="sm"
                 variant="flat"
                 className={
@@ -256,6 +265,7 @@ export default function Settings() {
               >
                 API: {apiStatus}
               </Chip>
+              </div>
             </CardHeader>
             <CardBody className="flex flex-col gap-2 px-3.5 pb-3 sm:px-4 sm:pb-3.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-col gap-1 text-sm text-[#ded5ed]">
