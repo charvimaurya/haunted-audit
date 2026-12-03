@@ -22,19 +22,35 @@ export function RootLayout() {
   const isHome = pathname === '/';
   const isApp = pathname.startsWith('/app');
 
-  // Sync underground Halloween sound with user sound preference + gesture unlock
+  // Sync underground Halloween sound with user sound preference, gesture unlock, and tab focus
   useEffect(() => {
     if (!soundOn) {
       halloweenAudio.stop();
       return;
     }
+
+    const syncFocusAudio = () => {
+      const focused = !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
+      if (focused) {
+        halloweenAudio.resumeFromFocus();
+      } else {
+        halloweenAudio.pauseForBlur();
+      }
+    };
+
     halloweenAudio.start();
     const unlock = () => halloweenAudio.start();
     window.addEventListener('pointerdown', unlock, { once: true, passive: true });
     window.addEventListener('keydown', unlock, { once: true, passive: true });
+    window.addEventListener('blur', syncFocusAudio);
+    window.addEventListener('focus', syncFocusAudio);
+    document.addEventListener('visibilitychange', syncFocusAudio);
     return () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
+      window.removeEventListener('blur', syncFocusAudio);
+      window.removeEventListener('focus', syncFocusAudio);
+      document.removeEventListener('visibilitychange', syncFocusAudio);
     };
   }, [soundOn]);
 
@@ -48,6 +64,7 @@ export function RootLayout() {
         // Ignore storage errors
       }
       const target = e.target as HTMLElement | null;
+      if (target?.closest('[aria-label*="audio"], [aria-label*="Halloween sound"]')) return;
       if (target?.closest('button, a, [role="button"], [role="tab"]')) {
         halloweenAudio.playSpookyClick();
       }
