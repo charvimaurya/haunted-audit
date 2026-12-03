@@ -3,14 +3,15 @@
  * Ghost body colour matches each stage's card theme. Soft, muted look.
  */
 
-type RoleType = 'discover' | 'investigate' | 'remediate' | 'verify' | 'protect' | 'monitor';
+type StageType = 'discover' | 'investigate' | 'remediate' | 'verify' | 'protect' | 'monitor';
 
 interface RoleGhostProps {
-  role: RoleType;
+  stage: StageType;
+  className?: string;
 }
 
-const getGhostColor = (role: RoleType): string => {
-  switch (role) {
+const getGhostColor = (stage: StageType): string => {
+  switch (stage) {
     case 'discover': return '#d1faf4';      // teal
     case 'investigate': return '#bfdbfe';   // blue
     case 'remediate': return '#fef3c7';     // amber/gold
@@ -21,10 +22,10 @@ const getGhostColor = (role: RoleType): string => {
   }
 };
 
-function BaseRoleGhost({ role, children }: { role: RoleType; children: React.ReactNode }) {
-  const bodyColor = getGhostColor(role);
+function BaseRoleGhost({ stage, children, className }: { stage: StageType; children: React.ReactNode; className?: string }) {
+  const bodyColor = getGhostColor(stage);
   return (
-    <svg viewBox="0 0 100 110" width="100%" height="100%" aria-hidden="true" role="presentation">
+    <svg viewBox="0 0 100 110" width="100%" height="100%" className={className} aria-hidden="true" role="presentation">
       <g opacity="0.9">
         {/* Ghost body: round head, wavy hem, no legs */}
         <path
@@ -42,9 +43,9 @@ function BaseRoleGhost({ role, children }: { role: RoleType; children: React.Rea
   );
 }
 
-function DiscoverGhost() {
+function DiscoverGhost({ className }: { className?: string }) {
   return (
-    <BaseRoleGhost role="discover">
+    <BaseRoleGhost stage="discover" className={className}>
       {/* Accessibility laptop - lower right */}
       <rect x="52" y="62" width="30" height="22" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" rx="2" />
       <line x1="52" y1="74" x2="82" y2="74" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
@@ -53,9 +54,9 @@ function DiscoverGhost() {
   );
 }
 
-function InvestigateGhost() {
+function InvestigateGhost({ className }: { className?: string }) {
   return (
-    <BaseRoleGhost role="investigate">
+    <BaseRoleGhost stage="investigate" className={className}>
       {/* Magnifying glass - lower right */}
       <circle cx="70" cy="75" r="17" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="3" />
       <line x1="85" y1="90" x2="95" y2="100" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="3" strokeLinecap="round" />
@@ -63,9 +64,9 @@ function InvestigateGhost() {
   );
 }
 
-function RemediateGhost() {
+function RemediateGhost({ className }: { className?: string }) {
   return (
-    <BaseRoleGhost role="remediate">
+    <BaseRoleGhost stage="remediate" className={className}>
       {/* Code window - lower right */}
       <rect x="52" y="62" width="36" height="28" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
       <line x1="52" y1="74" x2="88" y2="74" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
@@ -75,9 +76,9 @@ function RemediateGhost() {
   );
 }
 
-function VerifyGhost() {
+function VerifyGhost({ className }: { className?: string }) {
   return (
-    <BaseRoleGhost role="verify">
+    <BaseRoleGhost stage="verify" className={className}>
       {/* Checkmark circle - lower right */}
       <circle cx="68" cy="72" r="16" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2" />
       <path d="M 60 72 L 66 80 L 78 64" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -85,9 +86,9 @@ function VerifyGhost() {
   );
 }
 
-function ProtectGhost() {
+function ProtectGhost({ className }: { className?: string }) {
   return (
-    <BaseRoleGhost role="protect">
+    <BaseRoleGhost stage="protect" className={className}>
       {/* Shield - lower right */}
       <path d="M 68 60 L 55 68 L 55 85 Q 68 92 68 92 Q 68 92 81 85 L 81 68 Z" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
       {/* Bug symbol on shield */}
@@ -97,9 +98,9 @@ function ProtectGhost() {
   );
 }
 
-function MonitorGhost() {
+function MonitorGhost({ className }: { className?: string }) {
   return (
-    <BaseRoleGhost role="monitor">
+    <BaseRoleGhost stage="monitor" className={className}>
       {/* Binoculars - lower right */}
       <circle cx="55" cy="72" r="10" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
       <circle cx="80" cy="72" r="10" fill="none" stroke="var(--color-line-soft, #9aa3c7)" strokeWidth="2.5" />
@@ -108,20 +109,20 @@ function MonitorGhost() {
   );
 }
 
-export function RoleGhost({ role }: RoleGhostProps) {
-  switch (role) {
+export default function RoleGhost({ stage, className }: RoleGhostProps) {
+  switch (stage) {
     case 'discover':
-      return <DiscoverGhost />;
+      return <DiscoverGhost className={className} />;
     case 'investigate':
-      return <InvestigateGhost />;
+      return <InvestigateGhost className={className} />;
     case 'remediate':
-      return <RemediateGhost />;
+      return <RemediateGhost className={className} />;
     case 'verify':
-      return <VerifyGhost />;
+      return <VerifyGhost className={className} />;
     case 'protect':
-      return <ProtectGhost />;
+      return <ProtectGhost className={className} />;
     case 'monitor':
-      return <MonitorGhost />;
+      return <MonitorGhost className={className} />;
     default:
       return null;
   }
