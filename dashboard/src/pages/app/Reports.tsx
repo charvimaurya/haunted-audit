@@ -129,7 +129,7 @@ export default function Reports() {
                     <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wide">
                       {card.label}
                     </span>
-                    <ReportArt kind={card.art} className="h-10 w-10 shrink-0" />
+                    <ReportArt kind={card.art} className="h-11 w-11 shrink-0" />
                   </div>
                   <div>
                     <div className="text-2xl font-bold font-mono text-[#eee5ff]">{card.value}</div>
@@ -262,7 +262,7 @@ export default function Reports() {
             <h2 id="verifier-evidence-heading" className="m-0 text-base font-bold text-white">
               Verifier evidence (patched copy)
             </h2>
-            <ReportArt kind="verifier" className="ml-auto hidden h-10 w-10 shrink-0 sm:block" />
+            <ReportArt kind="verifier" className="ml-auto hidden h-11 w-11 shrink-0 sm:block" />
           </CardHeader>
           <CardBody className="px-5 pt-1 pb-5">
             <VerifierEvidence fix={fix} voiceResult={flow?.voiceVerifyResult} />
