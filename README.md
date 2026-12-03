@@ -1,10 +1,10 @@
-![Haunted Audit](haunted-audit-banner.png)
+![Haunted Audit](docs/blog-assets/haunted-audit-blog-cover-hero.png)
 
 # Haunted Audit
 
 Kiroween 2026, Costume Contest — built by **Shilpa, Emmanuel & Charvi**. The accessibility guardrail for every web application.
 
-🌐 [Live demo](https://haunted-audit.vercel.app) · 🌙 [Night Watch (Kiro Crew app)](https://github.com/charvimaurya/haunted-audit-crew) · 📝 [How we used Kiro](docs/kiro-writeup/README.md) · Licence: MIT
+🌐 [Live demo](https://haunted-audit.vercel.app) · 🎬 [Demo video](https://www.youtube.com/watch?v=CvG6gP7ALtc) · 🏆 [Devpost](https://devpost.com/software/haunted-audit-pkvz5o) · 📝 [Blog: How we built it with Kiro](https://dev.to/shilpa_agarwal_d49a69d6a3/every-user-matters-hunting-the-invisible-ghosts-of-the-web-with-kiro-280g) · 🌙 [Night Watch (Kiro Crew app)](https://github.com/charvimaurya/haunted-audit-crew) · Licence: MIT
 
 ### Measured results (synthetic Haunted Bank tests)
 
@@ -148,7 +148,7 @@ The dashboard has its own optional file, `dashboard/.env.example`. Leave `VITE_A
 2. Open the Kiro chat and paste this prompt as one message:
 
 ```text
-Set up and launch Haunted Audit from this folder. Do not invent credentials and do not commit anything.
+Set up and launch Haunted Audit from this folder. Do not invent credentials and do not commit anything. Use .venv/bin/python on macOS or Linux, and .venv\Scripts\python.exe on Windows, wherever the steps below name the venv Python.
 
 1. Confirm Python is 3.11 or newer and Node.js is installed. If Python 3.11 is missing, stop and tell me how to install it.
 2. Create a virtual environment at .venv with that Python. Install packages from requirements.txt into .venv. Then install Chromium for Playwright with: .venv/bin/python -m playwright install chromium
@@ -347,7 +347,7 @@ Built with Kiro throughout: 26 specs, 9 steering files, 7 custom agents, 4 skill
 
 ## Tools we used
 
-- **Kiro**: specs (`.kiro/specs/`), custom steering rules (`.kiro/steering/`), save hooks (`.kiro/hooks/`), MCP server (`backend/mcp_server.py`), and Power (`power/`).
+- **Kiro**: specs (`.kiro/specs/`), steering (`.kiro/steering/`), custom agents (`.kiro/agents/`), save hooks (`.kiro/hooks/`), two MCP servers (`backend/mcp_server.py` and `mcp_server/`), a Kiro Power (`.kiro/powers/haunted-audit/` and `power/`), the Kiro CLI for QA and Reviewer runs, and Kiro Crew (Night Watch).
 - **Claude AI via Kiro**: assisted during implementation and code reviews (recorded in `docs/devlog.md`).
 - **Cursor**: used for six initial commits (22 Nov) that were later reviewed and hardened inside Kiro.
 
