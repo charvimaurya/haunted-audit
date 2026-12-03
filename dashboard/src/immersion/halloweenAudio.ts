@@ -65,7 +65,7 @@ class HalloweenAudioEngine {
     if (this.master) {
       const now = ctx.currentTime;
       this.master.gain.cancelScheduledValues(now);
-      this.master.gain.setTargetAtTime(0.36, now, 0.7);
+      this.master.gain.setTargetAtTime(0.85, now, 0.45);
       if (this.bedGain && !this.bgLoopSource) {
         this.bedGain.gain.cancelScheduledValues(now);
         this.bedGain.gain.setTargetAtTime(1, now, 0.3);
@@ -124,11 +124,11 @@ class HalloweenAudioEngine {
 
       const now = ctx.currentTime;
       this.bgGain.gain.cancelScheduledValues(now);
-      this.bgGain.gain.setTargetAtTime(0.75, now, 0.8);
+      this.bgGain.gain.setTargetAtTime(1.0, now, 0.5);
       // Duck procedural drone gently once the downloaded haunted ambience loops.
       if (this.bedGain) {
         this.bedGain.gain.cancelScheduledValues(now);
-        this.bedGain.gain.setTargetAtTime(0.18, now, 0.8);
+        this.bedGain.gain.setTargetAtTime(0.18, now, 0.6);
       }
     } catch {
       // Fall back to the procedural cavern bed cleanly if offline or blocked.
@@ -211,7 +211,7 @@ class HalloweenAudioEngine {
     osc.frequency.setValueAtTime(freq, now);
     osc.frequency.exponentialRampToValueAtTime(freq * 0.985, now + 2.4);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.095, now + 0.12);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.12);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
     osc.connect(gain);
     gain.connect(this.master);
@@ -234,7 +234,7 @@ class HalloweenAudioEngine {
       knockOsc.frequency.setValueAtTime(210, now);
       knockOsc.frequency.exponentialRampToValueAtTime(68, now + 0.09);
       knockGain.gain.setValueAtTime(0.0001, now);
-      knockGain.gain.linearRampToValueAtTime(0.11, now + 0.008);
+      knockGain.gain.linearRampToValueAtTime(0.18, now + 0.008);
       knockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
       knockOsc.connect(knockGain);
       knockGain.connect(ctx.destination);
@@ -251,7 +251,7 @@ class HalloweenAudioEngine {
       chimeFilter.type = 'lowpass';
       chimeFilter.frequency.value = 1200;
       chimeGain.gain.setValueAtTime(0.0001, now);
-      chimeGain.gain.linearRampToValueAtTime(0.065, now + 0.015);
+      chimeGain.gain.linearRampToValueAtTime(0.11, now + 0.015);
       chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
       chimeOsc.connect(chimeFilter);
       chimeFilter.connect(chimeGain);
@@ -319,12 +319,12 @@ class HalloweenAudioEngine {
 
   /** Play the downloaded ghost sound when an accessibility barrier is detected. */
   playBarrierFound(): void {
-    void this.playAudioClip(BARRIER_FOUND_URL, 0.38);
+    void this.playAudioClip(BARRIER_FOUND_URL, 0.78);
   }
 
   /** Play the downloaded magic notification chime when a barrier is fixed or verified. */
   playBarrierFixed(): void {
-    void this.playAudioClip(BARRIER_FIXED_URL, 0.36);
+    void this.playAudioClip(BARRIER_FIXED_URL, 0.74);
   }
 }
 

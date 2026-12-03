@@ -136,7 +136,7 @@ const DEFAULT_IMMERSION: ImmersionValue = {
   calm: false,
   motionAllowed: false,
   systemReduce: false,
-  soundOn: false,
+  soundOn: true,
   quality: 'full',
   toggleCalm: () => {},
   toggleSound: () => {},
