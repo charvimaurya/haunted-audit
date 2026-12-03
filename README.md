@@ -2,7 +2,7 @@
 
 # Haunted Audit
 
-Kiroween 2026, Costume Contest — built by **Shilpa, Emmanuel & Charvi**. The accessibility guardrail for every web application.
+The accessibility guardrail for every web application. Feel the barrier, fix the cause, prove the journey. Built with Kiro for Kiroween 2026 by Shilpa, Emmanuel & Charv
 
 🌐 [Live demo](https://haunted-audit.vercel.app) · 🌙 [Night Watch (Kiro Crew app)](https://github.com/charvimaurya/haunted-audit-crew) · 📝 [How we used Kiro](docs/kiro-writeup/README.md) · Licence: MIT
 
