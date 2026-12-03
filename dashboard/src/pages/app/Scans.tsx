@@ -265,7 +265,7 @@ export default function Scans() {
                     : `${hiddenCount} hidden barrier${hiddenCount === 1 ? '' : 's'} missed by axe-core`}
               </Chip>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 my-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 my-1.5">
               <div className="rounded-xl border border-[#51466d] bg-[#191b32]/90 p-2 text-center">
                 <div className="text-xl sm:text-2xl font-black text-white">{totalFound}</div>
                 <div className="text-xs font-semibold text-ink-muted mt-0.5">
@@ -286,7 +286,7 @@ export default function Scans() {
                 ? 'The critical payment control was not among the reported findings. This is not a general scanner accuracy measure.'
                 : `Measured directly from ${scanResult.target}. Static rules catch DOM violations, while keyboard/focus/status probes reveal barriers axe-core skips.`}
             </p>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-[#d0c8e0]">
                 {isDefaultBankBaseline
                   ? 'Haunted Bank broken variant · axe-core vs journey verification'

@@ -13,11 +13,11 @@ export function NextStep({ page }: NextStepProps) {
   return (
     <nav
       aria-label="What happens next"
-      className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#75618d] bg-[linear-gradient(105deg,#24203a,#302741_65%,#292039)] shadow-[inset_3px_0_#ad92d4] px-3.5 py-2 sm:px-4 sm:py-2"
+      className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#75618d] bg-[linear-gradient(105deg,#24203a,#302741_65%,#292039)] shadow-[inset_3px_0_#ad92d4] px-3.5 py-1.5 sm:px-4 sm:py-1.5"
     >
       <div>
         <p className="m-0 text-xs font-bold uppercase tracking-wider text-[#c6b2e3]">Next step</p>
-        <p className="m-0 mt-0.5 text-base font-semibold text-[#faf7ff]">{page.next.prompt ?? page.next.label}</p>
+        <p className="m-0 text-base font-semibold text-[#faf7ff]">{page.next.prompt ?? page.next.label}</p>
       </div>
       <Button
         as={Link}

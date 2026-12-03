@@ -795,7 +795,7 @@ export function PossessionMode({
                         <li key={label}>
                           <a
                             href="#journeys"
-                            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs sm:text-sm font-medium transition-colors ${
+                            className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                               isActive
                                 ? 'bg-[#273b58] border border-[#465071] text-[#a4d5ff] font-semibold'
                                 : 'text-[#e2e8ff]/80 hover:text-white hover:bg-white/5'
@@ -843,7 +843,7 @@ export function PossessionMode({
                   </div>
                 )}
 
-                <div className="flex flex-col gap-3.5 max-w-md">
+                <div className="flex flex-col gap-2.5 max-w-md">
                   {/* Recipient Input */}
                   <div>
                     <label

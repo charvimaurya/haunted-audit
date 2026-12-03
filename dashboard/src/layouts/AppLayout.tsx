@@ -220,7 +220,7 @@ export function AppLayout() {
           id="main-content"
           tabIndex={-1}
           aria-label="Haunted Audit app"
-          className="relative z-[1] flex-1 px-4 py-4 sm:px-6 pb-24 md:pb-6 focus-visible:outline-none"
+          className="relative z-[1] flex-1 px-4 py-3 sm:px-6 pb-24 md:pb-6 focus-visible:outline-none"
         >
           <div className="mx-auto max-w-[1280px]">
             <Outlet />
