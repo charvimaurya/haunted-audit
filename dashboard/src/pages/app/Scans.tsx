@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader, Chip } from '@heroui/react';
-import { ArrowRight, Download, FileDown, Globe, ScanSearch, ShieldAlert } from 'lucide-react';
+import { ArrowRight, ChevronDown, Download, FileDown, Globe, ScanSearch, ShieldAlert } from 'lucide-react';
 import { GhostMascot } from '../../components/ghost/GhostMascot';
 import { Page } from '../../components/layout/Page';
 import { halloweenAudio } from '../../immersion/halloweenAudio';
@@ -356,14 +356,21 @@ export default function Scans() {
                 </div>
               </div>
 
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-1 py-1 text-xs font-semibold text-[#e3d6fc] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd28c]">
+                  <ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+                  <span className="group-open:hidden">Show finding details ({axeCount} axe-core, {hiddenCount} hidden)</span>
+                  <span className="hidden group-open:inline">Hide finding details</span>
+                </summary>
+                <div className="mt-2">
               {scanResult.findings.length === 0 ? (
                 <p className="m-0 text-sm text-ghost-verified">
                   No axe-core WCAG 2.x violations reported for this check type.
                 </p>
               ) : (
-                <ul className="m-0 flex list-none flex-col gap-2 p-0" role="list">
+                <ul className="m-0 grid list-none gap-1.5 p-0 md:grid-cols-2" role="list">
                   {scanResult.findings.map((f, i) => (
-                    <li key={`${f.rule}-${i}`} className="rounded-lg bg-base/80 px-3 py-2 text-sm">
+                    <li key={`${f.rule}-${i}`} className="rounded-lg bg-base/80 px-2.5 py-1.5 text-sm">
                       <span className="font-mono font-bold text-ghost-blocked">{f.rule}</span>
                       {f.impact && <span className="ml-2 text-xs text-ink-muted">({f.impact})</span>}
                       {f.element && <code className="ml-1 sm:ml-2 break-all font-mono text-xs text-violet-300">{f.element}</code>}
@@ -374,13 +381,13 @@ export default function Scans() {
               )}
 
               {hiddenFindings.length > 0 && (
-                <div className="mt-3 border-t border-[#4b3a66] pt-3">
+                <div className="mt-2 border-t border-[#4b3a66] pt-2">
                   <p className="m-0 mb-2 text-xs font-bold uppercase tracking-wider text-[#ff9c9c]">
                     Hidden from axe-core ({hiddenFindings.length} detected by live keyboard / focus / status probes)
                   </p>
-                  <ul className="m-0 flex list-none flex-col gap-2 p-0" role="list">
+                  <ul className="m-0 grid list-none gap-1.5 p-0 md:grid-cols-3" role="list">
                     {hiddenFindings.map((f, i) => (
-                      <li key={`hidden-${f.rule}-${i}`} className="rounded-lg border border-[#bf687c]/40 bg-[#2a1724]/90 px-3 py-2 text-sm">
+                      <li key={`hidden-${f.rule}-${i}`} className="rounded-lg border border-[#bf687c]/40 bg-[#2a1724]/90 px-2.5 py-1.5 text-sm">
                         <span className="font-mono font-bold text-[#ff9c9c]">{f.rule}</span>
                         {f.impact && <span className="ml-2 text-xs text-[#ffd2d7]">({f.impact})</span>}
                         {f.element && <code className="ml-1 sm:ml-2 break-all font-mono text-xs text-[#ffe2ac]">{f.element}</code>}
@@ -390,6 +397,8 @@ export default function Scans() {
                   </ul>
                 </div>
               )}
+                </div>
+              </details>
             </div>
           )}
 

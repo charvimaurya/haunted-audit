@@ -176,7 +176,7 @@ export function TopNav() {
       maxWidth="full"
       height="auto"
       aria-label="Primary navigation"
-      className="sticky top-0 z-50 bg-[linear-gradient(100deg,#100b20,#191331)] py-1.5 sm:py-2 backdrop-blur-xl text-[#faf7ff] border-b border-[#655478]/70"
+      className="sticky top-0 z-50 bg-[linear-gradient(100deg,#100b20,#191331)] py-1 sm:py-1 backdrop-blur-xl text-[#faf7ff] border-b border-[#655478]/70"
       classNames={{
         wrapper: 'px-3 sm:px-4',
       }}
@@ -321,7 +321,7 @@ export function TopNav() {
           </DrawerHeader>
 
           <DrawerBody className="p-0 overflow-hidden">
-            <ScrollShadow className="h-[calc(100dvh-4rem)] px-4 py-4">
+            <ScrollShadow className="h-[calc(100dvh-53px)] px-4 py-4">
               <nav aria-label="Comprehensive site navigation" className="flex flex-col gap-5">
                 {/* Section 1: Workspace & App Tools */}
                 <div>
