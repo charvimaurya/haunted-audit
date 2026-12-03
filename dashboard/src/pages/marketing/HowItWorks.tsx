@@ -82,49 +82,59 @@ export default function HowItWorks() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Page id="how-it-works">
-        <div className="flex flex-col gap-3 md:flex-row md:items-stretch">
-          <div
-            className="pointer-events-none relative hidden min-h-[260px] w-[300px] shrink-0 self-stretch overflow-hidden rounded-xl border border-[#4b3f66] bg-[#17132a] md:block"
-            aria-hidden="true"
-          >
-            <div className="absolute inset-0"><SidebarArt /></div>
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
+          <div className="hidden w-[280px] shrink-0 flex-col gap-3 lg:flex" aria-hidden="true">
+            <div className="pointer-events-none relative h-[250px] overflow-hidden rounded-xl border border-[#6a5a8c] bg-[#17132a] shadow-[0_0_28px_rgba(154,107,230,0.22)]">
+              <img
+                src="/art/ghost-witch.png"
+                alt=""
+                draggable={false}
+                className="h-full w-full select-none object-cover object-[center_15%]"
+              />
+              <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#17132a] to-transparent" />
+            </div>
+            <div className="pointer-events-none relative min-h-[200px] flex-1 overflow-hidden rounded-xl border border-[#4b3f66] bg-[#17132a]">
+              <div className="absolute inset-0">
+                <SidebarArt />
+              </div>
+            </div>
           </div>
           <div className="grid min-w-0 flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-          {STAGES.map(({ step, title, icon: Icon, summary, target, action, tone, art }) => (
-            <Card
-              key={step}
-              className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors`}
-            >
-              <CardHeader className="flex items-start justify-between gap-2 px-3.5 pt-2.5 pb-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="ha-tone-icon grid h-7 w-7 shrink-0 place-items-center rounded-lg">
-                    <Icon size={16} aria-hidden="true" />
-                  </span>
-                  <h2 className="m-0 text-base font-bold leading-snug text-ink">{title}</h2>
-                </div>
-                <Chip size="sm" variant="flat" className="ha-tone-eyebrow shrink-0 bg-[#201c30]/80 font-semibold">
-                  {step}
-                </Chip>
-              </CardHeader>
-              <CardBody className="flex flex-1 flex-col justify-between gap-2 px-3.5 pb-3">
-                <div className="flex items-end justify-between gap-3">
-                  <p className="m-0 text-sm leading-snug text-[#e6dfef]">{summary}</p>
-                  <StageArt kind={art} className="hidden h-12 w-10 shrink-0 sm:block" />
-                </div>
-                <div>
-                  <Button
-                    as={Link}
-                    to={to(target)}
-                    size="sm"
-                    endContent={<ArrowRight size={15} aria-hidden="true" />}
-                    className="ha-tone-btn w-full sm:w-auto font-semibold"
-                  >
-                    {action}
-                  </Button>
-                </div>
-              </CardBody>
-            </Card>
-          ))}
+            {STAGES.map(({ step, title, icon: Icon, summary, target, action, tone, art }) => (
+              <Card
+                key={step}
+                className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors`}
+              >
+                <CardHeader className="flex flex-col items-start gap-1.5 px-3.5 pt-3 pb-0">
+                  <Chip size="sm" variant="flat" className="ha-tone-eyebrow bg-[#201c30]/80 font-semibold whitespace-nowrap">
+                    {step}
+                  </Chip>
+                  <div className="flex items-center gap-2">
+                    <span className="ha-tone-icon grid h-7 w-7 shrink-0 place-items-center rounded-lg">
+                      <Icon size={16} aria-hidden="true" />
+                    </span>
+                    <h2 className="m-0 whitespace-nowrap text-base font-bold leading-snug text-ink">{title}</h2>
+                  </div>
+                </CardHeader>
+                <CardBody className="flex flex-1 flex-col justify-between gap-2 px-3.5 pb-3">
+                  <div className="flex items-end justify-between gap-3">
+                    <p className="m-0 text-sm leading-snug text-[#e6dfef]">{summary}</p>
+                    <StageArt kind={art} className="hidden h-12 w-10 shrink-0 sm:block" />
+                  </div>
+                  <div>
+                    <Button
+                      as={Link}
+                      to={to(target)}
+                      size="sm"
+                      endContent={<ArrowRight size={15} aria-hidden="true" />}
+                      className="ha-tone-btn w-full sm:w-auto font-semibold whitespace-nowrap"
+                    >
+                      {action}
+                    </Button>
+                  </div>
+                </CardBody>
+              </Card>
+            ))}
           </div>
         </div>
       </Page>
