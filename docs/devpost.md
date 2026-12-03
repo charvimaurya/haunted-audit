@@ -243,6 +243,8 @@ Kiro didn't just change what we built. It changed how we approached engineering 
 - **Steering with accountability:** Never display a number we haven't measured. Applying this principle, we identified and removed 13 unsupported results from our dashboard.
 - **Independent agent responsibilities:** QA cannot modify application code. Our read-only Reviewer uses a different model from the Developer.
 - **Earlier feedback:** Accessibility hooks bring detection closer to the moment defects are introduced.
+- **Property-based testing:** Hypothesis checks the checker's verdicts, the safety of the Exorcist's fixes, voice-command parsing and Night Watch outcomes across many generated inputs, not just a few hand-picked examples.
+- **Specs instead of vibe coding:** each feature had written acceptance criteria before any code, so reviews checked work against requirements, not impressions.
 
 Our favourite thing about Kiro is how it changed our engineering mindset:
 
