@@ -23,8 +23,8 @@ export function MarketingLayout() {
       ].join(' ')}
     >
       {!isHome && (
-        <div className="sticky top-14 z-30 bg-[#1a142d]/85 backdrop-blur-md border-b border-[#655478]/50">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <div className="sticky top-[53px] z-30 bg-[#1a142d]/85 backdrop-blur-md border-b border-[#655478]/50">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-1 sm:px-6">
             <nav aria-label="Breadcrumb" className="text-sm font-ui text-[#c9bbdf]">
               <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
                 <li>

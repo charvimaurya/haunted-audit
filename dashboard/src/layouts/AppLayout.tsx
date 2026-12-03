@@ -98,7 +98,7 @@ export function AppLayout() {
         className="hidden w-52 shrink-0 bg-[linear-gradient(180deg,#211b32_0%,#211b32_55%,#2d2144_100%)] lg:block border-r border-[#655478]"
         aria-label="App"
       >
-        <div className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col p-3">
+        <div className="sticky top-[53px] flex h-[calc(100dvh-53px)] flex-col p-3">
           <ScrollShadow className="flex-1 pr-0.5">
             <nav aria-label="App">{renderGroups()}</nav>
           </ScrollShadow>
@@ -116,7 +116,7 @@ export function AppLayout() {
         className="hidden w-16 shrink-0 bg-[linear-gradient(180deg,#211b32_0%,#211b32_55%,#2d2144_100%)] md:flex lg:hidden flex-col items-center border-r border-[#655478]"
         aria-label="Tablet workspace rail"
       >
-        <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] w-full flex-col items-center py-3 px-1">
+        <div className="sticky top-[53px] flex h-[calc(100dvh-53px)] w-full flex-col items-center py-3 px-1">
           <ScrollShadow className="w-full flex-1">
             <nav aria-label="Workspace quick rail">
               <ul className="m-0 flex list-none flex-col items-center gap-1.5 p-0" role="list">
@@ -157,8 +157,8 @@ export function AppLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col bg-[#151225]/60">
-        <div className="sticky top-14 z-30 border-b border-[#655478]/50 bg-[#1a142d]/85 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <div className="sticky top-[53px] z-30 border-b border-[#655478]/50 bg-[#1a142d]/85 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-1 sm:px-6">
             <nav aria-label="Breadcrumb" className="text-sm font-ui text-[#c9bbdf]">
               <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
                 {crumbs.length > 0 ? (
