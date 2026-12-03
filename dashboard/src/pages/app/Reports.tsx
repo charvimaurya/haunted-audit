@@ -6,6 +6,7 @@ import { VerifierEvidence } from '../../components/fixes/VerifierEvidence';
 import { Page } from '../../components/layout/Page';
 import { NightWatchSection } from '../../components/results/NightWatchSection';
 import { OutcomeCard } from '../../components/results/OutcomeCard';
+import { ReportsSettingsGhost } from '../../components/results/ReportsSettingsGhost';
 import { ResultState } from '../../components/results/ResultState';
 import { useFix } from '../../fixes/fixContext';
 import { verifiedPct } from '../../fixes/verifiedPct';
@@ -65,6 +66,7 @@ export default function Reports() {
       icon: CheckCircle2,
       tone: 'ha-tone-green',
       iconTone: 'text-[#9ce0ba]',
+      ghostType: 'completion' as const,
     },
     {
       label: 'Known barriers detected',
@@ -75,6 +77,7 @@ export default function Reports() {
       icon: Target,
       tone: 'ha-tone-blue',
       iconTone: 'text-[#a0c2e9]',
+      ghostType: 'remediation' as const,
     },
     {
       label: 'Verified remediations',
@@ -85,6 +88,7 @@ export default function Reports() {
       icon: ShieldCheck,
       tone: 'ha-tone-violet',
       iconTone: 'text-[#d2b5f2]',
+      ghostType: 'breakdown' as const,
     }
     // {
     //   label: 'Journeys protected',
@@ -120,7 +124,7 @@ export default function Reports() {
           {metricCards.map((card) => {
             const Icon = card.icon;
             return (
-              <Card key={card.label} className={`${card.tone} text-white shadow-none`}>
+              <Card key={card.label} className={`${card.tone} text-white shadow-none relative`}>
                 <CardBody className="flex flex-col justify-between gap-3 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wide">
@@ -143,6 +147,9 @@ export default function Reports() {
                     />
                   </div>
                 </CardBody>
+                <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                  <ReportsSettingsGhost type={card.ghostType} />
+                </div>
               </Card>
             );
           })}
@@ -159,7 +166,7 @@ export default function Reports() {
         <h2 id="charts-heading" className="sr-only">Audit Bar Charts</h2>
 
         {/* Vertical Breakdown Bar Chart */}
-        <Card className="ha-tone-neutral text-white shadow-none">
+        <Card className="ha-tone-neutral text-white shadow-none relative">
           <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2 sm:px-5 sm:pt-5">
             <div>
               <h3 className="m-0 text-base font-bold text-white">Variant & Agent Breakdown</h3>
@@ -171,6 +178,9 @@ export default function Reports() {
               {runsCount ?? 0} total
             </Chip>
           </CardHeader>
+          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
+            <ReportsSettingsGhost type="breakdown" />
+          </div>
           <CardBody className="px-3.5 pt-2 pb-4 sm:px-5 sm:pb-5">
             {history.length === 0 ? (
               <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-[#131020]/50 p-4 text-center">
@@ -254,8 +264,13 @@ export default function Reports() {
 
       {/* Outcome + Verifier Evidence */}
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <OutcomeCard result={result} apiStatus={apiStatus} />
-        <Card className="ha-tone-violet text-white shadow-none" aria-labelledby="verifier-evidence-heading">
+        <div className="relative">
+          <OutcomeCard result={result} apiStatus={apiStatus} />
+          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
+            <ReportsSettingsGhost type="outcomes" />
+          </div>
+        </div>
+        <Card className="ha-tone-violet text-white shadow-none relative" aria-labelledby="verifier-evidence-heading">
           <CardHeader className="flex items-center gap-2 px-5 pt-5 pb-2">
             <ShieldCheck size={18} className="ha-tone-eyebrow" aria-hidden="true" />
             <h2 id="verifier-evidence-heading" className="m-0 text-base font-bold text-white">
@@ -265,6 +280,9 @@ export default function Reports() {
           <CardBody className="px-5 pt-1 pb-5">
             <VerifierEvidence fix={fix} voiceResult={flow?.voiceVerifyResult} />
           </CardBody>
+          <div className="hidden sm:flex absolute top-2 right-2 h-16 w-16 items-center justify-center" style={{ pointerEvents: 'none' }}>
+            <ReportsSettingsGhost type="investigator" />
+          </div>
         </Card>
       </div>
 

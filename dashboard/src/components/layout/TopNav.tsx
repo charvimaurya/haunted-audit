@@ -37,6 +37,7 @@ import brandLogo from '../../assets/brand-logo.png';
 import kiroLogo from '../../assets/kiro-logo.png';
 import { useImmersion } from '../../immersion/ImmersionContext';
 import { NAV, to } from '../../routes';
+import { HauntedHouseSidebar } from './HauntedHouseSidebar';
 
 interface NavEntry {
   label: string;
@@ -320,8 +321,8 @@ export function TopNav() {
             </div>
           </DrawerHeader>
 
-          <DrawerBody className="p-0 overflow-hidden">
-            <ScrollShadow className="h-[calc(100dvh-4rem)] px-4 py-4">
+          <DrawerBody className="p-0 overflow-hidden flex flex-col">
+            <ScrollShadow className="flex-1 px-4 py-4">
               <nav aria-label="Comprehensive site navigation" className="flex flex-col gap-5">
                 {/* Section 1: Workspace & App Tools */}
                 <div>
@@ -439,6 +440,11 @@ export function TopNav() {
                 </div>
               </nav>
             </ScrollShadow>
+
+            {/* Shared Sidebar: Haunted House */}
+            <div className="px-4 pb-4">
+              <HauntedHouseSidebar />
+            </div>
           </DrawerBody>
         </DrawerContent>
       </Drawer>

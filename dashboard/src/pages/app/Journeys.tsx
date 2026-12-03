@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader /* , Chip */ } from '@heroui/react';
 import { ArrowRight, Keyboard, Mic, X } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
+import { JourneyGhost } from '../../components/journey/JourneyGhost';
 import { to } from '../../routes';
 import { SCENARIOS } from '../../runs/scenarios';
 
@@ -91,43 +92,50 @@ export default function Journeys() {
           return (
           <Card
             key={scenario.id}
-            className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors`}
+            className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors overflow-hidden`}
           >
-            <CardHeader className="flex flex-col items-start gap-2 px-5 pt-5 pb-2">
-              <div className="flex w-full items-center justify-between gap-2">
-                <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wider">
-                  {scenario.category}
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#615478] bg-[#201c30]/80 px-2.5 py-0.5 text-[11px] font-medium text-[#e0d5ef]">
-                  <Keyboard size={12} aria-hidden="true" />
-                  <Mic size={12} aria-hidden="true" />
-                  <span>Key + Voice</span>
-                </span>
-              </div>
-              <h2 id={`journey-${scenario.id}`} className="m-0 text-lg font-bold font-ui text-ink">
-                {scenario.name}
-              </h2>
-            </CardHeader>
+            <div className="flex flex-1 flex-col h-full">
+              <CardHeader className="flex flex-col items-start gap-2 px-5 pt-5 pb-2">
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="ha-tone-eyebrow text-xs font-bold uppercase tracking-wider">
+                    {scenario.category}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#615478] bg-[#201c30]/80 px-2.5 py-0.5 text-[11px] font-medium text-[#e0d5ef]">
+                    <Keyboard size={12} aria-hidden="true" />
+                    <Mic size={12} aria-hidden="true" />
+                    <span>Key + Voice</span>
+                  </span>
+                </div>
+                <h2 id={`journey-${scenario.id}`} className="m-0 text-lg font-bold font-ui text-ink">
+                  {scenario.name}
+                </h2>
+              </CardHeader>
 
-            <CardBody className="flex flex-1 flex-col justify-between gap-4 px-5 pt-1 pb-5">
-              <div className="space-y-2">
-                <p className="m-0 text-sm text-[#e6dfef]">{scenario.summary}</p>
-                <p className="m-0 text-xs text-[#d7c8ef]">
-                  Target action: <strong className="text-white">{scenario.submitLabel}</strong>
-                </p>
-              </div>
-              <div>
-                <Button
-                  as={Link}
-                  to={`${to('possession')}?scenario=${scenario.id}`}
-                  size="sm"
-                  endContent={<ArrowRight size={14} aria-hidden="true" />}
-                  className="ha-tone-btn h-8 w-full px-3 text-xs font-semibold"
-                >
-                  Experience the Journey
-                </Button>
-              </div>
-            </CardBody>
+              <CardBody className="flex flex-1 flex-row items-stretch gap-3 px-5 pt-1 pb-5 min-h-0">
+                <div className="flex flex-1 flex-col justify-between min-w-0">
+                  <div className="space-y-2">
+                    <p className="m-0 text-sm text-[#e6dfef]">{scenario.summary}</p>
+                    <p className="m-0 text-xs text-[#d7c8ef]">
+                      Target action: <strong className="text-white">{scenario.submitLabel}</strong>
+                    </p>
+                  </div>
+                  <div>
+                    <Button
+                      as={Link}
+                      to={`${to('possession')}?scenario=${scenario.id}`}
+                      size="sm"
+                      endContent={<ArrowRight size={14} aria-hidden="true" />}
+                      className="ha-tone-btn h-8 w-full px-3 text-xs font-semibold"
+                    >
+                      Experience the Journey
+                    </Button>
+                  </div>
+                </div>
+                <div className="hidden sm:flex h-24 w-24 shrink-0 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                  <JourneyGhost scenario={scenario.id} />
+                </div>
+              </CardBody>
+            </div>
           </Card>
           );
         })}
@@ -170,7 +178,7 @@ export default function Journeys() {
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-[80] flex items-center justify-center p-4"
+            className="fixed inset-0 z-[80] flex items-center justify-center sm:justify-end p-4 sm:p-8"
             role="dialog"
             aria-modal="true"
             aria-labelledby="roadmap-title"
@@ -183,7 +191,7 @@ export default function Journeys() {
             />
             <div
               id="roadmap-dialog"
-              className="relative z-[85] max-h-[calc(100vh-32px)] w-full max-w-[840px] overflow-auto rounded-[18px] border border-[#8973ad] bg-[#1c192d] p-4 sm:p-6 text-[#f5efff] shadow-[0_24px_70px_rgba(7,5,13,0.75)]"
+              className="relative z-[85] max-h-[calc(100vh-32px)] w-full max-w-[420px] sm:max-w-[500px] overflow-y-auto rounded-[18px] border border-[#8973ad] bg-[#1c192d] p-4 sm:p-6 text-[#f5efff] shadow-[0_24px_70px_rgba(7,5,13,0.75)]"
             >
               <div className="flex items-start justify-between gap-3.5">
                 <div>

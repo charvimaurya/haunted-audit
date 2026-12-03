@@ -7,6 +7,7 @@ import { Check, Loader2, Mic, Play, X, XCircle } from 'lucide-react';
 import { ResultState } from '../results/ResultState';
 import { VerifierEvidence, firstVoiceFailure } from './VerifierEvidence';
 import { GhostFigure } from '../ghost/GhostFigure';
+import { DashboardGhost } from '../app/DashboardGhost';
 import type { FixValue } from '../../fixes/fixContext';
 import type { ApiStatus } from '../../runs/runContext';
 import type { JourneyResult } from '../../types/index';
@@ -56,11 +57,18 @@ export function ProposedFixPanel({ result, apiStatus, isRunning, flow, focused =
   return (
     <section
       aria-label="Proposed fix"
-      className={`v9-fix-card ${focused ? 'v9-fix-card-focus' : ''}`}
+      className={`v9-fix-card ${focused ? 'v9-fix-card-focus' : ''} flex flex-col`}
     >
-      <h3 className="v9-fix-card-head">
-        Proposed Fix <span>(by Exorcist Agent)</span>
-      </h3>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1">
+          <h3 className="v9-fix-card-head">
+            Proposed Fix <span>(by Exorcist Agent)</span>
+          </h3>
+        </div>
+        <div className="hidden sm:flex h-16 w-16 shrink-0 items-center justify-center" style={{ pointerEvents: 'none' }}>
+          <DashboardGhost role="fixes" />
+        </div>
+      </div>
 
       {!result || isRunning ? (
         <div className="px-[22px] pt-4">

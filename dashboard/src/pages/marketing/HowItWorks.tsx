@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button, Card, CardBody, CardHeader, Chip } from '@heroui/react';
 import { ArrowRight, Bot, Keyboard, Moon, Search, ShieldCheck, Wrench } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
+import { RoleGhost } from '../../components/how-it-works/RoleGhost';
 import { to, type PageId } from '../../routes';
 
 const STAGES: {
@@ -12,6 +13,7 @@ const STAGES: {
   target: PageId;
   action: string;
   tone: string;
+  role: 'discover' | 'investigate' | 'remediate' | 'verify' | 'protect' | 'monitor';
 }[] = [
   {
     step: 'Stage 01 · Discover',
@@ -21,6 +23,7 @@ const STAGES: {
     target: 'possession',
     action: 'Experience a Journey',
     tone: 'ha-tone-teal',
+    role: 'discover',
   },
   {
     step: 'Stage 02 · Investigate',
@@ -30,6 +33,7 @@ const STAGES: {
     target: 'app-agents',
     action: 'Explore Agent Evidence',
     tone: 'ha-tone-blue',
+    role: 'investigate',
   },
   {
     step: 'Stage 03 · Remediate',
@@ -39,6 +43,7 @@ const STAGES: {
     target: 'app-fixes',
     action: 'Review Proposed Fix',
     tone: 'ha-tone-gold',
+    role: 'remediate',
   },
   {
     step: 'Stage 04 · Verify',
@@ -48,6 +53,7 @@ const STAGES: {
     target: 'app-fixes',
     action: 'View Verification',
     tone: 'ha-tone-green',
+    role: 'verify',
   },
   {
     step: 'Stage 05 · Protect',
@@ -57,6 +63,7 @@ const STAGES: {
     target: 'app-fixes',
     action: 'Test Regression Guard',
     tone: 'ha-tone-rose',
+    role: 'protect',
   },
   {
     step: 'Stage 06 · Monitor',
@@ -66,6 +73,7 @@ const STAGES: {
     target: 'app-reports',
     action: 'View Night Watch',
     tone: 'ha-tone-violet',
+    role: 'monitor',
   },
 ];
 
@@ -74,36 +82,49 @@ export default function HowItWorks() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <Page id="how-it-works">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {STAGES.map(({ step, title, icon: Icon, summary, target, action, tone }) => (
+          {STAGES.map(({ step, title, icon: Icon, summary, target, action, tone, role }) => (
             <Card
               key={step}
-              className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors`}
+              className={`${tone} flex flex-col justify-between text-ink shadow-none transition-colors overflow-hidden`}
             >
-              <CardHeader className="flex items-start justify-between gap-3 px-5 pt-5 pb-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="ha-tone-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl">
-                    <Icon size={20} aria-hidden="true" />
-                  </span>
-                  <h2 className="m-0 text-lg font-bold leading-snug text-ink">{title}</h2>
+              <div className="flex flex-1 flex-col md:flex-row">
+                {/* Left content */}
+                <div className="flex flex-1 flex-col min-w-0">
+                  <CardHeader className="flex items-start justify-between gap-3 px-5 pt-5 pb-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="ha-tone-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl">
+                        <Icon size={20} aria-hidden="true" />
+                      </span>
+                      <h2 className="m-0 text-lg font-bold leading-snug text-ink">{title}</h2>
+                    </div>
+                    <Chip size="sm" variant="flat" className="ha-tone-eyebrow shrink-0 bg-[#201c30]/80 font-semibold">
+                      {step}
+                    </Chip>
+                  </CardHeader>
+                  <CardBody className="flex flex-1 flex-col justify-between gap-4 px-5 pb-5">
+                    <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">{summary}</p>
+                    <div>
+                      <Button
+                        as={Link}
+                        to={to(target)}
+                        size="sm"
+                        endContent={<ArrowRight size={15} aria-hidden="true" />}
+                        className="ha-tone-btn w-full sm:w-auto font-semibold"
+                      >
+                        {action}
+                      </Button>
+                    </div>
+                  </CardBody>
                 </div>
-                <Chip size="sm" variant="flat" className="ha-tone-eyebrow shrink-0 bg-[#201c30]/80 font-semibold">
-                  {step}
-                </Chip>
-              </CardHeader>
-              <CardBody className="flex flex-1 flex-col justify-between gap-4 px-5 pb-5">
-                <p className="m-0 text-sm leading-relaxed text-[#e6dfef]">{summary}</p>
-                <div>
-                  <Button
-                    as={Link}
-                    to={to(target)}
-                    size="sm"
-                    endContent={<ArrowRight size={15} aria-hidden="true" />}
-                    className="ha-tone-btn w-full sm:w-auto font-semibold"
-                  >
-                    {action}
-                  </Button>
+
+                {/* Right illustration slot - hidden on small screens, visible on md+ */}
+                <div
+                  className="hidden md:flex h-32 w-32 shrink-0 items-center justify-center p-3"
+                  style={{ pointerEvents: 'none' }}
+                >
+                  <RoleGhost role={role} />
                 </div>
-              </CardBody>
+              </div>
             </Card>
           ))}
         </div>

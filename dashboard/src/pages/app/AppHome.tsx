@@ -16,18 +16,19 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Page } from '../../components/layout/Page';
+import { DashboardGhost } from '../../components/app/DashboardGhost';
 import { APP_NAV, PAGES, to } from '../../routes';
 
-const TOOL_META: Record<string, { icon: LucideIcon; tag: string }> = {
-  Scans: { icon: ScanSearch, tag: 'Scanner' },
-  Journeys: { icon: Send, tag: 'Runner' },
-  Agents: { icon: Users, tag: 'AI Agent' },
+const TOOL_META: Record<string, { icon: LucideIcon; tag: string; ghostRole?: 'scans' | 'journeys' | 'agents' | 'fixes' | 'reports' | 'settings' }> = {
+  Scans: { icon: ScanSearch, tag: 'Scanner', ghostRole: 'scans' },
+  Journeys: { icon: Send, tag: 'Runner', ghostRole: 'journeys' },
+  Agents: { icon: Users, tag: 'AI Agent', ghostRole: 'agents' },
   Findings: { icon: TriangleAlert, tag: 'Triage' },
-  Fixes: { icon: Wrench, tag: 'Exorcist' },
+  Fixes: { icon: Wrench, tag: 'Exorcist', ghostRole: 'fixes' },
   Verification: { icon: ShieldCheck, tag: 'Proof' },
   Regression: { icon: Shield, tag: 'Guardrail' },
-  Reports: { icon: ChartColumn, tag: 'Metrics' },
-  Settings: { icon: Settings, tag: 'Preferences' },
+  Reports: { icon: ChartColumn, tag: 'Metrics', ghostRole: 'reports' },
+  Settings: { icon: Settings, tag: 'Preferences', ghostRole: 'settings' },
 };
 
 export default function AppHome() {
@@ -97,26 +98,35 @@ export default function AppHome() {
                   as={Link}
                   to={item.to}
                   isPressable
-                  className={`${modTones[idx % modTones.length]} h-full w-full text-left text-white shadow-none transition-transform hover:-translate-y-0.5`}
+                  className={`${modTones[idx % modTones.length]} h-full w-full text-left text-white shadow-none transition-transform hover:-translate-y-0.5 overflow-hidden`}
                 >
-                  <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
-                        <Icon size={16} aria-hidden="true" />
-                      </span>
-                      <span className="text-base font-bold text-white">{item.label}</span>
-                    </div>
-                    <Chip size="sm" variant="flat" className="ha-tone-eyebrow h-5 bg-[#201c30]/75 text-[11px] font-semibold">
-                      {meta.tag}
-                    </Chip>
-                  </CardHeader>
-                  <CardBody className="px-4 py-1.5">
-                    {def && <span className="text-sm leading-relaxed text-[#e6dfef]">{def.shows}</span>}
-                  </CardBody>
-                  <CardFooter className="ha-tone-eyebrow flex items-center justify-between px-4 py-3 text-xs font-semibold">
-                    <span>Open {item.label}</span>
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </CardFooter>
+                  <div className="flex flex-1 flex-col h-full">
+                    <CardHeader className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="ha-tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
+                          <Icon size={16} aria-hidden="true" />
+                        </span>
+                        <span className="text-base font-bold text-white">{item.label}</span>
+                      </div>
+                      <Chip size="sm" variant="flat" className="ha-tone-eyebrow h-5 bg-[#201c30]/75 text-[11px] font-semibold">
+                        {meta.tag}
+                      </Chip>
+                    </CardHeader>
+                    <CardBody className="flex flex-1 flex-row items-stretch px-4 py-1.5 gap-3 min-h-0">
+                      <div className="flex flex-1 flex-col justify-between min-w-0">
+                        {def && <span className="text-sm leading-relaxed text-[#e6dfef]">{def.shows}</span>}
+                      </div>
+                      {meta.ghostRole && (
+                        <div className="hidden sm:flex h-24 w-24 shrink-0 items-center justify-center" style={{ pointerEvents: 'none' }}>
+                          <DashboardGhost role={meta.ghostRole} />
+                        </div>
+                      )}
+                    </CardBody>
+                    <CardFooter className="ha-tone-eyebrow flex items-center justify-between px-4 py-3 text-xs font-semibold">
+                      <span>Open {item.label}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </CardFooter>
+                  </div>
                 </Card>
               </li>
             );

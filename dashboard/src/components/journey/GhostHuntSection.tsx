@@ -394,6 +394,7 @@ export function GhostHuntSection({
           outcomes={kb.outcomes}
           meta={kb.meta}
           toneClass="ha-tone-blue"
+          ghostAgent="keyboard"
         />
         <AgentCard
           name="Voice Agent"
@@ -405,6 +406,7 @@ export function GhostHuntSection({
           meta={vo.meta}
           emptyText="Run Voice mode in Possession Mode"
           toneClass="ha-tone-violet"
+          ghostAgent="voice"
         />
         <AgentCard
           name="Ghost Hunter"
@@ -415,6 +417,7 @@ export function GhostHuntSection({
           meta={hu.meta}
           emptyText="Waiting for a run"
           toneClass="ha-tone-gold"
+          ghostAgent="hunter"
         />
       </div>
 
