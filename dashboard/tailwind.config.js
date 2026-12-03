@@ -6,7 +6,10 @@ export default {
   content: [
     './index.html',
     './src/**/*.{ts,tsx}',
-    './node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}',
+  ],
+  plugins: [
+    // heroui() — disabled due to @heroui/theme module resolution issues in development
+    // The app renders with custom CSS styles defined in src/index.css
   ],
   theme: {
     extend: {
@@ -105,5 +108,4 @@ export default {
       },
     },
   },
-  plugins: [heroui()],
 };
