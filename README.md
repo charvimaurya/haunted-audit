@@ -2,7 +2,7 @@
 
 # Haunted Audit
 
-The accessibility guardrail for every web application. Feel the barrier, fix the cause, prove the journey. Built with Kiro for Kiroween 2026 by Shilpa, Emmanuel & Charv
+The accessibility guardrail for every web application. Feel the barrier, fix the cause, prove the journey. Built with Kiro for Kiroween 2026 (Costume Contest) by Shilpa, Emmanuel & Charvi.
 
 🌐 [Live demo](https://haunted-audit.vercel.app) · 🎬 [Demo video](https://www.youtube.com/watch?v=CvG6gP7ALtc) · 🏆 [Devpost](https://devpost.com/software/haunted-audit-pkvz5o) · 📝 [Blog: How we built it with Kiro](https://dev.to/shilpa_agarwal_d49a69d6a3/every-user-matters-hunting-the-invisible-ghosts-of-the-web-with-kiro-280g) · 🌙 [Night Watch (Kiro Crew app)](https://github.com/charvimaurya/haunted-audit-crew) · Licence: MIT
 
