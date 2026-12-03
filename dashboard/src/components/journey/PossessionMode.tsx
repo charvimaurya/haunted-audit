@@ -247,7 +247,7 @@ function StepRow({ label, sublabel, status, typed }: TabStep) {
   const main = stuck ? label.slice(0, -' (stuck)'.length) : label;
 
   return (
-    <li className="flex items-start justify-between border-b border-[#241940]/80 py-2.5 text-sm font-ui last:border-b-0">
+    <li className="flex items-start justify-between border-b border-[#241940]/80 py-2 text-sm font-ui last:border-b-0">
       <div className="flex items-start gap-3 min-w-0">
         {status === 'pass' && (
           <span
@@ -795,7 +795,7 @@ export function PossessionMode({
                         <li key={label}>
                           <a
                             href="#journeys"
-                            className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
+                            className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
                               isActive
                                 ? 'bg-[#273b58] border border-[#465071] text-[#a4d5ff] font-semibold'
                                 : 'text-[#e2e8ff]/80 hover:text-white hover:bg-white/5'
@@ -813,7 +813,7 @@ export function PossessionMode({
               </aside>
 
               {/* Inner Bank Main Area: Send Payment Form */}
-              <div className="flex flex-col gap-3 p-4 sm:p-5 min-w-0">
+              <div className="flex flex-col gap-2.5 p-4 sm:p-5 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="m-0 text-xl sm:text-2xl font-bold text-white font-ui">
                     {activeScenario.submitLabel}
