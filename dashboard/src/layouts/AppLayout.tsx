@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { InteractiveTour } from '../components/hero/InteractiveTour';
 import { RunStateBadge } from '../components/journey/RunStateBadge';
+import { SidebarArt } from '../components/layout/SidebarArt';
 import { APP_NAV, NOT_FOUND_TITLE, pageFor, trailFor } from '../routes';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -101,6 +102,12 @@ export function AppLayout() {
           <ScrollShadow className="flex-1 pr-0.5">
             <nav aria-label="App">{renderGroups()}</nav>
           </ScrollShadow>
+          <div
+            className="pointer-events-none -mx-3.5 -mb-3.5 mt-3 hidden h-[200px] shrink-0 overflow-hidden [@media(min-height:760px)]:block"
+            aria-hidden="true"
+          >
+            <SidebarArt />
+          </div>
         </div>
       </aside>
 
