@@ -2,7 +2,7 @@
 title: "Every User Matters: Hunting the Invisible Ghosts of the Web with Kiro"
 published: false
 tags: kiro, accessibility, hackathon, ai
-cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover.png?v=2
+cover_image: https://raw.githubusercontent.com/charvimaurya/haunted-audit/main/docs/blog-assets/haunted-audit-blog-cover-hero.png
 ---
 
 *This post was written for the Kiroween 2026 hackathon (Costume Contest). It's the story of why we built Haunted Audit, and how Kiro changed the way we built it.*
